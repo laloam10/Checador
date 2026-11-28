@@ -77,7 +77,7 @@ Al reactivar:
 |---|---|
 | Cuenta activada | ✅ 2026-11-28 |
 | Producto, precios `checador_mensual` y `checador_anual`, IVA 16 % y portal (`stripe-configurar.mjs --produccion`) | ✅ 2026-11-28; tramos verificados contra `lib/precios.ts` |
-| Llaves de configuración (`checador-configuracion-temporal` y la regenerada `…k2Ip`) | ⏳ confirmar que están borradas en Stripe |
+| Llaves de configuración (`checador-configuracion-temporal`; `…k2Ip` era su versión regenerada) | ✅ borrada el 2026-11-28 (confirmar que no quede ninguna con `k2Ip`) |
 | Secreto de servicio `cobro` en producción y `COBRO_SECRETO_SERVICIO` en Vercel | ✅ 2026-11-28 |
 | Webhook a `https://checador.jemba.mx/api/stripe/webhook` y `STRIPE_WEBHOOK_SECRET` | ✅ 2026-11-28 (la ruta responde «Firma inválida» a un aviso falso: las tres variables activas) |
 | Llave restringida de la app `checador-app-produccion` (`…MrGm`: clientes, sesiones de pago, portal y suscripciones; precios e IVA de lectura) en `STRIPE_SECRET_KEY` (Production) | ✅ 2026-11-28; sesión de pago y portal probados sin cobro (cliente temporal borrado) |
