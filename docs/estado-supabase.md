@@ -81,6 +81,7 @@ Al reactivar:
 | Secreto de servicio `cobro` en producción y `COBRO_SECRETO_SERVICIO` en Vercel | ✅ 2026-11-28 |
 | Webhook a `https://checador.jemba.mx/api/stripe/webhook` y `STRIPE_WEBHOOK_SECRET` | ✅ 2026-11-28 (la ruta responde «Firma inválida» a un aviso falso: las tres variables activas) |
 | Llave restringida de la app `checador-app-produccion` (`…MrGm`: clientes, sesiones de pago, portal y suscripciones; precios e IVA de lectura) en `STRIPE_SECRET_KEY` (Production) | ✅ 2026-11-28; sesión de pago y portal probados sin cobro (cliente temporal borrado) |
+| Entorno de Claude: el secreto de `api.stripe.com` volvió a la llave de **prueba** (mismo sandbox que checador-pruebas); la llave real solo está en Vercel | ✅ 2026-11-28; `cobro.e2e.mjs` OK |
 | Encender el cobro (`activar_cobro()`, tras avisar con 30 días y publicar los términos) | ⏳ |
 
 ## Aplicación (Vercel, equipo Checador · Pro)
