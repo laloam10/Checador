@@ -40,6 +40,7 @@ Bitácora de lo aplicado en los proyectos en la nube. No contiene secretos.
 | Migración 37: conservación de 12 meses, aviso de borrado y avisos de cambios (`20261208000001`) | ✅ aplicada por API (2026-11-28) | ✅ aplicada por API (2026-11-27) |
 | Migración 38: interruptor del cobro (`20261209000001`) | ✅ aplicada por API (2026-11-27); cobro **encendido** (tiene suscripciones de Stripe) | ✅ aplicada por API (2026-11-27); cobro **apagado** |
 | Avisos: secreto `avisos`, `checador_avisos_secreto` en Vault y `VAPID_*` en Vercel (guía, 1.10) | ✅ (2026-11-20), con `checador_vercel_bypass`; aviso real entregado en Android | ⏳ pendiente |
+| Huella o rostro: secreto `acceso` en la base y `ACCESO_SECRETO_SERVICIO` en Vercel (guía, 1.12) | ✅ (2026-11-23) | ✅ 2026-11-28 (la ruta responde 401 sin sesión, ya no 503); falta probar el desbloqueo en un teléfono |
 | Secreto de servicio de WhatsApp (`configurar_secreto_servicio`) y variables `WHATSAPP_*` en Vercel | ⏳ pendiente | ⏳ pendiente |
 | `verificar-seguridad.sql` | ✅ 0 hallazgos | ✅ 0 hallazgos |
 | Asesor de Supabase | ✅ 16 avisos esperados (sección 1.7 de la guía) | ✅ 16 avisos esperados |
