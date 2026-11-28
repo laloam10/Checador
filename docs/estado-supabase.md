@@ -71,6 +71,18 @@ Al reactivar:
 3. Revisar en `recordatorios_conformidad` que los envíos de las semanas pausadas no queden a medias.
 4. Crear un token de administración nuevo para aplicar las migraciones 18–21 cuando WhatsApp pase a producción.
 
+## Stripe en modo real (cuenta Jemba)
+
+| Paso | Estado |
+|---|---|
+| Cuenta activada | ✅ 2026-11-28 |
+| Producto, precios `checador_mensual` y `checador_anual`, IVA 16 % y portal (`stripe-configurar.mjs --produccion`) | ✅ 2026-11-28; tramos verificados contra `lib/precios.ts` |
+| Llave temporal `checador-configuracion-temporal` | ⏳ borrarla en Stripe |
+| Secreto de servicio `cobro` en producción y `COBRO_SECRETO_SERVICIO` en Vercel | ⏳ |
+| Webhook a `https://checador.jemba.mx/api/stripe/webhook` y `STRIPE_WEBHOOK_SECRET` | ⏳ |
+| Llave restringida de la app y `STRIPE_SECRET_KEY` en Vercel (Production) | ⏳ |
+| Encender el cobro (`activar_cobro()`, tras avisar con 30 días y publicar los términos) | ⏳ |
+
 ## Aplicación (Vercel, equipo Checador · Pro)
 
 - Proyecto `checador` (`prj_lYlK4rLpOFR3xU2i0bRWd7YIUaln`), Root Directory `apps/web`, Node.js 22.x, región `iad1`.
