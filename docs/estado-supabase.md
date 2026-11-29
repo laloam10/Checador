@@ -109,6 +109,6 @@ Al reactivar:
 | Token | Dónde | Hace falta todavía para |
 |---|---|---|
 | `checador-configuracion-2` | Supabase → Account → Access Tokens | Se usó el 2026-11-09 para las migraciones 11–13 de pruebas. Revócalo al terminar; para producción, crea uno nuevo |
-| `Checador` (DNS · Editar · jemba.mx) | Cloudflare → My Profile → API Tokens | **Ya no**: revócalo |
+| `Checador` (DNS · Editar · jemba.mx) | Cloudflare → My Profile → API Tokens | ✅ revocado el 2026-11-29 (la API lo rechaza); se usó por última vez para `checador-pruebas` |
 | `checador-configuracion` (Full access) | Resend → API Keys | ✅ revocada el 2026-11-29 (la API la rechaza) |
 | `checador-configuracion` | Vercel → Account Settings → Tokens | **Ya no**: revócalo |
