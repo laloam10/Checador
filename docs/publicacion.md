@@ -414,6 +414,7 @@ Desde el 2026-11-29 pruebas responde en `checador-pruebas.jemba.mx` (y sigue en 
 - Supabase de pruebas: Site URL y Redirect URLs con el dominio nuevo; Vault `checador_url_app` (y `checador_avisos_url`)
   con el dominio nuevo; webhook de Stripe en modo de prueba con el dominio nuevo y el mismo bypass.
 - Una app instalada o una passkey del dominio anterior no sirve en el nuevo: reinstalar y registrar de nuevo.
+- Verificado el 2026-11-29: Auth con el dominio nuevo y un aviso real de Stripe entregado y aceptado en el dominio nuevo.
 
 ### 2.2b Ícono de pruebas
 

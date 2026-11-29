@@ -51,7 +51,7 @@ Bitácora de lo aplicado en los proyectos en la nube. No contiene secretos.
 | Plantillas en español con el código | ✅ | ✅ |
 | Límite de correos de Auth | ✅ 60/hora | ✅ 60/hora |
 | Prueba real de envío | ✅ entregado (Resend: `delivered`) | — |
-| Site URL y URLs permitidas | ⏳ cambiando a `https://checador-pruebas.jemba.mx` (se conserva `checador-pruebas.vercel.app` en las permitidas) | ✅ `https://checador.jemba.mx` |
+| Site URL y URLs permitidas | ✅ `https://checador-pruebas.jemba.mx` (2026-11-29; se conserva `checador-pruebas.vercel.app` en las permitidas) | ✅ `https://checador.jemba.mx` |
 | Llaves heredadas (legacy) desactivadas | ⏳ manual, en el dashboard | ⏳ manual |
 | Network restrictions | ⏳ manual, en el dashboard | ⏳ manual |
 | Token de administración | `checador-migraciones` (guardado en el entorno de Claude el 2026-11-19); `checador-configuracion-2` ya no es válido: bórralo de Supabase | |
