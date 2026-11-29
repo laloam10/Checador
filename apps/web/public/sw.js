@@ -27,7 +27,7 @@ self.addEventListener("activate", (event) => {
 });
 
 // Avisos (Web Push). El contenido lo arma el servidor sin horas ni datos personales.
-// Ícono de los avisos: el verde en producción y el naranja de pruebas en los demás (lib/ambiente.ts).
+// Ícono de los avisos: el verde en producción y el mandarina de pruebas en los demás (lib/ambiente.ts).
 const ICONO_AVISO = self.location.hostname === "checador.jemba.mx" ? "/icon-192.png" : "/icon-pruebas-192.png";
 
 self.addEventListener("push", (event) => {

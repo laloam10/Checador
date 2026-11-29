@@ -406,8 +406,8 @@ Solo dos, y ninguna es secreta:
 
 ### 2.2b Ícono de pruebas
 
-La app instalada desde pruebas (y las vistas previas y local) usa el ícono naranja con la franja «PRUEBAS», el nombre
-«Ch. Pruebas» y la barra superior naranja; producción (`VERCEL_ENV=production`) conserva el ícono verde. Así se pueden
+La app instalada desde pruebas (y las vistas previas y local) usa el ícono mandarina suave con la franja «PRUEBAS», el nombre
+«Ch. Pruebas» y la barra superior naranja tenue; producción (`VERCEL_ENV=production`) conserva el ícono verde. Así se pueden
 tener las dos instaladas en un mismo teléfono o kiosco. Lo decide `apps/web/lib/ambiente.ts`; los íconos se generan con
 `node scripts/iconos.mjs`. Un teléfono que ya tenía instalada la app de pruebas puede seguir mostrando el ícono verde:
 desinstálala y vuelve a instalarla.
