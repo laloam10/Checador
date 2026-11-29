@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { connection } from "next/server";
 import { AvisoActualizacion } from "@/components/AvisoActualizacion";
 import { RegistrarServiceWorker } from "@/components/RegistrarServiceWorker";
+import { identidad } from "@/lib/ambiente";
 import "./globals.css";
 
 // Se descargan al compilar y se sirven desde el mismo dominio (la CSP solo permite font-src 'self').
@@ -21,20 +22,22 @@ export async function generateMetadata(): Promise<Metadata> {
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "checador.jemba.mx";
   const protocolo = h.get("x-forwarded-proto") ?? (host.startsWith("127.") || host.startsWith("localhost") ? "http" : "https");
+  // Pruebas y producción con distinto nombre e ícono (lib/ambiente.ts).
+  const id = identidad();
   return {
     metadataBase: new URL(`${protocolo}://${host}`),
-    title: "Checador",
+    title: id.nombre,
     description: DESCRIPCION,
-    applicationName: "Checador",
-    appleWebApp: { capable: true, title: "Checador", statusBarStyle: "default" },
-    icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }], apple: "/icon-180.png" },
+    applicationName: id.nombre,
+    appleWebApp: { capable: true, title: id.nombreCorto, statusBarStyle: "default" },
+    icons: { icon: [{ url: id.icono, type: "image/svg+xml" }], apple: id.png(180) },
     openGraph: { type: "website", locale: "es_MX", siteName: "Checador por Jemba", title: "Checador: registro de jornada", description: DESCRIPCION },
     twitter: { card: "summary_large_image", title: "Checador: registro de jornada", description: DESCRIPCION },
   };
 }
 
 export const viewport: Viewport = {
-  themeColor: "#0A2103",
+  themeColor: identidad().color,
   width: "device-width",
   initialScale: 1,
 };

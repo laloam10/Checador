@@ -404,6 +404,14 @@ Solo dos, y ninguna es secreta:
 >
 > **Las vistas previas (Preview) no deben apuntar a producción:** cada rama genera una URL pública. Además, en **Project Settings → Deployment Protection** activa la protección para las vistas previas.
 
+### 2.2b Ícono de pruebas
+
+La app instalada desde pruebas (y las vistas previas y local) usa el ícono naranja con la franja «PRUEBAS», el nombre
+«Ch. Pruebas» y la barra superior naranja; producción (`VERCEL_ENV=production`) conserva el ícono verde. Así se pueden
+tener las dos instaladas en un mismo teléfono o kiosco. Lo decide `apps/web/lib/ambiente.ts`; los íconos se generan con
+`node scripts/iconos.mjs`. Un teléfono que ya tenía instalada la app de pruebas puede seguir mostrando el ícono verde:
+desinstálala y vuelve a instalarla.
+
 ### 2.3 Región de las funciones
 
 **Project Settings → Functions → Function Region:** la misma región que Supabase. Por ejemplo, `iad1` para `us-east-1` o `sfo1` para `us-west-1`. Cada consulta cruza entre Vercel y Supabase, así que estar en la misma región evita latencia innecesaria al checar.

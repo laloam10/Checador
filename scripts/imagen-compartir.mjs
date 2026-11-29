@@ -10,7 +10,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 
 const APP = process.argv[2] ?? "http://127.0.0.1:3000";
 const web = fileURLToPath(new URL("../apps/web/", import.meta.url));
-const isotipo = readFileSync(`${web}app/icon.svg`, "utf8");
+const isotipo = readFileSync(`${web}public/icon.svg`, "utf8");
 
 const html = `
 <style>

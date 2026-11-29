@@ -117,6 +117,6 @@ export const config = {
   matcher: [
     // Todo excepto estáticos, íconos, imagen para compartir, manifiesto y service worker.
     // La imagen para compartir es pública: la piden WhatsApp y otras apps sin sesión.
-    "/((?!_next/static|_next/image|favicon.ico|icon\\.svg|icon-.*\\.png|opengraph-image|twitter-image|manifest.webmanifest|sw.js).*)",
+    "/((?!_next/static|_next/image|favicon.ico|icon\\.svg|icon-pruebas\\.svg|icon-.*\\.png|opengraph-image|twitter-image|manifest.webmanifest|sw.js).*)",
   ],
 };
