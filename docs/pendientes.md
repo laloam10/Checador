@@ -105,8 +105,9 @@ Jemba, WhatsApp, avisos, horarios, Salir con PIN o huella, ubicación al checar 
 ## Limpieza de credenciales
 
 - [x] Revocar los tokens de Cloudflare (`Checador`) y Resend (`checador-configuracion`) (2026-11-29).
-- [ ] Revocar en Supabase el token viejo `checador-configuracion-2` y borrar su entrada "Supabase
-      checador-configuracion-2" en los secretos de red del entorno de Claude (el vigente es `checador-migraciones`).
+- [x] Borrar en Supabase los tokens `checador-configuracion-2` y `checador-migraciones`, y del entorno de Claude los
+      secretos de Cloudflare, Resend y Vercel (2026-11-29). Quedan solo `api.supabase.com` (`checador-migraciones-2`) y
+      `api.stripe.com` (llave de prueba).
 - [ ] Regenerar la licencia de Forja (quedó escrita en una conversación).
 
 ## Decisiones abiertas

@@ -54,7 +54,7 @@ Bitácora de lo aplicado en los proyectos en la nube. No contiene secretos.
 | Site URL y URLs permitidas | ✅ `https://checador-pruebas.jemba.mx` (2026-11-29; se conserva `checador-pruebas.vercel.app` en las permitidas) | ✅ `https://checador.jemba.mx` |
 | Llaves heredadas (legacy) desactivadas | ⏳ manual, en el dashboard | ⏳ manual |
 | Network restrictions | ⏳ manual, en el dashboard | ⏳ manual |
-| Token de administración | `checador-migraciones` (guardado en el entorno de Claude el 2026-11-19); `checador-configuracion-2` ya no es válido: bórralo de Supabase | |
+| Token de administración | `checador-migraciones-2` (desde el 2026-11-27, en el entorno de Claude); los anteriores están borrados | |
 
 ## Resuelto: producción sin base de datos (del 2026-11-16 al 2026-11-27)
 
@@ -108,7 +108,8 @@ Al reactivar:
 
 | Token | Dónde | Hace falta todavía para |
 |---|---|---|
-| `checador-configuracion-2` | Supabase → Account → Access Tokens | Se usó el 2026-11-09 para las migraciones 11–13 de pruebas. Revócalo al terminar; para producción, crea uno nuevo |
+| `checador-configuracion-2` y `checador-migraciones` | Supabase → Account → Access Tokens | ✅ borrados el 2026-11-29 |
+| `checador-migraciones-2` | Supabase → Account → Access Tokens; en el entorno de Claude (`api.supabase.com`) | **Sí**: migraciones con `scripts/migrar-api.py`. Vence a los 30 días de su creación (~2026-12-27) |
 | `Checador` (DNS · Editar · jemba.mx) | Cloudflare → My Profile → API Tokens | ✅ revocado el 2026-11-29 (la API lo rechaza); se usó por última vez para `checador-pruebas` |
 | `checador-configuracion` (Full access) | Resend → API Keys | ✅ revocada el 2026-11-29 (la API la rechaza) |
 | `checador-configuracion` | Vercel → Account Settings → Tokens | ✅ borrado el 2026-11-29 (había vencido el 13 de noviembre) |
