@@ -157,7 +157,7 @@ Qué se envía: un correo por persona con correo registrado que tenga semanas te
 
    ```sql
    select vault.create_secret('re_...', 'checador_resend_llave');
-   select vault.create_secret('https://checador.jemba.mx', 'checador_url_app');  -- pruebas: https://checador-pruebas.vercel.app
+   select vault.create_secret('https://checador.jemba.mx', 'checador_url_app');  -- pruebas: https://checador-pruebas.jemba.mx
    select vault.create_secret('Reloj Checador <no-responder@checador.jemba.mx>', 'checador_remitente');
    ```
 
@@ -271,7 +271,7 @@ Checador está en la pantalla de inicio (iOS 16.4 o posterior). Diseño y reglas
    - Vercel → `AVISOS_SECRETO_SERVICIO`.
 3. **Vercel**: `VAPID_PUBLICA`, `VAPID_PRIVADA` y, opcional, `VAPID_CONTACTO` (un `mailto:` o una URL `https://` para que
    los servicios de Google y Apple puedan contactarte). Ninguna con prefijo `NEXT_PUBLIC_`. Vuelve a desplegar.
-4. **Solo en el proyecto de pruebas** (`checador-pruebas.vercel.app` es un despliegue protegido por Vercel
+4. **Solo en el proyecto de pruebas** (`checador-pruebas.jemba.mx` es un despliegue de vista previa protegido por Vercel
    Authentication y rechaza con 401 la llamada de la base): en Vercel → **Settings → Deployment Protection →
    Protection Bypass for Automation**, genera un secreto y guárdalo en el Vault del proyecto de pruebas:
    `select vault.create_secret('<secreto de Vercel>', 'checador_vercel_bypass');`. La base lo manda en el encabezado
@@ -316,7 +316,7 @@ siempre es con el código del correo (interpretación 11 de `packages/jornada/RE
 
   Sin el secreto, el botón de huella responde "no están disponibles por ahora" y el PIN sigue funcionando.
 
-  Una passkey queda ligada al dominio donde se registró: una de `checador-pruebas.vercel.app` no sirve en
+  Una passkey queda ligada al dominio donde se registró: una de `checador-pruebas.jemba.mx` no sirve en
   `checador.jemba.mx`. Si producción cambia de dominio, cada persona debe registrarla de nuevo.
 
 Antes de ofrecerlo a clientes: el aviso de privacidad debe decir que, si la persona registra su huella o rostro, se
@@ -335,8 +335,8 @@ Si un centro activa la ubicación al checar (Centros → Ubicación al checar; m
      tarjeta. La Maps Embed API no genera cargos.
   2. **APIs y servicios → Biblioteca** → busca **Maps Embed API** → **Habilitar**.
   3. **APIs y servicios → Credenciales → Crear credenciales → Clave de API**. En la clave:
-     - **Restricciones de aplicaciones → Sitios web**: `https://checador-pruebas.vercel.app/*` y
-       `https://checador.jemba.mx/*`.
+     - **Restricciones de aplicaciones → Sitios web**: `https://checador-pruebas.jemba.mx/*`,
+       `https://checador-pruebas.vercel.app/*` y `https://checador.jemba.mx/*`.
      - **Restricciones de API → Restringir clave → Maps Embed API** (solo esa).
   4. Vercel → **Environment Variables** → `GOOGLE_MAPS_EMBED_KEY` con la clave (Preview para pruebas, Production
      después). Vuelve a desplegar.
@@ -367,7 +367,7 @@ el pago llega pronto y no se cobra nada.
    `select public.configurar_secreto_servicio('cobro', '<secreto>');`. El mismo secreto en Vercel como
    `COBRO_SECRETO_SERVICIO`.
 4. **Avisos de Stripe:** Stripe → **Developers → Webhooks → Add destination** (o "Agregar endpoint"):
-   - URL: `https://checador-pruebas.vercel.app/api/stripe/webhook?x-vercel-protection-bypass=<secreto de bypass>`
+   - URL: `https://checador-pruebas.jemba.mx/api/stripe/webhook?x-vercel-protection-bypass=<secreto de bypass>`
      (el mismo bypass de §1.9; producción no lo necesita: `https://checador.jemba.mx/api/stripe/webhook`).
    - Eventos: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated` y
      `customer.subscription.deleted`.
@@ -403,6 +403,17 @@ Solo dos, y ninguna es secreta:
 > ⚠️ **Nunca** pongas la llave `secret` / `service_role` en Vercel. La app no la usa (lo verificamos en el código) y saltaría toda la protección de RLS.
 >
 > **Las vistas previas (Preview) no deben apuntar a producción:** cada rama genera una URL pública. Además, en **Project Settings → Deployment Protection** activa la protección para las vistas previas.
+
+### 2.2a Dominio de pruebas (`checador-pruebas.jemba.mx`)
+
+Desde el 2026-11-29 pruebas responde en `checador-pruebas.jemba.mx` (y sigue en `checador-pruebas.vercel.app`):
+- Vercel → Domains: el dominio está ligado a la rama `pruebas` (si no, apuntaría a producción).
+- Cloudflare: `CNAME checador-pruebas → c072d25b9226339a.vercel-dns-016.com`, **sin proxy**.
+- **Deployment Protection en Standard Protection** (todo protegido salvo los dominios propios de producción). Con la
+  opción anterior («all except custom domains») un dominio propio de pruebas quedaría **público**.
+- Supabase de pruebas: Site URL y Redirect URLs con el dominio nuevo; Vault `checador_url_app` (y `checador_avisos_url`)
+  con el dominio nuevo; webhook de Stripe en modo de prueba con el dominio nuevo y el mismo bypass.
+- Una app instalada o una passkey del dominio anterior no sirve en el nuevo: reinstalar y registrar de nuevo.
 
 ### 2.2b Ícono de pruebas
 
@@ -516,7 +527,7 @@ Hay dos ramas con dirección fija:
 
 | Rama | Dirección | Base de datos |
 |---|---|---|
-| `pruebas` | https://checador-pruebas.vercel.app (privada: pide iniciar sesión en Vercel) | `checador-pruebas` |
+| `pruebas` | https://checador-pruebas.jemba.mx (privada: pide iniciar sesión en Vercel; también responde en checador-pruebas.vercel.app) | `checador-pruebas` |
 | `main` | https://checador.jemba.mx | `checador-produccion` |
 
 Los datos de producción no se pueden borrar de la bitácora, así que **todo se prueba primero en `pruebas`**: sube el cambio a esa rama, revísalo en la dirección de pruebas y, solo entonces, llévalo a `main`.
