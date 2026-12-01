@@ -68,6 +68,12 @@ async function shotEntre(page, arriba, abajo, nombre, margen = 8) {
   await page.screenshot({ path: `${OUT}/${nombre}.png`, fullPage: true, clip: { x, y: a.y - margen, width: ancho, height: b.y + b.height - a.y + 2 * margen } });
 }
 const estado = (p, t) => p.getByRole("status").filter({ hasText: t }).first().waitFor();
+/** Abre un renglón plegable (details) si está cerrado: «+ Agregar persona», secciones de Configuración, Acceso… */
+async function abrir(page, selector) {
+  const d = page.locator(selector).first();
+  await d.waitFor({ state: "attached" });
+  if (!(await d.evaluate((e) => e.open))) await d.locator(":scope > summary").click();
+}
 
 (async () => {
   const b = await chromium.launch();
@@ -84,10 +90,11 @@ const estado = (p, t) => p.getByRole("status").filter({ hasText: t }).first().wa
   await entrar(d, C.dueno, "/panel");
   await d.waitForURL(`${APP}/alta-empresa`);
   await d.getByLabel("Razón social o nombre del negocio").fill(EMPRESA);
-  await d.getByLabel("RFC (opcional)").fill("TDL0101011A2");
   await d.getByLabel("Nombre de tu primer centro de trabajo").fill("Matriz");
   await d.getByLabel("Sí, puede salir").check();
   await shot(d, "03-alta-empresa", { fullPage: true });
+  await d.getByText("Más datos (opcional): RFC y zona horaria").click();
+  await d.getByLabel("RFC (opcional)").fill("TDL0101011A2");
   await d.getByRole("button", { name: "Crear empresa" }).click();
   await d.waitForURL(`${APP}/panel`);
   await d.getByText(/Primeros pasos/).waitFor();
@@ -102,12 +109,13 @@ const estado = (p, t) => p.getByRole("status").filter({ hasText: t }).first().wa
   ];
   for (const [i, t] of altas.entries()) {
     await d.goto(`${APP}/panel/trabajadores`);
-    await d.getByRole("heading", { name: "Dar de alta" }).waitFor();
+    await d.getByRole("heading", { name: "Trabajadores", level: 1 }).waitFor();
+    await abrir(d, "details#alta");
     await d.getByLabel("Nombre completo").fill(t.nombre);
     await d.getByLabel("Número de empleado").fill(t.numero);
     if (t.email) await d.getByLabel("Correo (opcional)").fill(t.email);
     await d.getByLabel("Fecha de ingreso").fill(INGRESO);
-    if (i === 0) await shotEl(d.locator("form").filter({ has: d.getByRole("button", { name: "Dar de alta", exact: true }) }), "05-alta-trabajador");
+    if (i === 0) await shotEl(d.locator("details#alta .alta-cuerpo"), "05-alta-trabajador");
     await d.getByRole("button", { name: "Dar de alta" }).click();
     await d.getByRole("heading", { name: t.nombre }).waitFor();
     if (t.nombre === "José Hernández") {
@@ -148,7 +156,8 @@ const estado = (p, t) => p.getByRole("status").filter({ hasText: t }).first().wa
   await d.getByLabel(/Revisé el texto y firmo estos acuerdos/).check();
   await d.getByRole("button", { name: /Generar y firmar 3 acuerdo/ }).click();
   await d.getByText("La empresa ya firmó el acuerdo de todo su personal.").waitFor();
-  await shotEl(d.locator("table.tabla"), "07-lista-trabajadores");
+  await d.locator(".persona", { hasText: "María López" }).locator("summary").click();
+  await shotEl(d.locator("ul.personas"), "07-lista-trabajadores");
   await d.goto(`${APP}/panel/accesos`);
   await d.getByRole("heading", { name: "Accesos" }).waitFor();
   await d.getByRole("button", { name: "Invitar un kiosco" }).click();
@@ -159,7 +168,10 @@ const estado = (p, t) => p.getByRole("status").filter({ hasText: t }).first().wa
   await shot(d, "09-accesos", { fullPage: true });
   await d.goto(`${APP}/panel/centros`);
   await d.getByRole("heading", { name: "Centros de trabajo" }).waitFor();
-  await shotEl(d.locator(".centro").first(), "10-centro");
+  await shotEl(d.locator("ul.ajustes"), "10-centro");
+  await abrir(d, "ul.ajustes details.ajuste");
+  await d.locator("ul.ajustes").getByText("Ubicación al checar (opcional)").click();
+  await shotEl(d.locator("ul.ajustes"), "41-centro-abierto");
   log("acuerdos, accesos y centros");
 
   // ---------- Trabajadora (celular) ----------
@@ -172,7 +184,7 @@ const estado = (p, t) => p.getByRole("status").filter({ hasText: t }).first().wa
   await m.getByLabel(/Leí el acuerdo completo/).check();
   await shotEl(m.locator(".tarjeta").filter({ hasText: "Firmar acuerdo" }), "12b-app-firmar");
   await m.getByRole("button", { name: "Firmar acuerdo" }).click();
-  await m.getByText(/Acuerdo vigente: versión 1/).waitFor();
+  await m.getByText(/Acuerdo vigente · versión 1/).waitFor();
   await m.goto(APP);
   await m.getByRole("button", { name: "Registrar entrada" }).click();
   await m.getByText(/Trabajando desde las/).waitFor();
@@ -193,19 +205,26 @@ const estado = (p, t) => p.getByRole("status").filter({ hasText: t }).first().wa
     options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true },
   });
   await m.goto(`${APP}/acceso`);
+  await abrir(m, "details#pin");
   await m.getByLabel("Nuevo PIN (4 a 6 dígitos)").fill("4826");
   await m.getByLabel("Confirma el PIN").fill("4826");
   await m.getByRole("button", { name: "Guardar PIN" }).click();
   await m.getByText("PIN guardado.").waitFor();
+  await abrir(m, "details#huella");
   await m.getByRole("button", { name: "Agregar la huella o el rostro de este teléfono" }).click();
   await m.getByText("Listo: ya puedes elegir volver a entrar con tu huella o rostro.").waitFor();
   await m.getByRole("radio", { name: /Volver a entrar con mi huella o rostro/ }).check();
   await m.getByText("Listo: al salir, volverás a entrar con tu huella o rostro.").waitFor();
   await m.reload();
-  await m.getByText("Teléfono Android").waitFor();
+  await m.locator("details#al-salir").waitFor();
   await m.evaluate(() => scrollTo(0, 0)); // al recargar, el navegador conserva la posición
   await shot(m, "15-app-acceso");
-  await shotEl(m.locator("section.tarjeta").filter({ has: m.getByRole("heading", { name: "Huella o rostro" }) }), "15c-app-huella");
+  await abrir(m, "details#huella");
+  await m.getByText("Teléfono Android").waitFor();
+  // Sin la barra inferior fija, que taparía el botón de la huella en la captura del recuadro.
+  const sinBarra = await m.addStyleTag({ content: ".barra-app, nav[aria-label='Secciones'] { visibility: hidden !important; }" });
+  await shotEl(m.locator("details#huella"), "15c-app-huella");
+  await sinBarra.evaluate((e) => e.remove());
   await m.goto(APP);
   await m.getByRole("button", { name: "Salir" }).click();
   await m.waitForURL(`${APP}/desbloquear`);
@@ -289,9 +308,13 @@ const estado = (p, t) => p.getByRole("status").filter({ hasText: t }).first().wa
   await shotEl(d.locator(".acuerdo-version").filter({ hasText: "pendiente de firma" }), "26-acuerdo-pendiente-papel");
   // Configuración, alta masiva y panel en el celular
   await d.goto(`${APP}/panel/configuracion`);
-  await d.getByRole("switch", { name: "Recordatorios de conformidad por correo" }).waitFor();
+  await d.locator("ul.ajustes").waitFor();
   await shot(d, "28-configuracion", { fullPage: true });
+  await abrir(d, "details#suscripcion");
+  await d.locator(".suscripcion").waitFor();
+  await shotEl(d.locator("details#suscripcion"), "40-suscripcion");
   await d.goto(`${APP}/panel/trabajadores`);
+  await abrir(d, "details#alta");
   await d.getByText("Dar de alta a varias personas desde Excel").click();
   await shotEl(d.locator("#alta-masiva"), "29-alta-masiva");
   await shotEl(d.locator("form.filtros"), "29b-filtros");
@@ -331,6 +354,7 @@ const estado = (p, t) => p.getByRole("status").filter({ hasText: t }).first().wa
   // ---------- Horarios ----------
   // Al final: el horario de la empresa recalcula la jornada pactada y deja acuerdos desactualizados.
   await d.goto(`${APP}/panel/configuracion`);
+  await abrir(d, "details#horarios");
   const nuevoHorario = d.locator(".nuevo-horario");
   // Con horarios ya creados, el formulario está detrás de "+ Nuevo horario".
   const abrirNuevo = nuevoHorario.getByRole("button", { name: "+ Nuevo horario" });
@@ -355,6 +379,7 @@ const estado = (p, t) => p.getByRole("status").filter({ hasText: t }).first().wa
   await d.getByRole("button", { name: "Guardar", exact: true }).click();
   await estado(d, "Horario de la empresa guardado");
   await d.reload();
+  await abrir(d, "details#horarios");
   await d.locator(".horarios li", { hasText: "De la empresa" }).waitFor();
   // Lista y horario de la empresa, sin el formulario de alta que va debajo.
   await shotEntre(d, d.locator("ul.horarios"), d.locator("form").filter({ has: d.getByLabel("Horario de la empresa (para quien no tiene uno propio)") }), "35-horarios-lista");
@@ -367,7 +392,7 @@ const estado = (p, t) => p.getByRole("status").filter({ hasText: t }).first().wa
   // El día con señales, hasta su primera checada.
   {
     const dia = d.locator(".bitacora-dia").filter({ has: d.locator(".senales") }).first();
-    await shotEntre(d, dia.locator("h3"), dia.locator(".bitacora li").first(), "37-semana-senales", 12);
+    await shotEntre(d, dia.locator(":scope > h3").first(), dia.locator(".bitacora li").first(), "37-semana-senales", 12);
   }
   // Tablero: un turno que empezó hace 40 min (hora del centro), solo para la captura.
   const ZONA_M = "America/Mexico_City";
