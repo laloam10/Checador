@@ -59,6 +59,7 @@ try {
   await page.goto(`${APP}/acceso`);
   const conHuella = page.getByRole("radio", { name: /Volver a entrar con mi huella o rostro/ });
   if (await conHuella.isEnabled()) throw new Error("Sin passkey no se debía poder elegir la huella");
+  await page.locator("details#huella > summary").click();
   await page.getByRole("button", { name: "Agregar la huella o el rostro de este teléfono" }).click();
   await page.getByText("Listo: ya puedes elegir volver a entrar con tu huella o rostro.").waitFor();
   await page.getByText("Este dispositivo").waitFor();

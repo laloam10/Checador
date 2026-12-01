@@ -61,6 +61,8 @@ try {
   await page.waitForURL(`${APP}/acceso`);
   const conPin = page.getByRole("radio", { name: /Volver a entrar con mi PIN/ });
   if (await conPin.isEnabled()) throw new Error("Sin PIN no se debía poder elegir el PIN");
+  // «Mi PIN» es un renglón plegable; «Al salir» viene abierto.
+  await page.locator("details#pin > summary").click();
   await page.getByLabel("Nuevo PIN (4 a 6 dígitos)").fill(PIN);
   await page.getByLabel("Confirma el PIN").fill(PIN);
   await page.getByRole("button", { name: "Guardar PIN" }).click();

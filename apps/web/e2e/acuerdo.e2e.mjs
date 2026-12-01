@@ -83,7 +83,7 @@ try {
   if (!(await firmar.isDisabled())) throw new Error("El botón de firma debería estar deshabilitado sin confirmar la lectura");
   await ana.getByLabel(/Leí el acuerdo completo/).check();
   await firmar.click();
-  await ana.getByText(/Acuerdo vigente: versión \d+/).waitFor();
+  await ana.getByText(/Acuerdo vigente · versión \d+/).waitFor();
   paso("Ana recibió el aviso en su app, leyó el acuerdo y lo firmó");
 
   await dueno.reload();

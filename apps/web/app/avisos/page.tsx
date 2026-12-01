@@ -20,9 +20,9 @@ export default async function PaginaAvisos() {
   return (
     <main>
       <Navegacion />
-      <section className="tarjeta">
+      <section className="pagina-trabajador">
         <h1>Avisos</h1>
-        <p>
+        <p className="ayuda">
           Checador puede avisarte en este teléfono cuando tengas algo pendiente: una semana por revisar, un acuerdo por firmar o
           un cambio que hizo tu empresa en tus registros.
         </p>

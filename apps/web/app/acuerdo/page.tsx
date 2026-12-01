@@ -9,6 +9,8 @@ import { misTrabajadores } from "@/lib/datos";
 import { crearClienteServidor, usuarioActual } from "@/lib/supabase/server";
 import { fechaHora } from "@/lib/formato";
 import { TextoAcuerdo } from "@/components/TextoAcuerdo";
+import { Plegable } from "@/components/panel/Plegable";
+import { ResumenAjuste } from "@/components/panel/ResumenAjuste";
 
 export default async function MiAcuerdo() {
   const supabase = await crearClienteServidor();
@@ -34,15 +36,21 @@ export default async function MiAcuerdo() {
         </p>
       )}
       {!pendiente && vigente && (
-        <div className="mensaje mensaje-ok">
-          <p>Acuerdo vigente: versión {vigente.version} · folio {folio(vigente.contenido_hash)}</p>
-          <p className="ayuda">
-            Tu firma: {MODALIDAD[firmaDe(vigente, "trabajador")!.modalidad]},{" "}
-            {fechaHora(firmaDe(vigente, "trabajador")!.firmado_en, zona, true)}
-          </p>
-        </div>
+        <ul className="ajustes">
+          <li>
+            <Plegable className="ajuste" id="texto" abierto={false} resumen={
+              <ResumenAjuste icono="📄" titulo={`Acuerdo vigente · versión ${vigente.version}`}
+                detalle={`Folio ${folio(vigente.contenido_hash)} · tu firma: ${MODALIDAD[firmaDe(vigente, "trabajador")!.modalidad]}, ${fechaHora(firmaDe(vigente, "trabajador")!.firmado_en, zona, true)}`}
+                etiqueta={{ texto: "Firmado por ambas partes", clase: "insignia-ok" }} />
+            }>
+              <div className="ajuste-cuerpo">
+                                <TextoAcuerdo texto={vigente.contenido} className="texto-completo" />
+              </div>
+            </Plegable>
+          </li>
+        </ul>
       )}
-      {mostrar && <TextoAcuerdo texto={mostrar.contenido} className="texto-completo" />}
+      {pendiente && <TextoAcuerdo texto={pendiente.contenido} className="texto-completo" />}
       {pendiente && <FormFirmaAcuerdo acuerdoId={pendiente.id} folio={folio(pendiente.contenido_hash)} />}
       <AvisoPrivacidadEmpresa empresa={trabajador.empresa} url={trabajador.avisoPrivacidad} />
     </main>

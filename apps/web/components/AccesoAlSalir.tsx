@@ -45,14 +45,14 @@ export function AccesoAlSalir({ modo, tienePin, tienePasskey }: { modo: Modo; ti
         <input type="radio" name="al-salir" checked={actual === "passkey"} disabled={!tienePasskey} onChange={() => elegir("passkey")} />
         <span>
           <strong>Volver a entrar con mi huella o rostro</strong>
-          <small>{tienePasskey ? "Lo más rápido. Si falla, puedes usar tu PIN." : "Primero registra tu huella o rostro abajo."}</small>
+          <small>{tienePasskey ? "Lo más rápido. Si falla, puedes usar tu PIN." : <>Primero registra tu huella o rostro en <a href="#huella">Huella o rostro</a>.</>}</small>
         </span>
       </label>
       <label className={`opcion-acceso ${actual === "pin" ? "elegida" : ""}`}>
         <input type="radio" name="al-salir" checked={actual === "pin"} disabled={!tienePin} onChange={() => elegir("pin")} />
         <span>
           <strong>Volver a entrar con mi PIN</strong>
-          <small>{tienePin ? "Sin esperar el correo. Tu sesión queda bloqueada y nadie puede checar por ti." : "Primero crea tu PIN abajo."}</small>
+          <small>{tienePin ? "Sin esperar el correo. Tu sesión queda bloqueada y nadie puede checar por ti." : <>Primero crea tu PIN en <a href="#pin">Mi PIN</a>.</>}</small>
         </span>
       </label>
       <label className={`opcion-acceso ${actual === "codigo" ? "elegida" : ""}`}>

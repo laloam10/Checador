@@ -1432,3 +1432,16 @@ details.ubicacion-centro[open] > summary { margin-bottom: 0.5rem; }
   .pasos-alta li:not(.actual) { font-size: 0; gap: 0; padding: 0.35rem; }
   .pasos-alta li:not(.actual) span { font-size: 0.8rem; }
 }
+
+/* App del trabajador: mismas listas de renglones que el panel. */
+.lista-eventos { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); overflow: hidden; margin: 0.5rem 0 0; }
+.lista-eventos li { padding: 0.7rem 0.95rem; }
+.lista-eventos li:last-child { border-bottom: none; }
+.lista-eventos .hora { font-family: var(--mono); font-weight: 700; color: var(--noche); min-width: 3.2rem; }
+.pagina-trabajador { display: grid; gap: 0.8rem; }
+.pagina-trabajador > h1 { margin-bottom: 0; }
+.avisos-tipos { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: 0; overflow: hidden; display: block; }
+.avisos-tipos > legend { padding: 0 0.4rem; margin-left: 0.6rem; }
+.avisos-tipos .avisos-tipo { display: flex; gap: 0.8rem; padding: 0.8rem 0.95rem; margin: 0; }
+.avisos-tipos .avisos-tipo + .avisos-tipo { border-top: 1px solid var(--borde); }
+.ajuste-cuerpo .acceso-al-salir-ajuste legend, #al-salir .ajuste-cuerpo legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
