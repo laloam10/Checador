@@ -26,16 +26,16 @@ export function FormHorario({ h }: { h?: HorarioFila }) {
             const v = t ?? base ?? { entrada: "09:00", salida: "18:00" };
             return (
               <tr key={d}>
-                <td>
+                <td className="celda-dia">
                   <label className="casilla-linea">
                     <input type="checkbox" name={`dia_${d}`} defaultChecked={Boolean(t)} />
                     {DIAS_LARGOS[d]}
                   </label>
                 </td>
-                <td><input type="time" name={`entrada_${d}`} defaultValue={v.entrada} aria-label={`${DIAS_LARGOS[d]}: entrada`} /></td>
-                <td><input type="time" name={`salida_${d}`} defaultValue={v.salida} aria-label={`${DIAS_LARGOS[d]}: salida`} /></td>
-                <td><input type="time" name={`pausa_inicio_${d}`} defaultValue={t ? (t.pausa_inicio ?? "") : (v.pausa_inicio ?? "")} aria-label={`${DIAS_LARGOS[d]}: comida desde`} /></td>
-                <td><input type="time" name={`pausa_fin_${d}`} defaultValue={t ? (t.pausa_fin ?? "") : (v.pausa_fin ?? "")} aria-label={`${DIAS_LARGOS[d]}: comida hasta`} /></td>
+                <td data-etiqueta="Entrada"><input type="time" name={`entrada_${d}`} defaultValue={v.entrada} aria-label={`${DIAS_LARGOS[d]}: entrada`} /></td>
+                <td data-etiqueta="Salida"><input type="time" name={`salida_${d}`} defaultValue={v.salida} aria-label={`${DIAS_LARGOS[d]}: salida`} /></td>
+                <td data-etiqueta="Comida desde"><input type="time" name={`pausa_inicio_${d}`} defaultValue={t ? (t.pausa_inicio ?? "") : (v.pausa_inicio ?? "")} aria-label={`${DIAS_LARGOS[d]}: comida desde`} /></td>
+                <td data-etiqueta="Comida hasta"><input type="time" name={`pausa_fin_${d}`} defaultValue={t ? (t.pausa_fin ?? "") : (v.pausa_fin ?? "")} aria-label={`${DIAS_LARGOS[d]}: comida hasta`} /></td>
               </tr>
             );
           })}

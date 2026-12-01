@@ -8,6 +8,9 @@ import { InterruptorRecordatorios } from "@/components/panel/InterruptorRecordat
 import { SeccionSuscripcion, type DatosSuscripcion } from "@/components/panel/SeccionSuscripcion";
 import { configCobro } from "@/lib/cobro";
 import { NuevoHorario } from "@/components/panel/NuevoHorario";
+import { Plegable } from "@/components/panel/Plegable";
+import { aHoraLocal } from "@checador/jornada";
+import { fecha } from "@/lib/formato";
 import { esGestor, requierePanel, ZONAS_MX } from "@/lib/panel";
 
 export default async function Configuracion({ searchParams }: { searchParams: Promise<{ pago?: string }> }) {
@@ -32,186 +35,255 @@ export default async function Configuracion({ searchParams }: { searchParams: Pr
     (personal ?? []).filter((t) => !t.sin_horario_fijo && (t.horario_id ?? predeterminado) === id).length;
   const zona = ZONAS_MX.find((z) => z.zona === empresa?.zona_horaria)?.etiqueta ?? empresa?.zona_horaria;
 
+  const cobroActivo = (situacion as { cobro_activo?: boolean } | null)?.cobro_activo !== false;
+  const dia = (iso: string) => fecha(aHoraLocal(iso, ctx.empresa.zonaHoraria).slice(0, 10));
+  const deEmpresa = horarios.find((h) => h.id === predeterminado);
+  const zonaCorta = (zona ?? "").split(" (")[0];
+
+  // Resumen de la suscripción en una línea (el detalle está en SeccionSuscripcion).
+  let resumenSuscripcion = "";
+  let etiquetaSuscripcion: Etiqueta | null = null;
+  if (suscripcion) {
+    const contratada = Boolean(suscripcion.suscripcion_externa) && suscripcion.estado !== "cancelada";
+    if (!cobroActivo && !contratada) resumenSuscripcion = "Sin costo por ahora";
+    else if (suscripcion.estado === "prueba") {
+      const vencida = Date.parse(suscripcion.prueba_hasta) <= Date.now();
+      resumenSuscripcion = vencida ? `La prueba terminó el ${dia(suscripcion.prueba_hasta)}` : `Prueba gratis hasta el ${dia(suscripcion.prueba_hasta)}`;
+      etiquetaSuscripcion = contratada ? { texto: "Tarjeta registrada", clase: "insignia-ok" } : vencida ? { texto: "Agrega una tarjeta", clase: "insignia-error" } : null;
+    } else if (suscripcion.estado === "activa") {
+      resumenSuscripcion = `Activa · pago ${suscripcion.ciclo}${suscripcion.periodo_fin ? ` · próximo cobro ${dia(suscripcion.periodo_fin)}` : ""}`;
+    } else if (suscripcion.estado === "pago_vencido") {
+      resumenSuscripcion = "No pudimos cobrar con tu tarjeta";
+      etiquetaSuscripcion = { texto: "Pago pendiente", clase: "insignia-error" };
+    } else {
+      resumenSuscripcion = "Cancelada";
+      etiquetaSuscripcion = { texto: "Cancelada", clase: "insignia-gris" };
+    }
+  }
+
   return (
     <>
       <div className="encabezado-pagina">
         <h1>Configuración</h1>
-        <nav className="indice-secciones" aria-label="Secciones de Configuración">
-          <a href="#empresa">Empresa</a>
-          <a href="#horarios">Horarios</a>
-          <a href="#recordatorios">Recordatorios</a>
-          {suscripcion && <a href="#suscripcion">Suscripción</a>}
-        </nav>
       </div>
       {!gestor && (
         <p className="mensaje mensaje-aviso">Solo el propietario o un administrador pueden cambiar la configuración.</p>
       )}
 
-      <h2 id="empresa">Empresa</h2>
-      <div className="form-panel panel-grupos">
-        <section className="grupo-campos">
-          <div className="grupo-titulo">
-            <h3>Datos de la empresa</h3>
-            <p>
-              Aparecen en el acuerdo de registro de cada persona. La zona horaria se usa en el tablero; cada centro tiene la
-              suya en <Link href="/panel/centros">Centros</Link>, y esa es la que cuenta para las checadas.
-            </p>
-          </div>
-          <div className="grupo-cuerpo">
-            {gestor ? (
-              <FormAccion accion={guardarEmpresa} boton="Guardar datos" className="form-plano">
-                <div className="campos campos-2">
-                  <label className="campo-2">
-                    Razón social o nombre del negocio
-                    <input name="razon_social" required defaultValue={empresa?.razon_social ?? ""} />
-                  </label>
-                  <label>
-                    <span className="etiqueta-campo">RFC<span className="opcional"> (opcional)</span></span>
-                    <input name="rfc" maxLength={13} autoCapitalize="characters" defaultValue={empresa?.rfc ?? ""} />
-                  </label>
-                  <label>
-                    Zona horaria de la empresa
-                    <select name="zona_horaria" defaultValue={empresa?.zona_horaria ?? "America/Mexico_City"}>
-                      {ZONAS_MX.map((z) => <option key={z.zona} value={z.zona}>{z.etiqueta}</option>)}
-                    </select>
-                  </label>
-                  <label className="campo-2">
-                    <span className="etiqueta-campo">Enlace a tu aviso de privacidad<span className="opcional"> (opcional)</span></span>
-                    <input name="aviso_privacidad_url" type="url" inputMode="url" placeholder="https://tuempresa.mx/aviso-de-privacidad"
-                      defaultValue={empresa?.aviso_privacidad_url ?? ""} />
-                    <small className="ayuda">
-                      Tu empresa es responsable de los datos de tu personal y debe darle su aviso de privacidad. Checador muestra
-                      este enlace en la aplicación y en el kiosco.
-                    </small>
-                  </label>
-                </div>
-                <p className="mensaje mensaje-aviso">
-                  <strong>Antes de cambiar la razón social o el RFC:</strong> al cambiarlos, los acuerdos de todo tu personal
-                  quedan <strong>desactualizados</strong> y habrá que firmar una versión nueva (la anterior sigue vigente
-                  mientras tanto). Hazlo solo si el dato estaba mal o cambió de verdad.
-                </p>
-              </FormAccion>
-            ) : (
-              <dl className="resumen">
-                <dt>Razón social</dt><dd>{empresa?.razon_social}</dd>
-                <dt>RFC</dt><dd>{empresa?.rfc ?? "—"}</dd>
-                <dt>Aviso de privacidad</dt><dd>{empresa?.aviso_privacidad_url ? <a href={empresa.aviso_privacidad_url} target="_blank" rel="noopener">{empresa.aviso_privacidad_url}</a> : "—"}</dd>
-                <dt>Zona horaria</dt><dd>{zona}</dd>
-              </dl>
-            )}
-          </div>
-        </section>
-      </div>
-
-      <h2 id="horarios">Horarios</h2>
-      <div className="form-panel panel-grupos">
-        <section className="grupo-campos">
-          <div className="grupo-titulo">
-            <h3>Horario normal de trabajo</h3>
-            <p>
-              Para ver quién llega tarde, sale antes o trabaja fuera de horario. Es informativo: no impide checar ni descuenta
-              nada, y el tiempo extra se sigue calculando por horas trabajadas. Si una persona tiene horario, su{" "}
-              <strong>jornada pactada por día</strong> sale de él.
-            </p>
-          </div>
-          <div className="grupo-cuerpo">
-            {horarios.length > 0 ? (
-              <ul className="horarios">
-                {horarios.map((h) => (
-                  <li key={h.id}>
-                    <details>
-                      <summary>
-                        <span className="horario-nombre">
-                          <strong>{h.nombre}</strong>
-                          {h.id === predeterminado && <span className="insignia-estado insignia-ok">De la empresa</span>}
-                        </span>
-                        <span className="horario-resumen">{resumenHorario(h.dias)}</span>
-                        <span className="horario-meta">
-                          Tolerancia {h.tolerancia_min} min · {usan(h.id) === 1 ? "1 persona" : `${usan(h.id)} personas`}
-                        </span>
-                      </summary>
-                      {gestor && (
-                        <div className="horario-edicion">
-                          <FormHorario h={h} />
-                          {usan(h.id) > 0 && (
-                            <p className="mensaje mensaje-aviso">
-                              Al cambiar las horas de este horario se recalcula la jornada pactada de {usan(h.id) === 1 ? "1 persona" : `${usan(h.id)} personas`};
-                              si cambia, sus acuerdos de registro quedan <strong>desactualizados</strong> y habrá que firmar una versión nueva.
-                            </p>
-                          )}
-                          <FormAccion accion={eliminarHorario} boton="Borrar horario" peligro className="form-linea">
-                            <input type="hidden" name="id" value={h.id} />
-                            <label>Escribe BORRAR para confirmar<input name="confirmar" autoComplete="off" /></label>
-                          </FormAccion>
+      <ul className="ajustes">
+        <li>
+          <Plegable className="ajuste" id="empresa" abierto={false} resumen={
+            <ResumenAjuste icono="🏢" titulo="Empresa"
+              detalle={[empresa?.razon_social, empresa?.rfc ? `RFC ${empresa.rfc}` : null, zonaCorta].filter(Boolean).join(" · ")}
+              etiqueta={!empresa?.aviso_privacidad_url ? { texto: "Falta tu aviso de privacidad", clase: "insignia-aviso" } : null} />
+          }>
+            <div className="ajuste-cuerpo">
+              <div className="form-panel panel-grupos">
+                <section className="grupo-campos">
+                  <div className="grupo-titulo">
+                    <h3>Datos de la empresa</h3>
+                    <p>
+                      Aparecen en el acuerdo de registro de cada persona. La zona horaria se usa en el tablero; cada centro tiene la
+                      suya en <Link href="/panel/centros">Centros</Link>, y esa es la que cuenta para las checadas.
+                    </p>
+                  </div>
+                  <div className="grupo-cuerpo">
+                    {gestor ? (
+                      <FormAccion accion={guardarEmpresa} boton="Guardar datos" className="form-plano">
+                        <div className="campos campos-2">
+                          <label className="campo-2">
+                            Razón social o nombre del negocio
+                            <input name="razon_social" required defaultValue={empresa?.razon_social ?? ""} />
+                          </label>
+                          <label>
+                            <span className="etiqueta-campo">RFC<span className="opcional"> (opcional)</span></span>
+                            <input name="rfc" maxLength={13} autoCapitalize="characters" defaultValue={empresa?.rfc ?? ""} />
+                          </label>
+                          <label>
+                            Zona horaria de la empresa
+                            <select name="zona_horaria" defaultValue={empresa?.zona_horaria ?? "America/Mexico_City"}>
+                              {ZONAS_MX.map((z) => <option key={z.zona} value={z.zona}>{z.etiqueta}</option>)}
+                            </select>
+                          </label>
+                          <label className="campo-2">
+                            <span className="etiqueta-campo">Enlace a tu aviso de privacidad<span className="opcional"> (opcional)</span></span>
+                            <input name="aviso_privacidad_url" type="url" inputMode="url" placeholder="https://tuempresa.mx/aviso-de-privacidad"
+                              defaultValue={empresa?.aviso_privacidad_url ?? ""} />
+                            <small className="ayuda">
+                              Tu empresa es responsable de los datos de tu personal y debe darle su aviso de privacidad. Checador muestra
+                              este enlace en la aplicación y en el kiosco.
+                            </small>
+                          </label>
                         </div>
-                      )}
-                    </details>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="vacio">Tu empresa aún no tiene horarios.</p>
-            )}
-            {gestor && horarios.length > 0 && (
-              <FormAccion accion={cambiarHorarioPredeterminado} boton="Guardar" className="form-linea">
-                <label>
-                  Horario de la empresa (para quien no tiene uno propio)
-                  <select name="horario_predeterminado" defaultValue={predeterminado ?? ""}>
-                    <option value="">Ninguno</option>
-                    {horarios.map((h) => <option key={h.id} value={h.id}>{h.nombre}</option>)}
-                  </select>
-                </label>
-              </FormAccion>
-            )}
-            {gestor && (
-              <NuevoHorario abiertoAlInicio={horarios.length === 0}>
-                <FormHorario />
-              </NuevoHorario>
-            )}
-          </div>
-        </section>
-      </div>
+                        <p className="ayuda nota-aviso">
+                          <strong>Antes de cambiar la razón social o el RFC:</strong> al cambiarlos, los acuerdos de todo tu personal
+                          quedan <strong>desactualizados</strong> y habrá que firmar una versión nueva (la anterior sigue vigente
+                          mientras tanto). Hazlo solo si el dato estaba mal o cambió de verdad.
+                        </p>
+                      </FormAccion>
+                    ) : (
+                      <dl className="resumen">
+                        <dt>Razón social</dt><dd>{empresa?.razon_social}</dd>
+                        <dt>RFC</dt><dd>{empresa?.rfc ?? "—"}</dd>
+                        <dt>Aviso de privacidad</dt><dd>{empresa?.aviso_privacidad_url ? <a href={empresa.aviso_privacidad_url} target="_blank" rel="noopener">{empresa.aviso_privacidad_url}</a> : "—"}</dd>
+                        <dt>Zona horaria</dt><dd>{zona}</dd>
+                      </dl>
+                    )}
+                  </div>
+                </section>
+              </div>
+            </div>
+          </Plegable>
+        </li>
+        <li>
+          <Plegable className="ajuste" id="horarios" abierto={false} resumen={
+            <ResumenAjuste icono="🕘" titulo="Horarios"
+              detalle={horarios.length === 0
+                ? "Sin horarios. Son opcionales: sirven para ver retardos y salidas anticipadas"
+                : `${horarios.length === 1 ? "1 horario" : `${horarios.length} horarios`} · ${deEmpresa ? `de la empresa: ${deEmpresa.nombre}` : "sin horario de la empresa"}`}
+              etiqueta={null} />
+          }>
+            <div className="ajuste-cuerpo">
+              <div className="form-panel panel-grupos">
+                <section className="grupo-campos">
+                  <div className="grupo-titulo">
+                    <h3>Horario normal de trabajo</h3>
+                    <p>
+                      Para ver quién llega tarde, sale antes o trabaja fuera de horario. Es informativo: no impide checar ni descuenta
+                      nada, y el tiempo extra se sigue calculando por horas trabajadas. Si una persona tiene horario, su{" "}
+                      <strong>jornada pactada por día</strong> sale de él.
+                    </p>
+                  </div>
+                  <div className="grupo-cuerpo">
+                    {horarios.length > 0 ? (
+                      <ul className="horarios">
+                        {horarios.map((h) => (
+                          <li key={h.id}>
+                            <details>
+                              <summary>
+                                <span className="horario-nombre">
+                                  <strong>{h.nombre}</strong>
+                                  {h.id === predeterminado && <span className="insignia-estado insignia-ok">De la empresa</span>}
+                                </span>
+                                <span className="horario-resumen">{resumenHorario(h.dias)}</span>
+                                <span className="horario-meta">
+                                  Tolerancia {h.tolerancia_min} min · {usan(h.id) === 1 ? "1 persona" : `${usan(h.id)} personas`}
+                                </span>
+                              </summary>
+                              {gestor && (
+                                <div className="horario-edicion">
+                                  <FormHorario h={h} />
+                                  {usan(h.id) > 0 && (
+                                    <p className="mensaje mensaje-aviso">
+                                      Al cambiar las horas de este horario se recalcula la jornada pactada de {usan(h.id) === 1 ? "1 persona" : `${usan(h.id)} personas`};
+                                      si cambia, sus acuerdos de registro quedan <strong>desactualizados</strong> y habrá que firmar una versión nueva.
+                                    </p>
+                                  )}
+                                  <FormAccion accion={eliminarHorario} boton="Borrar horario" peligro className="form-linea">
+                                    <input type="hidden" name="id" value={h.id} />
+                                    <label>Escribe BORRAR para confirmar<input name="confirmar" autoComplete="off" /></label>
+                                  </FormAccion>
+                                </div>
+                              )}
+                            </details>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="vacio">Tu empresa aún no tiene horarios.</p>
+                    )}
+                    {gestor && horarios.length > 0 && (
+                      <FormAccion accion={cambiarHorarioPredeterminado} boton="Guardar" className="form-linea">
+                        <label>
+                          Horario de la empresa (para quien no tiene uno propio)
+                          <select name="horario_predeterminado" defaultValue={predeterminado ?? ""}>
+                            <option value="">Ninguno</option>
+                            {horarios.map((h) => <option key={h.id} value={h.id}>{h.nombre}</option>)}
+                          </select>
+                        </label>
+                      </FormAccion>
+                    )}
+                    {gestor && (
+                      <NuevoHorario abiertoAlInicio={horarios.length === 0}>
+                        <FormHorario />
+                      </NuevoHorario>
+                    )}
+                  </div>
+                </section>
+              </div>
+            </div>
+          </Plegable>
+        </li>
+        <li>
+          <Plegable className="ajuste" id="recordatorios" abierto={false} resumen={
+            <ResumenAjuste icono="✉️" titulo="Recordatorios"
+              detalle="Correo de los lunes a quien tiene semanas por revisar"
+              etiqueta={recordatorios ? { texto: "Activados", clase: "insignia-ok" } : { texto: "Desactivados", clase: "insignia-gris" }} />
+          }>
+            <div className="ajuste-cuerpo">
+              <div className="form-panel panel-grupos">
+                <section className="grupo-campos">
+                  <div className="grupo-titulo">
+                    <h3>Recordatorios de conformidad</h3>
+                    <p>
+                      Cada lunes a las 10:00 (centro de México), un correo a quien tenga semanas sin revisar o semanas que objetó y ya
+                      corregiste. Máximo uno por persona a la semana. Responder sigue siendo voluntario.
+                    </p>
+                  </div>
+                  <div className="grupo-cuerpo">
+                    {gestor ? (
+                      <InterruptorRecordatorios inicial={recordatorios} />
+                    ) : (
+                      <p>
+                        Los recordatorios están <strong>{recordatorios ? "activados" : "desactivados"}</strong>.
+                      </p>
+                    )}
+                    <p className="ayuda">
+                      Revisa las últimas 8 semanas. Solo lo recibe quien tiene correo; quien checa en el kiosco ve sus semanas
+                      pendientes ahí, al identificarse con su PIN. Este interruptor también controla el aviso «semana por revisar» en
+                      el teléfono. El resultado de cada envío está en <Link href="/panel/objeciones#recordatorios">Objeciones</Link>.
+                    </p>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </Plegable>
+        </li>
+        {suscripcion && (
+          <li>
+            <Plegable className="ajuste" id="suscripcion" abierto={Boolean(pago)} resumen={
+              <ResumenAjuste icono="💳" titulo="Suscripción" detalle={resumenSuscripcion} etiqueta={etiquetaSuscripcion} />
+            }>
+              <div className="ajuste-cuerpo">
+                <SeccionSuscripcion
+                  suscripcion={suscripcion}
+                  personas={personal?.length ?? 0}
+                  zonaHoraria={ctx.empresa.zonaHoraria}
+                  cobroDisponible={configCobro() !== null}
+                  cobroActivo={(situacion as { cobro_activo?: boolean } | null)?.cobro_activo !== false}
+                  aviso={pago === "listo" || pago === "cancelado" ? pago : undefined}
+                />
+              </div>
+            </Plegable>
+          </li>
+        )}
+      </ul>
+    </>
+  );
+}
 
-      <h2 id="recordatorios">Recordatorios</h2>
-      <div className="form-panel panel-grupos">
-        <section className="grupo-campos">
-          <div className="grupo-titulo">
-            <h3>Recordatorios de conformidad</h3>
-            <p>
-              Cada lunes a las 10:00 (centro de México), un correo a quien tenga semanas sin revisar o semanas que objetó y ya
-              corregiste. Máximo uno por persona a la semana. Responder sigue siendo voluntario.
-            </p>
-          </div>
-          <div className="grupo-cuerpo">
-            {gestor ? (
-              <InterruptorRecordatorios inicial={recordatorios} />
-            ) : (
-              <p>
-                Los recordatorios están <strong>{recordatorios ? "activados" : "desactivados"}</strong>.
-              </p>
-            )}
-            <p className="ayuda">
-              Revisa las últimas 8 semanas. Solo lo recibe quien tiene correo; quien checa en el kiosco ve sus semanas
-              pendientes ahí, al identificarse con su PIN. Este interruptor también controla el aviso «semana por revisar» en
-              el teléfono. El resultado de cada envío está en <Link href="/panel/objeciones#recordatorios">Objeciones</Link>.
-            </p>
-          </div>
-        </section>
-      </div>
+interface Etiqueta { texto: string; clase: string }
 
-      {suscripcion && (
-        <>
-          <h2 id="suscripcion">Suscripción</h2>
-          <SeccionSuscripcion
-            suscripcion={suscripcion}
-            personas={personal?.length ?? 0}
-            zonaHoraria={ctx.empresa.zonaHoraria}
-            cobroDisponible={configCobro() !== null}
-            cobroActivo={(situacion as { cobro_activo?: boolean } | null)?.cobro_activo !== false}
-            aviso={pago === "listo" || pago === "cancelado" ? pago : undefined}
-          />
-        </>
-      )}
+/** Renglón de una sección: ícono, título, cómo está configurada hoy y, si algo falta, una etiqueta. */
+function ResumenAjuste({ icono, titulo, detalle, etiqueta }: { icono: string; titulo: string; detalle: string; etiqueta: Etiqueta | null }) {
+  return (
+    <>
+      <span className="ajuste-icono" aria-hidden>{icono}</span>
+      <span className="ajuste-texto">
+        <h2 className="ajuste-titulo">{titulo}</h2>
+        <span className="ajuste-detalle">{detalle}</span>
+        {etiqueta && <span className={`insignia-estado ${etiqueta.clase} ajuste-etiqueta`}>{etiqueta.texto}</span>}
+      </span>
     </>
   );
 }

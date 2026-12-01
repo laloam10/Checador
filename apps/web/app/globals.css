@@ -1331,3 +1331,45 @@ main.esqueleto-kiosco { min-height: 100vh; }
   .filtros-trabajadores .casilla-linea { order: 4; grid-column: 2; white-space: nowrap; }
   .filtros-trabajadores > a { order: 5; }
 }
+
+/* Configuración: un renglón por sección (como Trabajadores); el formulario al desplegar. */
+.ajustes { list-style: none; padding: 0; margin: 0.75rem 0 1.5rem; background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); overflow: hidden; }
+.ajustes > li + li { border-top: 1px solid var(--borde); }
+.ajuste > summary { display: flex; align-items: center; gap: 0.8rem; padding: 0.85rem 0.95rem; cursor: pointer; list-style: none; scroll-margin-top: 5rem; }
+.ajuste > summary::-webkit-details-marker { display: none; }
+.ajuste > summary::after { content: "›"; margin-left: 0.25rem; color: var(--gris); font-size: 1.3rem; line-height: 1; transition: transform 0.15s; flex: none; }
+.ajuste[open] > summary::after { transform: rotate(90deg); }
+.ajuste > summary:hover, .ajuste[open] > summary { background: var(--marca-claro); }
+.ajuste { scroll-margin-top: 5rem; }
+.ajuste-icono { flex: none; width: 2.4rem; height: 2.4rem; border-radius: 50%; display: grid; place-items: center; background: var(--marca-claro); font-size: 1.15rem; }
+.ajuste[open] .ajuste-icono { background: white; }
+.ajuste-texto { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 0.8rem; row-gap: 0.1rem; }
+.ajuste-titulo, .ajuste-detalle { grid-column: 1; }
+.ajuste-titulo { margin: 0; font-size: 1rem; color: var(--noche); }
+.ajuste-detalle { font-size: 0.85rem; color: var(--gris); overflow-wrap: anywhere; }
+.ajuste-etiqueta { grid-column: 2; grid-row: 1 / span 2; align-self: center; justify-self: end; }
+.ajuste-cuerpo { padding: 0.4rem 0.95rem 1rem; border-top: 1px solid var(--borde); }
+.ajuste-cuerpo > .form-panel, .ajuste-cuerpo .panel-grupos { background: none; border: none; box-shadow: none; padding: 0; margin: 0.5rem 0 0; }
+.ajuste-cuerpo .grupo-campos { display: block; padding: 0; border: none; }
+.ajuste-cuerpo .grupo-titulo h3 { display: none; }
+.ajuste-cuerpo .grupo-titulo p { margin: 0.3rem 0 0.9rem; color: var(--gris); font-size: 0.9rem; }
+.ajuste-cuerpo .suscripcion { margin-top: 0.6rem; }
+.nota-aviso { border-left: 3px solid var(--ambar); padding: 0.15rem 0 0.15rem 0.7rem; margin: 0.2rem 0 0.4rem; }
+@media (max-width: 40rem) {
+  .ajuste-texto { grid-template-columns: minmax(0, 1fr); }
+  .ajuste-etiqueta { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 0.3rem; }
+  .ajuste-cuerpo { padding: 0.3rem 0.8rem 0.9rem; }
+}
+
+/* Horario en el celular: cada día es una tarjeta con sus cuatro horas en dos columnas. */
+@media (max-width: 40rem) {
+  .tabla-horario { display: block; overflow: visible; }
+  .tabla-horario thead { display: none; }
+  .tabla-horario tbody { display: grid; gap: 0.5rem; }
+  .tabla-horario tr { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem 0.6rem; padding: 0.6rem 0.7rem; border: 1px solid var(--borde); border-radius: var(--radio-chico); background: white; }
+  .tabla-horario td { display: block; padding: 0; border: none; }
+  .tabla-horario td.celda-dia { grid-column: 1 / -1; }
+  .tabla-horario td[data-etiqueta]::before { content: attr(data-etiqueta); display: block; font-size: 0.72rem; color: var(--gris); margin-bottom: 0.15rem; }
+  .tabla-horario input[type="time"] { width: 100%; min-width: 0; }
+  .tabla-horario tr:has(input[type="checkbox"]:not(:checked)) td[data-etiqueta] { display: none; }
+}

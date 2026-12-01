@@ -17,6 +17,14 @@ const sql = (q) => execFileSync("psql", [DB_URL, "-XtAc", q], { encoding: "utf8"
 const version = (n) => /Versión\s+([0-9.]+)/.exec(readFileSync(new URL(`../content/legal/${n}.md`, import.meta.url), "utf8"))[1];
 const V = { terminos: version("terminos"), privacidad: version("privacidad") };
 
+
+// Configuración: cada sección es un renglón plegable (details#empresa, #horarios, #recordatorios, #suscripcion).
+async function abrirAjuste(pg, id) {
+  const d = pg.locator(`details#${id}`);
+  await d.waitFor({ state: "attached" });
+  if (!(await d.evaluate((e) => e.open))) await d.locator(":scope > summary").click();
+}
+
 async function entrar(page, correo, destino) {
   await page.goto(`${APP}/entrar?siguiente=${encodeURIComponent(destino)}`);
   await page.getByLabel("Tu correo").fill(correo);
@@ -85,6 +93,7 @@ try {
 
   // 4. Aviso de privacidad de la empresa para su personal
   await dueno.goto(`${APP}/panel/configuracion`);
+  await abrirAjuste(dueno, "empresa");
   await dueno.getByLabel(/Enlace a tu aviso de privacidad/).fill("http://inseguro.mx/aviso");
   await dueno.getByRole("button", { name: "Guardar datos" }).click();
   await dueno.getByRole("status").filter({ hasText: "debe empezar con https://" }).waitFor();

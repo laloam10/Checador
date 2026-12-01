@@ -58,7 +58,7 @@ try {
   paso("el panel muestra el cambio de precio próximo con su fecha, resumen y enlace");
 
   // Un aviso que ya entró en vigor no se muestra.
-  sql(`set session_replication_role = replica; update avisos_cambios set vigente_desde = current_date - 1 where id = ${aviso}`);
+  sql(`set session_replication_role = replica; update avisos_cambios set vigente_desde = (now() at time zone 'America/Mexico_City')::date - 1 where id = ${aviso}`);
   await page.reload();
   await page.locator(".panel-contenido").waitFor();
   if (await page.locator(".aviso-cambios").getByText(RESUMEN).count()) throw new Error("Un aviso vigente ya no debía mostrarse");
@@ -84,8 +84,8 @@ try {
   if (await page.locator(".aviso-cobro-suspendida").count()) throw new Error("Con el cobro apagado no debía haber aviso de cobro");
   sql(`update suscripciones set estado = 'prueba', periodo_fin = null, prueba_hasta = now() - interval '10 days' where empresa_id = '${empresa}'`);
   await page.goto(`${APP}/panel/configuracion#suscripcion`);
-  await page.getByText("Sin costo por ahora").waitFor();
-  if (await page.getByText(/días de prueba|Prueba terminada/).count()) throw new Error("Con el cobro apagado no debían mostrarse días de prueba");
+  await page.locator(".suscripcion").getByText("Sin costo por ahora").waitFor();
+  if (await page.locator(".suscripcion").getByText(/días de prueba|Prueba terminada/).count()) throw new Error("Con el cobro apagado no debían mostrarse días de prueba");
   await page.getByText("Con tu personal de hoy pagarías").waitFor();
   paso("cobro apagado: sin aviso de cobro, «Sin costo por ahora» y el precio de referencia");
 

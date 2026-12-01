@@ -18,6 +18,14 @@ const ZONA = "America/Mexico_City";
 
 
 // Lista y alta de Trabajadores (renglón plegable por persona; alta detrás de «Agregar persona»).
+
+// Configuración: cada sección es un renglón plegable (details#empresa, #horarios, #recordatorios, #suscripcion).
+async function abrirAjuste(pg, id) {
+  const d = pg.locator(`details#${id}`);
+  await d.waitFor({ state: "attached" });
+  if (!(await d.evaluate((e) => e.open))) await d.locator(":scope > summary").click();
+}
+
 async function abrirAlta(pg) {
   const alta = pg.locator("details.alta-persona");
   await alta.waitFor();
@@ -72,6 +80,7 @@ try {
   // --- Configuración: crear un horario y hacerlo el de la empresa ---
   await d.goto(`${APP}/panel/configuracion`);
   await d.getByRole("heading", { name: "Horarios" }).waitFor();
+  await abrirAjuste(d, "horarios");
   const nuevo = d.locator(".nuevo-horario");
   await nuevo.getByLabel("Nombre").fill("Matutino");
   await nuevo.getByLabel("Lunes: entrada").fill("08:00");
@@ -91,6 +100,7 @@ try {
   await nuevo.getByRole("button", { name: "Crear horario" }).click();
   await estado(d, "Horario «Matutino» creado.");
   await d.reload();
+  await abrirAjuste(d, "horarios");
   const resumen = d.locator(".horarios li", { hasText: "Matutino" });
   await resumen.getByText("Lun–Vie 08:00–17:00 (comida 13:00–14:00)", { exact: true }).waitFor();
   await resumen.getByText("Tolerancia 10 min · 0 personas", { exact: true }).waitFor();
@@ -166,6 +176,7 @@ try {
        update public.horarios set dias = jsonb_set(dias, '{1,salida}', '"15:00"') where id = '${matutino}';`);
   afirmar(sql(`select jornada_pactada_min ->> '1' from public.trabajadores where id = '${rosa}'`) === "360", "al cambiar el horario se recalcula su jornada");
   await d.goto(`${APP}/panel/configuracion`);
+  await abrirAjuste(d, "horarios");
   const item = d.locator(".horarios li", { hasText: "Matutino" });
   await item.locator("summary").click();
   await item.getByLabel("Escribe BORRAR para confirmar").fill("BORRAR");

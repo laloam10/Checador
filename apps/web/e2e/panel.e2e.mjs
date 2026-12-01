@@ -30,6 +30,14 @@ const hoyLocal = new Intl.DateTimeFormat("en-CA", { timeZone: ZONA, year: "numer
 
 
 // Lista y alta de Trabajadores (renglón plegable por persona; alta detrás de «Agregar persona»).
+
+// Configuración: cada sección es un renglón plegable (details#empresa, #horarios, #recordatorios, #suscripcion).
+async function abrirAjuste(pg, id) {
+  const d = pg.locator(`details#${id}`);
+  await d.waitFor({ state: "attached" });
+  if (!(await d.evaluate((e) => e.open))) await d.locator(":scope > summary").click();
+}
+
 async function abrirAlta(pg) {
   const alta = pg.locator("details.alta-persona");
   await alta.waitFor();
@@ -244,21 +252,25 @@ try {
 
   // 12. Configuración: interruptor de recordatorios y datos de la empresa
   await dueno.goto(`${APP}/panel/configuracion`);
+  await abrirAjuste(dueno, "recordatorios");
   const interruptor = dueno.getByRole("switch", { name: "Recordatorios de conformidad por correo" });
   if ((await interruptor.getAttribute("aria-checked")) !== "true") throw new Error("Los recordatorios debían venir activados");
   await interruptor.click();
   await dueno.getByRole("status").filter({ hasText: "Recordatorios desactivados." }).waitFor();
   if (sql(`select recordatorios_conformidad from empresas where razon_social = '${EMPRESA}'`) !== "f") throw new Error("No se guardó el interruptor");
   await dueno.reload();
+  await abrirAjuste(dueno, "recordatorios");
   if ((await interruptor.getAttribute("aria-checked")) !== "false") throw new Error("El interruptor no conservó su estado");
   await interruptor.click();
   await dueno.getByRole("status").filter({ hasText: "Recordatorios activados." }).waitFor();
+  await abrirAjuste(dueno, "empresa");
   await dueno.getByLabel("RFC (opcional)").fill("NOESRFC");
   await dueno.getByRole("button", { name: "Guardar datos" }).click();
   await mensaje(dueno, "El RFC no tiene un formato válido.");
   paso("Configuración: el interruptor de recordatorios se guarda al tocarlo y el RFC se valida");
 
   // 13. Suscripción: prueba de 14 días y precio escalonado (1 persona activa: $199 al mes)
+  await abrirAjuste(dueno, "suscripcion");
   const suscripcion = dueno.locator(".suscripcion");
   await suscripcion.getByText("Prueba gratis").waitFor();
   await suscripcion.locator(".suscripcion-dias").filter({ hasText: /^14 días de prueba$/ }).waitFor();
