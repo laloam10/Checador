@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { aHoraLocal } from "@checador/jornada";
+import { ResumenAjuste } from "@/components/panel/ResumenAjuste";
 import { esGestor, objecionesPendientes, requierePanel } from "@/lib/panel";
 import { fechaConDia, fechaHora, rangoFechas } from "@/lib/formato";
 import { sumarDias } from "@/lib/fechas";
@@ -59,19 +60,20 @@ export default async function Objeciones() {
           </div>
         </div>
       ) : (
-        <table className="tabla tabla-tarjetas">
-          <thead><tr><th>Trabajador</th><th>Semana</th><th>Comentario</th><th>Fecha</th></tr></thead>
-          <tbody>
-            {objeciones.map((o) => (
-              <tr key={`${o.trabajadorId}-${o.semana}`}>
-                <td className="celda-titulo"><Link href={`/panel/trabajadores/${o.trabajadorId}/semana?semana=${o.semana}`}>{o.nombre}</Link></td>
-                <td data-etiqueta="Semana">{rangoFechas(o.semana, sumarDias(o.semana, 6))}</td>
-                <td data-etiqueta="Comentario">“{o.comentario}”</td>
-                <td data-etiqueta="Fecha">{fechaHora(o.respondidoEn, ctx.empresa.zonaHoraria)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ul className="ajustes renglones">
+          {objeciones.map((o) => (
+            <li key={`${o.trabajadorId}-${o.semana}`}>
+              <Link className="renglon renglon-enlace" href={`/panel/trabajadores/${o.trabajadorId}/semana?semana=${o.semana}`}>
+                <ResumenAjuste icono="💬" nivel={3} titulo={o.nombre}
+                  detalle={<>
+                    Semana {rangoFechas(o.semana, sumarDias(o.semana, 6))} · {fechaHora(o.respondidoEn, ctx.empresa.zonaHoraria)}
+                    <span className="renglon-cita">“{o.comentario}”</span>
+                  </>}
+                  etiqueta={{ texto: "Por revisar", clase: "insignia-aviso" }} />
+              </Link>
+            </li>
+          ))}
+        </ul>
       )}
 
       <h2 id="recordatorios">Recordatorios por correo</h2>
@@ -83,29 +85,23 @@ export default async function Objeciones() {
       {dias.length === 0 ? (
         <p className="vacio">Todavía no se ha enviado ningún recordatorio.</p>
       ) : (
-        <table className="tabla tabla-tarjetas">
-          <thead><tr><th>Fecha</th><th>Personas</th><th>Resultado</th></tr></thead>
-          <tbody>
-            {dias.map((d) => {
-              const enProceso = d.total - d.enviados - d.fallidos;
-              return (
-                <tr key={d.fecha}>
-                  <td className="celda-titulo">{fechaConDia(d.fecha)}</td>
-                  <td data-etiqueta="Personas">{d.total}</td>
-                  <td data-etiqueta="Resultado">
-                    {d.enviados > 0 && <>{d.enviados} entregado(s) al servicio de correo. </>}
-                    {enProceso > 0 && <>{enProceso} en proceso. </>}
-                    {d.fallidos > 0 && (
-                      <span className="texto-error">
-                        {d.fallidos} no se pudo enviar{d.detalle ? `: ${d.detalle}` : "."}
-                      </span>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <ul className="ajustes renglones">
+          {dias.map((d) => {
+            const enProceso = d.total - d.enviados - d.fallidos;
+            return (
+              <li key={d.fecha} className="renglon">
+                <ResumenAjuste icono="✉️" nivel={3} titulo={fechaConDia(d.fecha)}
+                  detalle={<>
+                    {d.total === 1 ? "1 persona" : `${d.total} personas`}
+                    {d.enviados > 0 && <> · {d.enviados === 1 ? "1 entregado" : `${d.enviados} entregados`} al servicio de correo</>}
+                    {enProceso > 0 && <> · {enProceso} en proceso</>}
+                    {d.fallidos > 0 && d.detalle && <span className="renglon-cita texto-error">{d.detalle}</span>}
+                  </>}
+                  etiqueta={d.fallidos > 0 ? { texto: d.fallidos === 1 ? "1 no se pudo enviar" : `${d.fallidos} no se pudieron enviar`, clase: "insignia-error" } : null} />
+              </li>
+            );
+          })}
+        </ul>
       )}
     </>
   );

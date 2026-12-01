@@ -1,5 +1,7 @@
 import { aHoraLocal } from "@checador/jornada";
 import { FormExportar } from "@/components/panel/FormExportar";
+import { Plegable } from "@/components/panel/Plegable";
+import { ResumenAjuste } from "@/components/panel/ResumenAjuste";
 import { VerificarArchivo } from "@/components/panel/VerificarArchivo";
 import { lunesDe, sumarDias } from "@/lib/fechas";
 import { requierePanel } from "@/lib/panel";
@@ -23,6 +25,19 @@ export default async function Exportar({ searchParams }: { searchParams: Promise
   const lista = (trabajadores ?? []).map((t) => ({ id: t.id, nombre: t.nombre, baja: Boolean(t.fecha_baja) }));
   const inicial = lista.some((t) => t.id === trabajador) ? trabajador! : (lista[0]?.id ?? "todos");
 
+  const recientes = exportaciones ?? [];
+  const renglon = (x: (typeof recientes)[number]) => (
+            <li key={x.id} className="renglon">
+              <ResumenAjuste icono="📄" nivel={3}
+                titulo={((Array.isArray(x.trabajadores) ? x.trabajadores[0] : x.trabajadores) as { nombre: string } | null)?.nombre ?? "Todo el personal"}
+                detalle={<>
+                  {rangoFechas(x.desde, x.hasta)} · {FORMATO[x.formato]} · emitida {fechaHora(x.generado_en, ctx.empresa.zonaHoraria)}
+                  <span className="comprobante renglon-huella">Huella {String(x.hash_archivo).replace(/^\\x/, "").slice(0, 16)}…</span>
+                </>}
+                etiqueta={x.cadena_integra ? null : { texto: "Bitácora alterada al emitir", clase: "insignia-error" }} />
+            </li>
+  );
+
   return (
     <>
       <h1>Exportar para inspección o juicio</h1>
@@ -30,39 +45,37 @@ export default async function Exportar({ searchParams }: { searchParams: Promise
         Cada archivo queda registrado con su huella digital (SHA-256), quién lo emitió y el estado de la bitácora en ese
         momento. Así puedes demostrar después que un archivo entregado no fue modificado.
       </p>
-      <div className="dos-columnas">
-        <section>
-          <h2>Generar archivo</h2>
-          <FormExportar trabajadores={lista} inicial={inicial} desde={sumarDias(lunesDe(hoy), -28)} hasta={sumarDias(lunesDe(hoy), -1)} />
-        </section>
-        <section>
-          <h2>Verificar un archivo</h2>
+      <section className="form-exportar-seccion">
+        <h2>Generar archivo</h2>
+        <FormExportar trabajadores={lista} inicial={inicial} desde={sumarDias(lunesDe(hoy), -28)} hasta={sumarDias(lunesDe(hoy), -1)} />
+      </section>
+
+      <Plegable className="ajuste ajuste-suelto" id="verificar" abierto={false} resumen={
+        <ResumenAjuste icono="🔍" titulo="Verificar un archivo"
+          detalle="Comprueba que un PDF o CSV emitido por Checador no fue modificado" />
+      }>
+        <div className="ajuste-cuerpo">
           <p className="ayuda">
             ¿Te entregaron o reenviaron un archivo emitido por Checador? Compruébalo aquí: si alguien cambió un solo
             dato, la huella no coincidirá. El archivo no se sube; la huella se calcula en tu navegador.
           </p>
           <VerificarArchivo />
-        </section>
-      </div>
+        </div>
+      </Plegable>
 
       <h2>Exportaciones recientes</h2>
-      {(exportaciones ?? []).length === 0 ? (
+      {recientes.length === 0 ? (
         <p className="vacio">Aún no hay exportaciones.</p>
       ) : (
-        <table className="tabla tabla-tarjetas">
-          <thead><tr><th>Emitida</th><th>Trabajador</th><th>Periodo</th><th>Formato</th><th>Huella</th></tr></thead>
-          <tbody>
-            {(exportaciones ?? []).map((x) => (
-              <tr key={x.id}>
-                <td data-etiqueta="Emitida">{fechaHora(x.generado_en, ctx.empresa.zonaHoraria)}</td>
-                <td className="celda-titulo">{((Array.isArray(x.trabajadores) ? x.trabajadores[0] : x.trabajadores) as { nombre: string } | null)?.nombre ?? "Todos"}</td>
-                <td data-etiqueta="Periodo">{rangoFechas(x.desde, x.hasta)}</td>
-                <td data-etiqueta="Formato">{FORMATO[x.formato]}{x.cadena_integra ? "" : " ⚠"}</td>
-                <td data-etiqueta="Huella" className="comprobante">{String(x.hash_archivo).replace(/^\\x/, "").slice(0, 16)}…</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <>
+          <ul className="ajustes renglones">{recientes.slice(0, 5).map(renglon)}</ul>
+          {recientes.length > 5 && (
+            <details className="mas-datos ver-mas">
+              <summary>Ver {recientes.length - 5 === 1 ? "1 exportación más" : `${recientes.length - 5} exportaciones más`}</summary>
+              <ul className="ajustes renglones">{recientes.slice(5).map(renglon)}</ul>
+            </details>
+          )}
+        </>
       )}
     </>
   );

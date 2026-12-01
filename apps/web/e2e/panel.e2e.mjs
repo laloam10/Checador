@@ -39,7 +39,9 @@ async function abrirAjuste(pg, id) {
 }
 
 async function abrirAlta(pg) {
-  const alta = pg.locator("details.alta-persona");
+  // Primero, estar en Trabajadores (Centros también tiene un botón «＋ Agregar…» con el mismo estilo).
+  await pg.getByRole("heading", { name: "Trabajadores", level: 1 }).waitFor();
+  const alta = pg.locator("details.alta-persona#alta");
   await alta.waitFor();
   if (!(await alta.evaluate((e) => e.open))) await alta.locator(":scope > summary").click();
   await pg.getByRole("heading", { name: "Dar de alta" }).waitFor();
@@ -97,8 +99,10 @@ try {
   // 2. Centro: la pausa cuenta como jornada
   await dueno.getByRole("link", { name: "Centros" }).click();
   await dueno.getByRole("heading", { name: "Centros de trabajo" }).waitFor();
-  await dueno.getByLabel("El personal puede salir del lugar durante la pausa de comida").first().uncheck();
-  await dueno.getByRole("button", { name: "Guardar" }).first().click();
+  await dueno.locator("ul.ajustes details.ajuste > summary").first().click();
+  const centro = dueno.locator("ul.ajustes details.ajuste").first();
+  await centro.getByLabel("El personal puede salir del lugar durante la pausa de comida").uncheck();
+  await centro.getByRole("button", { name: "Guardar" }).click();
   await mensaje(dueno, "Centro actualizado.");
   paso("centro configurado: la pausa cuenta como jornada (art. 64)");
 

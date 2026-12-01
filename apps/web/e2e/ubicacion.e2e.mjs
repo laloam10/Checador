@@ -68,7 +68,10 @@ try {
   await d.getByRole("button", { name: "Crear empresa" }).click();
   await d.waitForURL(`${APP}/panel`);
   await d.goto(`${APP}/panel/centros`);
-  const f = d.locator("section.centro").first();
+  // Cada centro es un renglón plegable; la ubicación, un bloque plegable dentro de su formulario.
+  const f = d.locator("ul.ajustes details.ajuste").first();
+  await f.locator(":scope > summary").click();
+  await f.getByText("Ubicación al checar (opcional)").click();
   await f.getByLabel("En los celulares de las personas de este centro").check();
   await f.getByRole("button", { name: "Guardar" }).click();
   await f.getByText(/captura las coordenadas del centro/).waitFor();

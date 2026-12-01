@@ -9,6 +9,7 @@ import { SeccionSuscripcion, type DatosSuscripcion } from "@/components/panel/Se
 import { configCobro } from "@/lib/cobro";
 import { NuevoHorario } from "@/components/panel/NuevoHorario";
 import { Plegable } from "@/components/panel/Plegable";
+import { ResumenAjuste, type Etiqueta } from "@/components/panel/ResumenAjuste";
 import { aHoraLocal } from "@checador/jornada";
 import { fecha } from "@/lib/formato";
 import { esGestor, requierePanel, ZONAS_MX } from "@/lib/panel";
@@ -268,22 +269,6 @@ export default async function Configuracion({ searchParams }: { searchParams: Pr
           </li>
         )}
       </ul>
-    </>
-  );
-}
-
-interface Etiqueta { texto: string; clase: string }
-
-/** Renglón de una sección: ícono, título, cómo está configurada hoy y, si algo falta, una etiqueta. */
-function ResumenAjuste({ icono, titulo, detalle, etiqueta }: { icono: string; titulo: string; detalle: string; etiqueta: Etiqueta | null }) {
-  return (
-    <>
-      <span className="ajuste-icono" aria-hidden>{icono}</span>
-      <span className="ajuste-texto">
-        <h2 className="ajuste-titulo">{titulo}</h2>
-        <span className="ajuste-detalle">{detalle}</span>
-        {etiqueta && <span className={`insignia-estado ${etiqueta.clase} ajuste-etiqueta`}>{etiqueta.texto}</span>}
-      </span>
     </>
   );
 }

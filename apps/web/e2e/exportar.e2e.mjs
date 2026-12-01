@@ -62,11 +62,13 @@ try {
   afirmar(pdf.bytes.subarray(0, 4).toString() === "%PDF", "El archivo no es un PDF");
   afirmar(pdf.nombre === "checador_pdf_001_2026-10-26_2026-11-01.pdf", `Nombre inesperado: ${pdf.nombre}`);
   const texto = execFileSync("pdftotext", ["-layout", pdf.ruta, "-"], { encoding: "utf8" });
+  // Sin -layout y con los espacios y saltos de línea juntos: un texto largo puede partirse en dos renglones.
+  const corrido = execFileSync("pdftotext", [pdf.ruta, "-"], { encoding: "utf8" }).replace(/\s+/g, " ");
   for (const esperado of [
     "REGISTRO ELECTRÓNICO DE LA JORNADA DE TRABAJO", "Ana Pérez", "26 de octubre de 2026", "1 de noviembre de 2026",
     "Ningún registro de la empresa ha sido alterado", "Acuerdo de registro electrónico", "Bitácora completa del periodo",
     "Carga de prueba",
-  ]) afirmar(texto.includes(esperado), `El PDF no contiene: ${esperado}`);
+  ]) afirmar(corrido.includes(esperado), `El PDF no contiene: ${esperado}`);
   afirmar(/Total del periodo: trabajado 50:00 · ordinaria 48:00 · extra al doble 2:00/.test(texto), "Totales del PDF incorrectos");
   const registro = sql(`select encode(hash_archivo,'hex') || ',' || desde || ',' || hasta || ',' || cadena_integra
                         from exportaciones where formato = 'pdf' order by generado_en desc limit 1`);
@@ -89,7 +91,9 @@ try {
   afirmar(filasAna >= enBase && enBase === 24, `Filas de Ana en la bitácora: ${filasAna}, en la base: ${enBase}`);
   paso(`CSV bitácora (todos): las ${enBase} checadas de Ana del periodo, con su huella por registro`);
 
-  // 4. Verificación de archivos
+  // 4. Verificación de archivos («Verificar un archivo» es un renglón plegable)
+  const verificar = page.locator("details#verificar");
+  if (!(await verificar.evaluate((e) => e.open))) await verificar.locator(":scope > summary").click();
   await page.getByLabel("Archivo a verificar").setInputFiles(pdf.ruta);
   await page.getByRole("status").filter({ hasText: "Archivo auténtico e íntegro" }).waitFor();
   const alterado = join(dir, "alterado.pdf");
@@ -102,7 +106,7 @@ try {
 
   await page.reload();
   await page.getByRole("heading", { name: "Exportaciones recientes" }).waitFor();
-  await page.getByRole("cell", { name: `${sha(pdf.bytes).slice(0, 16)}…` }).waitFor();
+  await page.locator(".renglones li", { hasText: `Huella ${sha(pdf.bytes).slice(0, 16)}…` }).waitFor();
   paso("la exportación aparece en el historial con su huella");
 
   console.log("\nPrueba de exportación: OK");

@@ -1,6 +1,8 @@
 import { headers } from "next/headers";
 import QRCode from "qrcode";
 import { InvitarAcceso } from "@/components/panel/InvitarAcceso";
+import { Plegable } from "@/components/panel/Plegable";
+import { ResumenAjuste } from "@/components/panel/ResumenAjuste";
 import { fechaHora } from "@/lib/formato";
 import { esGestor, requierePanel } from "@/lib/panel";
 import { cancelarInvitacion, quitarAcceso } from "../acciones";
@@ -42,6 +44,8 @@ export default async function Accesos() {
   const lista = (miembros ?? []) as Miembro[];
   const pendientes = invitaciones ?? [];
   const opciones = { centros: centros ?? [], puedeAdmin: ctx.rol === "propietario" };
+  // La guía del kiosco se abre sola mientras la empresa no tenga ninguno (ni invitación pendiente).
+  const hayKiosco = lista.some((m) => m.rol === "kiosco") || pendientes.some((i) => i.rol === "kiosco");
 
   return (
     <>
@@ -93,6 +97,11 @@ export default async function Accesos() {
         ))}
       </ul>
 
+      <Plegable className="ajuste ajuste-suelto" id="kiosco" abierto={!hayKiosco} resumen={
+        <ResumenAjuste icono="🖥️" titulo="Preparar una tableta como kiosco"
+          detalle={hayKiosco ? "Para agregar otra tableta: invitación, dirección y código QR" : "Para el personal que checa con número de empleado y PIN"}
+          etiqueta={hayKiosco ? null : { texto: "Aún no tienes kiosco", clase: "insignia-gris" }} />
+      }>
       <section className="preparar-kiosco" aria-labelledby="preparar-kiosco">
         <div className="preparar-kiosco-pasos">
           <h2 id="preparar-kiosco">Preparar una tableta como kiosco</h2>
@@ -126,6 +135,7 @@ export default async function Accesos() {
           <figcaption>Escanéalo con la cámara de la tableta</figcaption>
         </figure>
       </section>
+      </Plegable>
 
       <details className="desplegable roles-acceso">
         <summary>¿Qué puede hacer cada rol?</summary>

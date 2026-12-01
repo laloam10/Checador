@@ -12,7 +12,9 @@ const paso = (t) => console.log(`✓ ${t}`);
 
 // Lista y alta de Trabajadores (renglón plegable por persona; alta detrás de «Agregar persona»).
 async function abrirAlta(pg) {
-  const alta = pg.locator("details.alta-persona");
+  // Primero, estar en Trabajadores (Centros también tiene un botón «＋ Agregar…» con el mismo estilo).
+  await pg.getByRole("heading", { name: "Trabajadores", level: 1 }).waitFor();
+  const alta = pg.locator("details.alta-persona#alta");
   await alta.waitFor();
   if (!(await alta.evaluate((e) => e.open))) await alta.locator(":scope > summary").click();
   await pg.getByRole("heading", { name: "Dar de alta" }).waitFor();

@@ -17,7 +17,9 @@ const estado = (p, t) => p.getByRole("status").filter({ hasText: t }).first().wa
 
 // Lista y alta de Trabajadores (renglón plegable por persona; alta detrás de «Agregar persona»).
 async function abrirAlta(pg) {
-  const alta = pg.locator("details.alta-persona");
+  // Primero, estar en Trabajadores (Centros también tiene un botón «＋ Agregar…» con el mismo estilo).
+  await pg.getByRole("heading", { name: "Trabajadores", level: 1 }).waitFor();
+  const alta = pg.locator("details.alta-persona#alta");
   await alta.waitFor();
   if (!(await alta.evaluate((e) => e.open))) await alta.locator(":scope > summary").click();
   await pg.getByRole("heading", { name: "Dar de alta" }).waitFor();
@@ -94,7 +96,7 @@ try {
   paso("alta de empresa: la regla de la pausa es obligatoria; el tablero muestra 2 de 6 pasos");
 
   await p.goto(`${APP}/panel/centros`);
-  if (await p.getByLabel("El personal puede salir del lugar durante la pausa de comida").first().isChecked()) {
+  if (await p.locator("ul.ajustes").getByLabel("El personal puede salir del lugar durante la pausa de comida").first().isChecked()) {
     throw new Error("El centro debió crearse con 'no puede salir'");
   }
   paso("el centro quedó configurado como 'no puede salir' (la comida cuenta como jornada, art. 64)");
