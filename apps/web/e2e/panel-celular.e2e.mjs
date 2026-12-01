@@ -9,6 +9,24 @@ const sufijo = Date.now().toString(36);
 const DUENO = `dueno.${sufijo}@celular.mx`;
 const paso = (t) => console.log(`✓ ${t}`);
 
+
+// Lista y alta de Trabajadores (renglón plegable por persona; alta detrás de «Agregar persona»).
+async function abrirAlta(pg) {
+  const alta = pg.locator("details.alta-persona");
+  await alta.waitFor();
+  if (!(await alta.evaluate((e) => e.open))) await alta.locator(":scope > summary").click();
+  await pg.getByRole("heading", { name: "Dar de alta" }).waitFor();
+}
+async function abrirMasDatos(pg) {
+  const d = pg.locator("details.mas-datos");
+  if (!(await d.evaluate((e) => e.open))) await d.locator(":scope > summary").click();
+}
+const persona = (pg, nombre) => pg.locator(".persona", { hasText: nombre });
+async function verFicha(pg, nombre) {
+  await persona(pg, nombre).locator("summary").click();
+  await persona(pg, nombre).getByRole("link", { name: "Ver ficha" }).click();
+}
+
 async function entrar(page, correo, destino) {
   await page.goto(`${APP}${destino}`);
   await page.waitForURL(/\/entrar/);
@@ -50,17 +68,21 @@ try {
 
   await barra.getByRole("link", { name: "Trabajadores" }).click();
   await p.waitForURL(`${APP}/panel/trabajadores`);
+  await abrirAlta(p);
   await p.getByLabel("Nombre completo").fill("Teodora Celular Larguísimo de Apellidos");
   await p.getByLabel("Número de empleado").fill("777");
   await p.getByLabel("Fecha de ingreso").fill("2026-01-05");
   await p.getByRole("button", { name: "Dar de alta" }).click();
   await p.getByRole("heading", { name: /Teodora/ }).waitFor();
   await barra.getByRole("link", { name: "Trabajadores" }).click();
-  const tarjeta = p.locator("table.tabla-tarjetas tbody tr", { hasText: "Teodora" });
-  await tarjeta.getByText("Acuerdo").waitFor();
-  if (!(await tarjeta.getByText("Sin acuerdo", { exact: true }).isVisible())) throw new Error("La columna Acuerdo no se ve en la tarjeta");
+  const renglon = persona(p, "Teodora");
+  await renglon.waitFor();
+  if (!(await renglon.locator(".persona-estado", { hasText: "Sin acuerdo" }).isVisible())) throw new Error("La etiqueta del acuerdo no se ve en el renglón");
+  await renglon.locator("summary").click();
+  await renglon.getByText("Acuerdo de registro").waitFor();
+  await renglon.getByRole("link", { name: "Ver ficha" }).waitFor();
   await sinDesborde("Trabajadores");
-  paso("la lista de trabajadores se ve como tarjetas, con todas sus columnas visibles");
+  paso("la lista de trabajadores muestra un renglón por persona; al tocarlo se ven sus datos y la ficha");
 
   await barra.getByText("Más").click();
   await p.locator(".barra-menu").getByRole("link", { name: "Centros" }).waitFor();

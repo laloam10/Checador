@@ -1266,3 +1266,68 @@ main.esqueleto-kiosco { min-height: 100vh; }
 .aviso-cambios { background: #eef4fb; border-color: #c9dbee; border-left-color: #2b6cb0; }
 .aviso-cambio + .aviso-cambio { margin-top: 0.7rem; }
 .aviso-cambios p.aviso-cambios-pie { margin-top: 0.6rem; font-size: 0.82rem; color: var(--gris); }
+
+/* Trabajadores: lista compacta (un renglón por persona; lo demás al desplegar). */
+.personas { list-style: none; padding: 0; margin: 0.75rem 0 1.5rem; background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); overflow: hidden; }
+.persona + .persona { border-top: 1px solid var(--borde); }
+.persona summary { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 0.9rem; cursor: pointer; list-style: none; }
+.persona summary::-webkit-details-marker { display: none; }
+.persona summary::after { content: "›"; margin-left: 0.25rem; color: var(--gris); font-size: 1.3rem; line-height: 1; transition: transform 0.15s; flex: none; }
+.persona details[open] > summary::after { transform: rotate(90deg); }
+.persona details[open] > summary { background: var(--marca-claro); }
+.persona summary:hover { background: var(--marca-claro); }
+.persona-iniciales { flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center; background: var(--marca-claro); color: var(--marca-oscuro); font-weight: 700; font-size: 0.82rem; letter-spacing: 0.02em; }
+.persona details[open] .persona-iniciales { background: var(--marca); color: white; }
+.persona-nombre { flex: 1 1 auto; font-weight: 600; color: var(--noche); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.persona-etiquetas { display: flex; flex-wrap: wrap; gap: 0.3rem; justify-content: flex-end; }
+.persona-etiquetas:empty { display: none; }
+.persona-baja .persona-nombre { color: var(--gris); text-decoration: line-through; }
+.insignia-gris { background: var(--fondo); color: var(--gris); }
+.persona-detalle { padding: 0.2rem 0.9rem 0.9rem 3.85rem; }
+.persona-detalle dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.55rem 1.2rem; margin: 0.4rem 0 0.8rem; }
+.persona-detalle dt { font-size: 0.75rem; color: var(--gris); text-transform: uppercase; letter-spacing: 0.04em; }
+.persona-detalle dd { margin: 0.1rem 0 0; overflow-wrap: anywhere; }
+.persona-acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.persona-acciones a { text-decoration: none; }
+@media (max-width: 40rem) {
+  .persona summary { flex-wrap: wrap; row-gap: 0.25rem; }
+  .persona-nombre { flex: 1 1 0; }
+  .persona-etiquetas { order: 3; flex-basis: 100%; justify-content: flex-start; padding-left: 2.95rem; margin-left: 0; }
+  .persona-detalle { padding-left: 0.9rem; }
+}
+
+/* Alta de personas: plegada detrás de «Agregar persona». */
+.alta-persona { margin: 0.75rem 0 1rem; }
+.alta-persona > summary { display: inline-flex; align-items: center; gap: 0.45rem; list-style: none; cursor: pointer; background: var(--marca); color: white; font-weight: 700; padding: 0.7rem 1.2rem; border-radius: var(--radio-chico); box-shadow: var(--sombra-boton); }
+.alta-persona > summary::-webkit-details-marker { display: none; }
+.alta-persona > summary:hover { background: var(--marca-oscuro); }
+.alta-persona[open] > summary { background: var(--superficie); color: var(--marca-oscuro); border: 1px solid var(--borde); box-shadow: none; }
+.alta-persona[open] > summary span { display: inline-block; transform: rotate(45deg); }
+.alta-cuerpo { margin-top: 0.75rem; background: var(--superficie); border: 1px solid var(--borde); border-top: 4px solid var(--marca); border-radius: var(--radio); padding: 0.4rem 1.1rem 1.1rem; box-shadow: var(--sombra); }
+.alta-cuerpo > h2 { margin: 0.6rem 0 0.2rem; font-size: 1.15rem; }
+.alta-campos .grupo-campos { display: block; padding: 0.4rem 0 0.8rem; }
+.alta-pregunta { font-size: 1rem; margin: 0.2rem 0 0.6rem; display: flex; flex-wrap: wrap; gap: 0.2rem 0.6rem; align-items: baseline; }
+.alta-pregunta .opcional { font-size: 0.82rem; font-weight: 500; }
+.opciones-checar { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.75rem; }
+.opcion-checar { border: 1px solid var(--borde); border-radius: var(--radio); padding: 0.75rem 0.9rem; background: white; }
+.opcion-checar:has(input:not(:placeholder-shown)) { border-color: var(--marca); box-shadow: 0 0 0 1px var(--marca) inset; }
+.opcion-titulo { margin: 0 0 0.4rem; font-weight: 700; color: var(--noche); }
+.opcion-checar .ayuda { display: block; margin-top: 0.35rem; }
+.mas-datos { border-top: 1px solid var(--borde); padding-top: 0.7rem; margin: 0.2rem 0 0.4rem; }
+.mas-datos > summary { cursor: pointer; font-weight: 600; color: var(--marca); }
+.mas-datos[open] > summary { margin-bottom: 0.7rem; }
+.alta-cuerpo .alta-masiva { margin: 1rem 0 0; border-top: 1px dashed var(--borde); padding-top: 0.8rem; }
+.alta-cuerpo .alta-masiva > summary { cursor: pointer; font-weight: 600; color: var(--marca); }
+.alta-cuerpo .form-panel { background: none; border: none; box-shadow: none; padding: 0; margin: 0.6rem 0 0; }
+/* Texto solo para lectores de pantalla. */
+.solo-lector { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* Filtros de Trabajadores en celular: búsqueda + botón en un renglón; filtro y bajas en otro. */
+@media (max-width: 40rem) {
+  .filtros-trabajadores { grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem 0.6rem; }
+  .filtros-trabajadores .filtro-busqueda { order: 1; grid-column: 1; }
+  .filtros-trabajadores .boton { order: 2; grid-column: 2; justify-self: stretch; }
+  .filtros-trabajadores label:not(.filtro-busqueda):not(.casilla-linea) { order: 3; grid-column: 1; display: flex; align-items: center; gap: 0.5rem; }
+  .filtros-trabajadores label:not(.filtro-busqueda):not(.casilla-linea) select { flex: 1; min-width: 0; padding: 0.5rem 0.6rem; }
+  .filtros-trabajadores .casilla-linea { order: 4; grid-column: 2; white-space: nowrap; }
+  .filtros-trabajadores > a { order: 5; }
+}

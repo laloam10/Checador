@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FormAccion } from "@/components/panel/FormAccion";
+import { Plegable } from "@/components/panel/Plegable";
 import { CamposTrabajador } from "@/components/panel/CamposTrabajador";
 import { estadoAcuerdo, estadosAcuerdosEmpresa, type ClaveEstado } from "@/lib/acuerdosDatos";
 import { horariosDeEmpresa } from "@/lib/horariosDatos";
@@ -12,6 +13,20 @@ const ACUERDO: Record<ClaveEstado, { texto: string; clase: string }> = {
   pendiente: { texto: "Falta su firma", clase: "insignia-aviso" },
   desactualizado: { texto: "Desactualizado", clase: "insignia-error" },
   sin_acuerdo: { texto: "Sin acuerdo", clase: "insignia-error" },
+};
+
+// Lo que se ve al desplegar a la persona (las etiquetas cortas de arriba van en el renglón).
+const DETALLE_ACUERDO: Record<ClaveEstado, string> = {
+  vigente: "Vigente: firmado por la empresa y por la persona",
+  pendiente: "La empresa ya firmó; falta la firma de la persona",
+  desactualizado: "Cambió su jornada o forma de checar: la empresa debe firmarlo de nuevo",
+  sin_acuerdo: "La empresa aún no lo firma (sección Acuerdos de registro)",
+};
+
+/** "María Fernanda López" → "ML". */
+const iniciales = (nombre: string) => {
+  const p = nombre.trim().split(/\s+/);
+  return ((p[0]?.[0] ?? "") + (p.length > 2 ? p[p.length - 2]![0] : p[1]?.[0] ?? "")).toUpperCase();
 };
 
 const FILTROS = {
@@ -66,12 +81,16 @@ export default async function Trabajadores({
 
   return (
     <>
-      <h1>Trabajadores</h1>
+      <div className="encabezado-pagina">
+        <h1>Trabajadores</h1>
+        {todos.length > 0 && <p className="ayuda">{todos.filter((t) => !t.fecha_baja).length} activas</p>}
+      </div>
+      {esGestor(ctx.rol) && <SeccionAlta abierta={todos.length === 0} centros={centros ?? []} horarios={horarios} predeterminado={predeterminado} />}
       {todos.length > 0 && (
-        <form className="filtros" role="search" method="get">
+        <form className="filtros filtros-trabajadores" role="search" method="get">
           <label className="filtro-busqueda">
-            Buscar
-            <input type="search" name="q" defaultValue={q} placeholder="Nombre, número o correo" />
+            <span className="solo-lector">Buscar</span>
+            <input type="search" name="q" defaultValue={q} placeholder="Buscar persona" />
           </label>
           {(centros ?? []).length > 1 && (
             <label>
@@ -99,30 +118,53 @@ export default async function Trabajadores({
         <p className="ayuda" role="status">{visibles.length} de {todos.length} {todos.length === 1 ? "persona" : "personas"}</p>
       )}
       {todos.length === 0 ? (
-        <p className="vacio">Aún no hay trabajadores.</p>
+        <p className="vacio">Aún no hay trabajadores. Empieza con «Agregar persona».</p>
       ) : visibles.length === 0 ? (
         <p className="vacio">Nadie coincide con la búsqueda.</p>
       ) : (
-        <table className="tabla tabla-tarjetas">
-          <thead><tr><th>N.º</th><th>Nombre</th><th>Centro</th><th>App</th><th>PIN</th><th>Acuerdo</th><th></th></tr></thead>
-          <tbody>
-            {visibles.map((t) => (
-              <tr key={t.id} className={t.fecha_baja ? "tachado" : ""}>
-                <td data-etiqueta="N.º">{t.numero_empleado ?? "—"}</td>
-                <td className="celda-titulo"><Link href={`/panel/trabajadores/${t.id}`}>{t.nombre}</Link>{t.fecha_baja && ` (baja ${t.fecha_baja})`}</td>
-                <td data-etiqueta="Centro">{(Array.isArray(t.centros_trabajo) ? t.centros_trabajo[0] : t.centros_trabajo)?.nombre}</td>
-                <td data-etiqueta="App">{t.user_id ? "Vinculada" : t.email ? "Pendiente" : "—"}</td>
-                <td data-etiqueta="PIN">{pines.has(t.id) ? "Sí" : "—"}</td>
-                <td data-etiqueta="Acuerdo">
-                  {acuerdoDe.get(t.id) ? (
-                    <span className={`insignia-estado ${ACUERDO[acuerdoDe.get(t.id)!].clase}`}>{ACUERDO[acuerdoDe.get(t.id)!].texto}</span>
-                  ) : "—"}
-                </td>
-                <td className="celda-accion"><Link href={`/panel/trabajadores/${t.id}/semana`}>Registros</Link></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ul className="personas">
+          {visibles.map((t) => {
+            const acuerdo = acuerdoDe.get(t.id);
+            const sinMetodo = !t.fecha_baja && !t.email && !(t.numero_empleado && pines.has(t.id));
+            const centroNombre = (Array.isArray(t.centros_trabajo) ? t.centros_trabajo[0] : t.centros_trabajo)?.nombre;
+            return (
+              <li key={t.id} className={t.fecha_baja ? "persona persona-baja" : "persona"}>
+                <details>
+                  <summary>
+                    <span className="persona-iniciales" aria-hidden>{iniciales(t.nombre)}</span>
+                    <span className="persona-nombre">{t.nombre}</span>
+                    <span className="persona-etiquetas">
+                      {t.fecha_baja ? (
+                        <span className="insignia-estado insignia-gris persona-estado">Baja</span>
+                      ) : (
+                        <>
+                          {sinMetodo && <span className="insignia-estado insignia-error persona-estado">Sin forma de checar</span>}
+                          {acuerdo && acuerdo !== "vigente" && (
+                            <span className={`insignia-estado ${ACUERDO[acuerdo].clase} persona-estado`}>{ACUERDO[acuerdo].texto}</span>
+                          )}
+                        </>
+                      )}
+                    </span>
+                  </summary>
+                  <div className="persona-detalle">
+                    <dl>
+                      <div><dt>N.º de empleado</dt><dd>{t.numero_empleado ?? "—"}</dd></div>
+                      <div><dt>Centro</dt><dd>{centroNombre ?? "—"}</dd></div>
+                      <div><dt>App del celular</dt><dd>{t.user_id ? "Ya entró" : t.email ? `Aún no entra (${t.email})` : "Sin correo"}</dd></div>
+                      <div><dt>PIN del kiosco</dt><dd>{pines.has(t.id) ? "Asignado" : t.numero_empleado ? "Sin PIN" : "—"}</dd></div>
+                      <div><dt>Acuerdo de registro</dt><dd>{acuerdo ? DETALLE_ACUERDO[acuerdo] : "—"}</dd></div>
+                      {t.fecha_baja && <div><dt>Baja</dt><dd>{t.fecha_baja}</dd></div>}
+                    </dl>
+                    <div className="persona-acciones">
+                      <Link href={`/panel/trabajadores/${t.id}`} className="boton">Ver ficha</Link>
+                      <Link href={`/panel/trabajadores/${t.id}/semana`} className="boton-chico">Registros</Link>
+                    </div>
+                  </div>
+                </details>
+              </li>
+            );
+          })}
+        </ul>
       )}
 
       {esGestor(ctx.rol) && estados.length > 0 && (
@@ -136,7 +178,7 @@ export default async function Trabajadores({
           ) : (
             <>
               <p className="mensaje mensaje-aviso">
-                {porFirmar.length} persona(s) sin acuerdo o con acuerdo desactualizado. Sin acuerdo firmado, sus registros no
+                {porFirmar.length === 1 ? "1 persona" : `${porFirmar.length} personas`} sin acuerdo o con acuerdo desactualizado. Sin acuerdo firmado, sus registros no
                 hacen prueba plena, y los acuerdos <strong>no son retroactivos</strong>: fírmalos cuanto antes.
               </p>
               {muestra?.textoPropuesto && (
@@ -149,7 +191,7 @@ export default async function Trabajadores({
                   <TextoAcuerdo texto={muestra.textoPropuesto} />
                 </details>
               )}
-              <FormAccion accion={generarAcuerdosPendientes} boton={`Generar y firmar ${porFirmar.length} acuerdo(s) como empresa`}>
+              <FormAccion accion={generarAcuerdosPendientes} boton={porFirmar.length === 1 ? "Generar y firmar 1 acuerdo como empresa" : `Generar y firmar ${porFirmar.length} acuerdos como empresa`}>
                 <label className="casilla-linea">
                   <input type="checkbox" name="confirmo" /> Revisé el texto y firmo estos acuerdos en representación de {ctx.empresa.razonSocial}
                 </label>
@@ -159,46 +201,54 @@ export default async function Trabajadores({
         </section>
       )}
 
-      {esGestor(ctx.rol) && (
-        <>
-          <h2>Dar de alta</h2>
-          {(centros ?? []).length === 0 ? (
-            <p className="mensaje mensaje-aviso">Primero crea un <Link href="/panel/centros">centro de trabajo</Link>.</p>
-          ) : (
-            <>
-              <FormAccion accion={guardarTrabajador} boton="Dar de alta">
-                <CamposTrabajador centros={centros ?? []} horarios={horarios} predeterminado={predeterminado} />
-              </FormAccion>
-              <details className="alta-masiva" id="alta-masiva">
-                <summary>Dar de alta a varias personas desde Excel</summary>
-                <ol className="ayuda">
-                  <li>
-                    Descarga la <a href="/panel/trabajadores/plantilla" download>plantilla</a> y ábrela en Excel. Una persona por
-                    renglón; borra los dos ejemplos.
-                  </li>
-                  <li>
-                    Columnas: <strong>nombre</strong> y <strong>fecha_ingreso</strong> (15/03/2026) son obligatorias;
-                    cada persona necesita <strong>numero_empleado</strong> (para el kiosco) o <strong>correo</strong> (para la
-                    app). <strong>centro</strong> con el nombre tal como aparece en Centros (si solo tienes uno, puedes dejarlo
-                    vacío). <strong>dia_descanso</strong>: uno o varios días, por ejemplo "domingo" o "sábado y domingo" (vacío = domingo). Con varios, el domingo es el descanso obligatorio si aparece; si no, el primero, y los demás quedan como descansos adicionales.
-                  </li>
-                  <li>Guárdala como <strong>CSV</strong> (Archivo → Guardar como → CSV) y súbela aquí.</li>
-                </ol>
-                <FormAccion accion={importarTrabajadores} boton="Revisar y dar de alta" limpiar>
-                  <label>
-                    Archivo CSV
-                    <input type="file" name="archivo" accept=".csv,text/csv" required />
-                  </label>
-                  <p className="ayuda">
-                    Se revisa todo el archivo antes de guardar: si un renglón tiene un error, no se da de alta a nadie y te
-                    decimos qué corregir. Máximo 500 personas por archivo.
-                  </p>
-                </FormAccion>
-              </details>
-            </>
-          )}
-        </>
-      )}
     </>
+  );
+}
+
+/** Alta de personas: plegada detrás de «Agregar persona» (abierta mientras no haya nadie). */
+function SeccionAlta({ abierta, centros, horarios, predeterminado }: {
+  abierta: boolean;
+  centros: { id: string; nombre: string }[];
+  horarios: Awaited<ReturnType<typeof horariosDeEmpresa>>["horarios"];
+  predeterminado: string | null;
+}) {
+  if (centros.length === 0) {
+    return <p className="mensaje mensaje-aviso">Para dar de alta a tu personal, primero crea un <Link href="/panel/centros">centro de trabajo</Link>.</p>;
+  }
+  return (
+    <Plegable className="alta-persona" id="alta" abierto={abierta} resumen={<><span aria-hidden>＋</span> Agregar persona</>}>
+      <div className="alta-cuerpo">
+        <h2>Dar de alta</h2>
+        <FormAccion accion={guardarTrabajador} boton="Dar de alta">
+          <CamposTrabajador centros={centros} horarios={horarios} predeterminado={predeterminado} />
+        </FormAccion>
+        <details className="alta-masiva" id="alta-masiva">
+          <summary>¿Son muchas? Dar de alta a varias personas desde Excel</summary>
+          <ol className="ayuda">
+            <li>
+              Descarga la <a href="/panel/trabajadores/plantilla" download>plantilla</a> y ábrela en Excel. Una persona por
+              renglón; borra los dos ejemplos.
+            </li>
+            <li>
+              Columnas: <strong>nombre</strong> y <strong>fecha_ingreso</strong> (15/03/2026) son obligatorias;
+              cada persona necesita <strong>numero_empleado</strong> (para el kiosco) o <strong>correo</strong> (para la
+              app). <strong>centro</strong> con el nombre tal como aparece en Centros (si solo tienes uno, puedes dejarlo
+              vacío). <strong>dia_descanso</strong>: uno o varios días, por ejemplo "domingo" o "sábado y domingo" (vacío = domingo). Con varios, el domingo es el descanso obligatorio si aparece; si no, el primero, y los demás quedan como descansos adicionales.
+            </li>
+            <li>Guárdala como <strong>CSV</strong> (Archivo → Guardar como → CSV) y súbela aquí.</li>
+          </ol>
+          <FormAccion accion={importarTrabajadores} boton="Revisar y dar de alta" limpiar>
+            <label>
+              Archivo CSV
+              <input type="file" name="archivo" accept=".csv,text/csv" required />
+            </label>
+            <p className="ayuda">
+              Se revisa todo el archivo antes de guardar: si un renglón tiene un error, no se da de alta a nadie y te
+              decimos qué corregir. Máximo 500 personas por archivo.
+            </p>
+          </FormAccion>
+        </details>
+      </div>
+    </Plegable>
   );
 }

@@ -27,6 +27,24 @@ if (!process.env.STRIPE_SECRET_KEY || !process.env.STRIPE_WEBHOOK_SECRET) {
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, { httpClient: Stripe.createFetchHttpClient() });
 if ((await stripe.balance.retrieve()).livemode) throw new Error("Esta prueba solo corre con una llave de MODO DE PRUEBA de Stripe.");
 
+
+// Lista y alta de Trabajadores (renglón plegable por persona; alta detrás de «Agregar persona»).
+async function abrirAlta(pg) {
+  const alta = pg.locator("details.alta-persona");
+  await alta.waitFor();
+  if (!(await alta.evaluate((e) => e.open))) await alta.locator(":scope > summary").click();
+  await pg.getByRole("heading", { name: "Dar de alta" }).waitFor();
+}
+async function abrirMasDatos(pg) {
+  const d = pg.locator("details.mas-datos");
+  if (!(await d.evaluate((e) => e.open))) await d.locator(":scope > summary").click();
+}
+const persona = (pg, nombre) => pg.locator(".persona", { hasText: nombre });
+async function verFicha(pg, nombre) {
+  await persona(pg, nombre).locator("summary").click();
+  await persona(pg, nombre).getByRole("link", { name: "Ver ficha" }).click();
+}
+
 async function entrar(page, correo, destino) {
   await page.goto(`${APP}${destino}`);
   await page.waitForURL(/\/entrar/);
@@ -79,6 +97,7 @@ try {
   await dueno.waitForURL(`${APP}/panel`);
   const alta = async (nombre, numero) => {
     await dueno.goto(`${APP}/panel/trabajadores`);
+    await abrirAlta(dueno);
     await dueno.getByLabel("Nombre completo").fill(nombre);
     await dueno.getByLabel("Número de empleado").fill(numero);
     await dueno.getByLabel("Fecha de ingreso").fill("2026-01-10");
@@ -152,6 +171,7 @@ try {
   await dueno.goto(`${APP}/panel`);
   await dueno.locator(".aviso-cobro-solo_lectura").getByText("El panel está en solo lectura por falta de pago").waitFor();
   await dueno.goto(`${APP}/panel/trabajadores`);
+  await abrirAlta(dueno);
   await dueno.getByLabel("Nombre completo").fill("Eva Cobro");
   await dueno.getByLabel("Número de empleado").fill("205");
   await dueno.getByLabel("Fecha de ingreso").fill("2026-01-10");

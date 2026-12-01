@@ -16,6 +16,24 @@ const DUENO = `dueno.horarios.${s}@ejemplo.mx`;
 const ROSA = `rosa.horarios.${s}@ejemplo.mx`;
 const ZONA = "America/Mexico_City";
 
+
+// Lista y alta de Trabajadores (renglón plegable por persona; alta detrás de «Agregar persona»).
+async function abrirAlta(pg) {
+  const alta = pg.locator("details.alta-persona");
+  await alta.waitFor();
+  if (!(await alta.evaluate((e) => e.open))) await alta.locator(":scope > summary").click();
+  await pg.getByRole("heading", { name: "Dar de alta" }).waitFor();
+}
+async function abrirMasDatos(pg) {
+  const d = pg.locator("details.mas-datos");
+  if (!(await d.evaluate((e) => e.open))) await d.locator(":scope > summary").click();
+}
+const persona = (pg, nombre) => pg.locator(".persona", { hasText: nombre });
+async function verFicha(pg, nombre) {
+  await persona(pg, nombre).locator("summary").click();
+  await persona(pg, nombre).getByRole("link", { name: "Ver ficha" }).click();
+}
+
 async function entrar(page, correo, destino) {
   await page.goto(`${APP}${destino}`);
   await page.waitForURL(/\/entrar/);
@@ -85,7 +103,7 @@ try {
 
   // --- Alta: la jornada sale del horario ---
   await d.goto(`${APP}/panel/trabajadores`);
-  await d.getByRole("heading", { name: "Dar de alta" }).waitFor();
+  await abrirAlta(d);
   const alta = d.locator("form").filter({ has: d.getByRole("button", { name: "Dar de alta", exact: true }) });
   await alta.getByLabel("Nombre completo").fill("Rosa Horario");
   await alta.getByLabel("Número de empleado").fill("501");

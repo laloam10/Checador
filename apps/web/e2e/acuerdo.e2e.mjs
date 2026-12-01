@@ -68,10 +68,10 @@ try {
 
   // 1. Empleador
   await entrar(dueno, DUENO, "/panel");
-  if (dueno.url().includes("/alta-empresa")) {
-    miembro(DUENO, "propietario");
-    await dueno.goto(`${APP}/panel`);
-  }
+  // Siempre (no depende de a dónde redirigió: /panel puede pasar a /alta-empresa un instante después).
+  miembro(DUENO, "propietario");
+  await dueno.waitForLoadState("networkidle");
+  await dueno.goto(`${APP}/panel`);
   await generarYFirmar(dueno, ANA, "Ana Pérez");
   paso("el empleador revisó el texto y firmó; sin confirmar no se puede firmar");
 

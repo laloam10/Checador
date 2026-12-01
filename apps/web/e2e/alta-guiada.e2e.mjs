@@ -14,6 +14,24 @@ const NUM_MARIO = String(Date.now()).slice(-5);
 const paso = (t) => console.log(`✓ ${t}`);
 const estado = (p, t) => p.getByRole("status").filter({ hasText: t }).first().waitFor();
 
+
+// Lista y alta de Trabajadores (renglón plegable por persona; alta detrás de «Agregar persona»).
+async function abrirAlta(pg) {
+  const alta = pg.locator("details.alta-persona");
+  await alta.waitFor();
+  if (!(await alta.evaluate((e) => e.open))) await alta.locator(":scope > summary").click();
+  await pg.getByRole("heading", { name: "Dar de alta" }).waitFor();
+}
+async function abrirMasDatos(pg) {
+  const d = pg.locator("details.mas-datos");
+  if (!(await d.evaluate((e) => e.open))) await d.locator(":scope > summary").click();
+}
+const persona = (pg, nombre) => pg.locator(".persona", { hasText: nombre });
+async function verFicha(pg, nombre) {
+  await persona(pg, nombre).locator("summary").click();
+  await persona(pg, nombre).getByRole("link", { name: "Ver ficha" }).click();
+}
+
 async function entrar(page, correo, destino) {
   await page.goto(`${APP}${destino}`);
   await page.waitForURL(/\/entrar/);
@@ -50,7 +68,7 @@ const pasoPendiente = (titulo) => p.locator(".primeros-pasos li:not(.hecho)", { 
 
 async function altaTrabajador(nombre, { email, numero }) {
   await p.goto(`${APP}/panel/trabajadores`);
-  await p.getByRole("heading", { name: "Dar de alta" }).waitFor();
+  await abrirAlta(p);
   await p.getByLabel("Nombre completo").fill(nombre);
   if (numero) await p.getByLabel("Número de empleado").fill(numero);
   if (email) await p.getByLabel("Correo (opcional)").fill(email);
@@ -87,7 +105,7 @@ try {
   await tablero();
   await pasoHecho("Da de alta a tu personal").waitFor();
   await pasoPendiente("Cada persona tiene cómo checar").getByText("Mario Díaz").waitFor();
-  await pasoPendiente("Instala un kiosco (1 persona(s) sin correo").waitFor();
+  await pasoPendiente("Instala un kiosco (1 persona sin correo").waitFor();
   paso("el tablero detecta que Mario no tiene cómo checar y que hace falta un kiosco");
 
   // 3. PIN de Mario e invitación del kiosco
@@ -116,16 +134,16 @@ try {
 
   // 4. Acuerdos en lote
   await p.goto(`${APP}/panel/trabajadores`);
-  await p.locator("table.tabla").getByText("Sin acuerdo", { exact: true }).first().waitFor();
+  await p.locator(".persona-estado", { hasText: "Sin acuerdo" }).first().waitFor();
   await p.getByText(/Ver el texto \(ejemplo:/).click();
   await p.locator("#acuerdos .texto-acuerdo").filter({ hasText: "ACUERDO PARA EL REGISTRO" }).waitFor();
-  const lote = p.getByRole("button", { name: "Generar y firmar 2 acuerdo(s) como empresa" });
+  const lote = p.getByRole("button", { name: "Generar y firmar 2 acuerdos como empresa" });
   await lote.click();
   await estado(p, "Confirma que revisaste el texto");
   await p.getByLabel(/Revisé el texto y firmo estos acuerdos/).check();
   await lote.click();
   await p.getByText("La empresa ya firmó el acuerdo de todo su personal.").waitFor();
-  if ((await p.getByText("Falta su firma", { exact: true }).count()) !== 2) throw new Error("Debían quedar 2 acuerdos esperando firma");
+  if ((await p.locator(".persona-estado", { hasText: "Falta su firma" }).count()) !== 2) throw new Error("Debían quedar 2 acuerdos esperando firma");
   await tablero();
   await pasoHecho("Firma los acuerdos de registro como empresa").waitFor();
   await pasoPendiente("Cada persona firma su acuerdo").getByText(/Esperando a: .*Lucía Gómez.*Mario Díaz/).waitFor();
@@ -135,7 +153,7 @@ try {
   // 5. Firmas del personal (en papel, para esta prueba)
   for (const nombre of ["Lucía Gómez", "Mario Díaz"]) {
     await p.goto(`${APP}/panel/trabajadores`);
-    await p.getByRole("link", { name: nombre }).click();
+    await verFicha(p, nombre);
     await p.getByText("Registrar firma en papel").click();
     await p.getByLabel("Fecha de firma").fill("2026-11-05");
     await p.getByLabel("Dónde se resguarda el original").fill("Expediente físico");
@@ -154,7 +172,7 @@ try {
   await p.getByRole("button", { name: "Guardar cambios" }).click();
   await estado(p, "Datos actualizados");
   await p.goto(`${APP}/panel/trabajadores`);
-  await p.getByRole("row", { name: /Mario Díaz/ }).getByText("Desactualizado").waitFor();
+  await persona(p, "Mario Díaz").locator(".persona-estado", { hasText: "Desactualizado" }).waitFor();
   await tablero();
   await pasoPendiente("Firma los acuerdos de registro como empresa").getByText(/Faltan 1: Mario Díaz/).waitFor();
   await acuerdosVigentes("1 de 2");
@@ -162,7 +180,7 @@ try {
 
   // 7. Descanso adicional (semana de 5 días): solo cambia el acuerdo de quien lo tiene
   await p.goto(`${APP}/panel/trabajadores`);
-  await p.getByRole("link", { name: "Lucía Gómez" }).click();
+  await verFicha(p, "Lucía Gómez");
   await p.getByRole("heading", { name: "Lucía Gómez" }).waitFor();
   await p.getByRole("checkbox", { name: "Sábado" }).check();
   await p.getByRole("button", { name: "Guardar cambios" }).click();
@@ -172,8 +190,8 @@ try {
   if ((await p.getByLabel("Descanso semanal obligatorio").inputValue()) !== "0") throw new Error("El descanso obligatorio debía seguir en domingo");
   await p.getByText(/descansará el sábado, como descanso adicional pactado/).first().waitFor({ state: "attached" });
   await p.goto(`${APP}/panel/trabajadores`);
-  await p.getByRole("row", { name: /Lucía Gómez/ }).getByText("Desactualizado").waitFor();
-  await p.getByRole("row", { name: /Mario Díaz/ }).getByText("Desactualizado").waitFor();
+  await persona(p, "Lucía Gómez").locator(".persona-estado", { hasText: "Desactualizado" }).waitFor();
+  await persona(p, "Mario Díaz").locator(".persona-estado", { hasText: "Desactualizado" }).waitFor();
   paso("un sábado adicional se guarda aparte del descanso obligatorio y desactualiza solo el acuerdo de esa persona");
 
   console.log("\nPrueba del alta guiada: OK");

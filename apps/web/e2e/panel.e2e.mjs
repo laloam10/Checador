@@ -28,6 +28,24 @@ const paso = (t) => console.log(`✓ ${t}`);
 const sql = (q) => execFileSync("psql", [DB_URL, "-XtAc", q], { encoding: "utf8" }).trim();
 const hoyLocal = new Intl.DateTimeFormat("en-CA", { timeZone: ZONA, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 
+
+// Lista y alta de Trabajadores (renglón plegable por persona; alta detrás de «Agregar persona»).
+async function abrirAlta(pg) {
+  const alta = pg.locator("details.alta-persona");
+  await alta.waitFor();
+  if (!(await alta.evaluate((e) => e.open))) await alta.locator(":scope > summary").click();
+  await pg.getByRole("heading", { name: "Dar de alta" }).waitFor();
+}
+async function abrirMasDatos(pg) {
+  const d = pg.locator("details.mas-datos");
+  if (!(await d.evaluate((e) => e.open))) await d.locator(":scope > summary").click();
+}
+const persona = (pg, nombre) => pg.locator(".persona", { hasText: nombre });
+async function verFicha(pg, nombre) {
+  await persona(pg, nombre).locator("summary").click();
+  await persona(pg, nombre).getByRole("link", { name: "Ver ficha" }).click();
+}
+
 async function entrar(page, correo, destino) {
   await page.goto(`${APP}${destino}`);
   await page.waitForURL(/\/entrar/);
@@ -78,10 +96,11 @@ try {
 
   // 3. Trabajador con PIN
   await dueno.getByRole("link", { name: "Trabajadores" }).click();
-  await dueno.getByRole("heading", { name: "Dar de alta" }).waitFor();
+  await abrirAlta(dueno);
   await dueno.getByLabel("Nombre completo").fill("Carla Ruiz");
   await dueno.getByLabel("Número de empleado").fill(NUMERO);
   await dueno.getByLabel("Fecha de ingreso").fill("2026-01-10");
+  await abrirMasDatos(dueno);
   await dueno.getByLabel("Celular para WhatsApp (opcional)").fill(`55 ${String(Date.now()).slice(-8)}`);
   await dueno.getByRole("button", { name: "Dar de alta" }).click();
   await dueno.getByRole("heading", { name: "Carla Ruiz" }).waitFor();
@@ -136,7 +155,7 @@ try {
   // 5b. Búsqueda en la lista de trabajadores
   await dueno.goto(`${APP}/panel/trabajadores?q=CARLA`);
   await dueno.getByText(/^1 de \d+ personas?$/).waitFor();
-  await dueno.locator("table.tabla tbody tr", { hasText: "Carla Ruiz" }).waitFor();
+  await persona(dueno, "Carla Ruiz").waitFor();
   paso("la búsqueda de trabajadores no distingue mayúsculas");
 
   // 6. Tablero
@@ -200,8 +219,8 @@ try {
 
   // 10. Baja
   await dueno.getByRole("link", { name: "Trabajadores" }).click();
-  await dueno.getByRole("heading", { name: "Dar de alta" }).waitFor();
-  await dueno.getByRole("link", { name: "Carla Ruiz" }).click();
+  await dueno.getByRole("heading", { name: "Trabajadores", level: 1 }).waitFor();
+  await verFicha(dueno, "Carla Ruiz");
   await dueno.getByRole("heading", { name: "Baja" }).waitFor();
   await dueno.getByLabel("Escribe BAJA para confirmar").fill("BAJA");
   await dueno.getByRole("button", { name: "Registrar baja" }).click();
@@ -212,7 +231,7 @@ try {
 
   // 11. Deshacer la baja (fue un error)
   await dueno.goto(`${APP}/panel/trabajadores?bajas=1`);
-  await dueno.getByRole("link", { name: "Carla Ruiz" }).click();
+  await verFicha(dueno, "Carla Ruiz");
   await dueno.getByRole("heading", { name: "¿La baja fue un error?" }).waitFor();
   await dueno.getByLabel("Motivo").fill("Se registró la baja de la persona equivocada");
   await dueno.getByRole("button", { name: "Deshacer la baja" }).click();
@@ -220,7 +239,7 @@ try {
   await dueno.getByText("Motivo: Se registró la baja de la persona equivocada").waitFor();
   if (await dueno.getByText(/Dado de baja el/).count()) throw new Error("La persona debía quedar activa");
   await dueno.goto(`${APP}/panel/trabajadores`);
-  await dueno.getByRole("link", { name: "Carla Ruiz" }).waitFor();
+  await persona(dueno, "Carla Ruiz").waitFor();
   paso("la baja se deshace con motivo; la persona vuelve a la lista y el historial conserva ambos pasos");
 
   // 12. Configuración: interruptor de recordatorios y datos de la empresa

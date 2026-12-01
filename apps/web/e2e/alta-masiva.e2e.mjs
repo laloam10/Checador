@@ -14,6 +14,24 @@ const EMPRESA = `Abarrotes La Masiva ${sufijo}`;
 const paso = (t) => console.log(`✓ ${t}`);
 const sql = (q) => execFileSync("psql", [DB_URL, "-XtAc", q], { encoding: "utf8" }).trim();
 
+
+// Lista y alta de Trabajadores (renglón plegable por persona; alta detrás de «Agregar persona»).
+async function abrirAlta(pg) {
+  const alta = pg.locator("details.alta-persona");
+  await alta.waitFor();
+  if (!(await alta.evaluate((e) => e.open))) await alta.locator(":scope > summary").click();
+  await pg.getByRole("heading", { name: "Dar de alta" }).waitFor();
+}
+async function abrirMasDatos(pg) {
+  const d = pg.locator("details.mas-datos");
+  if (!(await d.evaluate((e) => e.open))) await d.locator(":scope > summary").click();
+}
+const persona = (pg, nombre) => pg.locator(".persona", { hasText: nombre });
+async function verFicha(pg, nombre) {
+  await persona(pg, nombre).locator("summary").click();
+  await persona(pg, nombre).getByRole("link", { name: "Ver ficha" }).click();
+}
+
 async function entrar(page, correo, destino) {
   await page.goto(`${APP}${destino}`);
   await page.waitForURL(/\/entrar/);
@@ -51,6 +69,7 @@ try {
 
   // 1. Plantilla
   await p.goto(`${APP}/panel/trabajadores`);
+  await abrirAlta(p);
   await p.getByText("Dar de alta a varias personas desde Excel").click();
   const [descarga] = await Promise.all([p.waitForEvent("download"), p.getByRole("link", { name: "plantilla" }).click()]);
   const plantilla = (await (await descarga.createReadStream()).toArray()).join("");
@@ -82,7 +101,7 @@ try {
     "Raúl Pérez||raul.masiva@ejemplo.mx|2026-04-01|1",
   ];
   if (JSON.stringify(filas) !== JSON.stringify(esperado)) throw new Error(`Altas inesperadas: ${JSON.stringify(filas)}`);
-  await p.locator("table.tabla tbody tr", { hasText: "José Ñúñez" }).waitFor();
+  await persona(p, "José Ñúñez").waitFor();
   paso("un CSV de Excel (Windows-1252, punto y coma, acentos y ñ) da de alta a las 3 personas");
 
   // 4. Volver a subirlo choca con los números y correos ya existentes
