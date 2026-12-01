@@ -76,8 +76,9 @@ Jemba, WhatsApp, avisos, horarios, Salir con PIN o huella, ubicación al checar 
       `docs/publicacion.md` §1.12 con un secreto distinto.
 - [x] **Plantilla nueva del correo con el código** en pruebas y producción (2026-12-01): Magic Link y Confirm signup,
       idénticas a `supabase/templates/codigo.html`.
-- [ ] **Llave de Google para el mapa en ventana** (opcional, `docs/publicacion.md` §1.13): proyecto de Google Cloud con
-      facturación, Maps Embed API y `GOOGLE_MAPS_EMBED_KEY` en Vercel. Sin ella, el mapa abre en otra pestaña.
+- [ ] **Llave de Google para el mapa en ventana** (`docs/publicacion.md` §1.13): creada el 2026-12-01 (`checador-mapa`,
+      solo Maps Embed API, restringida a los tres dominios) y puesta en Vercel. Falta la prueba de «ver en mapa» en
+      pruebas (necesita `GOOGLE_MAPS_EMBED_KEY` también en Preview).
 - [ ] **Ubicación al checar en teléfonos reales** (Android y iPhone con Checador en la pantalla de inicio): permiso,
       precisión en interiores y que la checada se registre igual al negar el permiso.
 - [ ] **Avisos en iPhone**: probar con Checador agregado a la pantalla de inicio (Android ya probado el 2026-11-20).
