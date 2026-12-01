@@ -37,18 +37,8 @@ export default async function AltaEmpresa() {
             <h3>Tu empresa</h3>
             <p>Aparece en el acuerdo de registro de cada persona y en las constancias.</p>
           </div>
-          <div className="campos campos-2">
-            <label className="campo-2">Razón social o nombre del negocio<input name="razon_social" required autoComplete="organization" /></label>
-            <label>
-              <span className="etiqueta-campo">RFC<span className="opcional"> (opcional)</span></span>
-              <input name="rfc" maxLength={13} autoCapitalize="characters" style={{ textTransform: "uppercase" }} />
-            </label>
-            <label>
-              Zona horaria
-              <select name="zona_horaria" defaultValue="America/Mexico_City">
-                {ZONAS_MX.map((z) => <option key={z.zona} value={z.zona}>{z.etiqueta}</option>)}
-              </select>
-            </label>
+          <div className="grupo-cuerpo">
+            <label>Razón social o nombre del negocio<input name="razon_social" required autoComplete="organization" /></label>
           </div>
         </section>
         <section className="grupo-campos">
@@ -71,6 +61,22 @@ export default async function AltaEmpresa() {
             </fieldset>
           </div>
         </section>
+        <details className="mas-datos alta-mas-datos">
+          <summary>Más datos (opcional): RFC y zona horaria</summary>
+          <div className="campos campos-2">
+            <label>
+              <span className="etiqueta-campo">RFC<span className="opcional"> (opcional)</span></span>
+              <input name="rfc" maxLength={13} autoCapitalize="characters" style={{ textTransform: "uppercase" }} />
+            </label>
+            <label>
+              Zona horaria
+              <select name="zona_horaria" defaultValue="America/Mexico_City">
+                {ZONAS_MX.map((z) => <option key={z.zona} value={z.zona}>{z.etiqueta}</option>)}
+              </select>
+              <span className="ayuda">Si no la cambias: Centro (CDMX, Guadalajara, Monterrey).</span>
+            </label>
+          </div>
+        </details>
         {legalPublicado() && (
           <label className="casilla-linea alta-acepto">
             <input type="checkbox" name="acepto" required />

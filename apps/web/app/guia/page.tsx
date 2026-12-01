@@ -53,28 +53,28 @@ export default async function Guia() {
       <section aria-labelledby="empresa">
         <h2 id="empresa" className="guia-seccion">2 · Primeros pasos para la empresa</h2>
         <ol className="guia-pasos">
-          <Paso n={1} titulo="Crea tu cuenta">
+          <Paso n={1} titulo="Crea tu cuenta" resumen="Con tu correo, sin contraseñas">
             <p>Entra con tu correo: te llega un <strong>código de 6 dígitos</strong>, sin contraseñas. Después registra tu negocio y tu primer <strong>centro de trabajo</strong>.</p>
           </Paso>
-          <Paso n={2} titulo="Define tus horarios">
+          <Paso n={2} titulo="Define tus horarios" resumen="Para ver retardos; no descuenta nada">
             <p>En <strong>Configuración → Horarios</strong> captura entrada, salida y comida de cada día, y la tolerancia para retardos. Checador compara las checadas con el horario; no descuenta nada.</p>
           </Paso>
-          <Paso n={3} titulo="Da de alta a tu personal">
-            <p>En <strong>Trabajadores</strong>, una persona a la vez o varias desde la plantilla de <strong>Excel</strong>. Cada quien checa como le acomode:</p>
+          <Paso n={3} titulo="Da de alta a tu personal" resumen="Una por una o varias desde Excel">
+            <p>En <strong>Trabajadores → + Agregar persona</strong>, una a la vez o varias desde la plantilla de <strong>Excel</strong>. Cada quien checa como le acomode:</p>
             <ul>
               <li><strong>Celular:</strong> entra con su correo.</li>
               <li><strong>Kiosco:</strong> con su número de empleado y un PIN, sin correo.</li>
               <li><strong>WhatsApp:</strong> escanea desde su celular el QR de su ficha.</li>
             </ul>
           </Paso>
-          <Paso n={4} titulo="Firma los acuerdos de registro">
+          <Paso n={4} titulo="Firma los acuerdos de registro" resumen="Desde el primer día: sin acuerdo, los registros no hacen prueba plena">
             <p>En <strong>Trabajadores</strong> generas y firmas como empresa los acuerdos de todo tu personal en un paso. Cada persona firma el suyo en la app, en el kiosco o en papel.</p>
             <p className="guia-aviso">Sin acuerdo firmado, los registros no hacen prueba plena, y el acuerdo no es retroactivo: fírmalo desde el primer día (LFT, art. 132, fr. XXXIV).</p>
           </Paso>
-          <Paso n={5} titulo="Prepara un kiosco (opcional)">
+          <Paso n={5} titulo="Prepara un kiosco (opcional)" resumen="Una tableta para quien no tiene celular">
             <p>En <strong>Accesos → Invitar un kiosco</strong> usa un correo de la empresa. En la tableta, escanea el QR que aparece ahí y entra con ese correo: queda lista para checar con número y PIN.</p>
           </Paso>
-          <Paso n={6} titulo="Activa la ubicación (opcional)">
+          <Paso n={6} titulo="Activa la ubicación (opcional)" resumen="Registra dónde se checó; nunca lo impide">
             <p>En <strong>Centros</strong> puedes registrar dónde se checó, desde el celular o el kiosco. Solo al momento de checar, nunca impide checar y se borra a los 90 días.</p>
           </Paso>
         </ol>
@@ -83,19 +83,19 @@ export default async function Guia() {
       <section aria-labelledby="personal">
         <h2 id="personal" className="guia-seccion">3 · Para tu personal</h2>
         <ol className="guia-pasos">
-          <Paso n={1} titulo="Entra">
+          <Paso n={1} titulo="Entra" resumen="Con el código que le llega a su correo">
             <p>Con el correo que le dio a la empresa: le llega un código. Si no tiene correo, checa en el kiosco o por WhatsApp.</p>
           </Paso>
-          <Paso n={2} titulo="Checa con un toque">
+          <Paso n={2} titulo="Checa con un toque" resumen="Entrada, pausa y salida, aun sin internet">
             <p><strong>Entrada</strong>, <strong>pausa</strong> y <strong>salida</strong>. Sin internet, la checada se guarda con su hora y se envía sola al volver la señal.</p>
           </Paso>
-          <Paso n={3} titulo="Revisa su semana">
+          <Paso n={3} titulo="Revisa su semana" resumen="Cada lunes confirma sus horas">
             <p>Cada lunes, en <strong>Registros</strong>, confirma que sus horas son correctas o explica qué no coincide. La empresa corrige con un motivo que la persona ve; nada se borra.</p>
           </Paso>
-          <Paso n={4} titulo="Entra más rápido (opcional)">
+          <Paso n={4} titulo="Entra más rápido (opcional)" resumen="Con su PIN o su huella">
             <p>En <strong>Acceso</strong> puede volver a entrar con su <strong>PIN</strong> o su <strong>huella</strong> en lugar del código del correo. La huella nunca sale de su teléfono.</p>
           </Paso>
-          <Paso n={5} titulo="Activa los avisos">
+          <Paso n={5} titulo="Activa los avisos" resumen="Semanas por revisar y acuerdos por firmar">
             <p>En <strong>Avisos</strong> recibe en su teléfono las semanas por revisar, los acuerdos por firmar y los cambios en sus registros.</p>
           </Paso>
         </ol>
@@ -178,14 +178,20 @@ export default async function Guia() {
   );
 }
 
-function Paso({ n, titulo, children }: { n: number; titulo: string; children: React.ReactNode }) {
+/** Paso de la guía: número, título y resumen en un renglón; la explicación, al tocarlo. */
+function Paso({ n, titulo, resumen, children }: { n: number; titulo: string; resumen: string; children: React.ReactNode }) {
   return (
     <li>
-      <span className="guia-circulo" aria-hidden>{n}</span>
-      <div>
-        <h3>{titulo}</h3>
-        {children}
-      </div>
+      <details>
+        <summary>
+          <span className="guia-circulo" aria-hidden>{n}</span>
+          <span className="guia-paso-texto">
+            <h3>{titulo}</h3>
+            <span className="guia-paso-resumen">{resumen}</span>
+          </span>
+        </summary>
+        <div className="guia-paso-cuerpo">{children}</div>
+      </details>
     </li>
   );
 }

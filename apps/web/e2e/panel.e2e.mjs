@@ -85,6 +85,7 @@ try {
   await dueno.waitForURL(`${APP}/alta-empresa`);
   await dueno.getByText("14 días de prueba gratis").waitFor();
   await dueno.getByLabel("Razón social o nombre del negocio").fill(EMPRESA);
+  await dueno.getByText("Más datos (opcional): RFC y zona horaria").click();
   await dueno.getByLabel("RFC (opcional)").fill("XXX");
   await dueno.getByLabel("No, debe quedarse en el lugar").check();
   await dueno.getByRole("button", { name: "Crear empresa" }).click();
