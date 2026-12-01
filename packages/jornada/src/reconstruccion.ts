@@ -127,6 +127,8 @@ export function reconstruirTurnos(
   ahora: Date = new Date(),
 ): Reconstruccion {
   const local = (ms: number) => aHoraLocal(new Date(ms), zonaHoraria);
+  // Para los mensajes que lee la persona: «vie 27 nov, 11:53» en lugar de «2026-11-27 11:53».
+  const legible = (ms: number) => fechaHoraLegible(local(ms));
   const turnos: TurnoReconstruido[] = [];
   const incidencias: Incidencia[] = [];
 
@@ -147,7 +149,7 @@ export function reconstruirTurnos(
     incidencias.push({
       codigo: "ENTRADA_SIN_SALIDA",
       eventoId: abierto.entrada.id,
-      mensaje: `Entrada del ${local(abierto.entrada.ms).replace("T", " ")} sin salida registrada.`,
+      mensaje: `Entrada del ${legible(abierto.entrada.ms)} sin salida registrada.`,
     });
     abierto = null;
     pausa = null;
@@ -186,7 +188,7 @@ export function reconstruirTurnos(
         break;
       case "salida":
         if (!abierto) {
-          incidencias.push({ codigo: "SALIDA_SIN_ENTRADA", eventoId: c.id, mensaje: `Salida del ${local(c.ms).replace("T", " ")} sin entrada registrada.` });
+          incidencias.push({ codigo: "SALIDA_SIN_ENTRADA", eventoId: c.id, mensaje: `Salida del ${legible(c.ms)} sin entrada registrada.` });
           break;
         }
         if (pausa) {
@@ -198,7 +200,7 @@ export function reconstruirTurnos(
           incidencias.push({
             codigo: "TURNO_SIN_DURACION",
             eventoId: c.id,
-            mensaje: `Entrada y salida en el mismo minuto (${local(c.ms).replace("T", " ")}): no se contabiliza.`,
+            mensaje: `Entrada y salida en el mismo minuto (${legible(c.ms)}): no se contabiliza.`,
           });
         } else {
           turnos.push({
@@ -253,4 +255,14 @@ export function localAInstante(local: FechaHoraLocal, zonaHoraria: string): Date
   let instante = comoUtc - desfase(comoUtc);
   instante = comoUtc - desfase(instante); // segunda pasada para cambios de horario
   return new Date(instante);
+}
+
+const DIAS_CORTOS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
+const MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+
+/** «2026-11-27T11:53» → «vie 27 nov 2026, 11:53» (sin Intl: igual en el servidor y en cualquier navegador). */
+export function fechaHoraLegible(local: FechaHoraLocal): string {
+  const [a, m, d] = [Number(local.slice(0, 4)), Number(local.slice(5, 7)), Number(local.slice(8, 10))];
+  const dia = DIAS_CORTOS[new Date(Date.UTC(a, m - 1, d)).getUTCDay()];
+  return `${dia} ${d} ${MESES_CORTOS[m - 1]} ${a}, ${local.slice(11, 16)}`;
 }

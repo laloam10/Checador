@@ -490,12 +490,17 @@ export function Kiosco({
 
       {paso.tipo === "acciones" && (
         <section className="kiosco-paso">
-          <h1>Hola, {paso.nombre.split(" ")[0]}</h1>
-          <p className="estado">
-            {paso.estado === "fuera" && "Fuera de turno"}
-            {paso.estado === "trabajando" && `Trabajando desde las ${paso.desde}`}
-            {paso.estado === "en_pausa" && "En pausa"}
-          </p>
+          <div className="kiosco-persona">
+            <span className="kiosco-iniciales" aria-hidden>
+              {paso.nombre.trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase()}
+            </span>
+            <h1>Hola, {paso.nombre.split(" ")[0]}</h1>
+            <p className={`estado kiosco-estado-${paso.estado}`}>
+              {paso.estado === "fuera" && "Fuera de turno"}
+              {paso.estado === "trabajando" && `Trabajando desde las ${paso.desde}`}
+              {paso.estado === "en_pausa" && "En pausa"}
+            </p>
+          </div>
           <div className="acciones">
             {paso.estado === "fuera" && (
               <button className="principal" disabled={enviando} onClick={() => checar("entrada")}>Registrar entrada</button>
@@ -509,15 +514,33 @@ export function Kiosco({
             {paso.estado === "en_pausa" && (
               <button className="principal" disabled={enviando} onClick={() => checar("fin_pausa")}>Terminar pausa</button>
             )}
-            {paso.acuerdo && (
-              <button className="secundario" onClick={() => setPaso({ tipo: "acuerdo", nombre: paso.nombre, acuerdo: paso.acuerdo! })}>
-                Tienes un acuerdo por firmar
-              </button>
-            )}
-            {paso.semanas.length > 0 && (
-              <button className="secundario" onClick={() => abrirSemana(paso.nombre, paso.semanas)}>
-                Revisar mis horas ({paso.semanas.length} {paso.semanas.length === 1 ? "semana" : "semanas"})
-              </button>
+            {(paso.acuerdo || paso.semanas.length > 0) && (
+              <ul className="kiosco-pendientes" aria-label="Tus pendientes">
+                {paso.acuerdo && (
+                  <li>
+                    <button aria-label="Tienes un acuerdo por firmar"
+                      onClick={() => setPaso({ tipo: "acuerdo", nombre: paso.nombre, acuerdo: paso.acuerdo! })}>
+                      <span className="kiosco-pendiente-icono" aria-hidden>📄</span>
+                      <span className="kiosco-pendiente-texto">
+                        <strong>Firmar mi acuerdo</strong>
+                        <small>Tu empresa ya lo firmó; léelo y fírmalo con tu PIN</small>
+                      </span>
+                    </button>
+                  </li>
+                )}
+                {paso.semanas.length > 0 && (
+                  <li>
+                    <button aria-label={`Revisar mis horas (${paso.semanas.length} ${paso.semanas.length === 1 ? "semana" : "semanas"})`}
+                      onClick={() => abrirSemana(paso.nombre, paso.semanas)}>
+                      <span className="kiosco-pendiente-icono" aria-hidden>📅</span>
+                      <span className="kiosco-pendiente-texto">
+                        <strong>Revisar mis horas</strong>
+                        <small>{paso.semanas.length === 1 ? "1 semana por revisar" : `${paso.semanas.length} semanas por revisar`}</small>
+                      </span>
+                    </button>
+                  </li>
+                )}
+              </ul>
             )}
             <button className="enlace" onClick={reiniciar}>Cancelar</button>
           </div>

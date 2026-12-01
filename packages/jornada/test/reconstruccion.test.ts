@@ -171,3 +171,11 @@ describe("checadas en el mismo minuto", () => {
     expect(calcularSemana("2027-01-04", r.turnos, { diaDescanso: 0 }).totales.trabajadoMin).toBe(8 * 60);
   });
 });
+
+describe("fechas en los mensajes", () => {
+  it("se escriben legibles, sin formato ISO", async () => {
+    const { fechaHoraLegible } = await import("../src/reconstruccion");
+    expect(fechaHoraLegible("2026-11-27T11:53")).toBe("vie 27 nov 2026, 11:53");
+    expect(fechaHoraLegible("2027-01-03T06:05")).toBe("dom 3 ene 2027, 06:05");
+  });
+});
