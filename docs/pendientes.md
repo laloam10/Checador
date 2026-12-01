@@ -74,9 +74,8 @@ Jemba, WhatsApp, avisos, horarios, Salir con PIN o huella, ubicación al checar 
 - [ ] **Huella o rostro en iPhone** (pantalla de inicio, Llavero de iCloud). En pruebas ya están el secreto `acceso` y
       `ACCESO_SECRETO_SERVICIO`, y en Android funciona (probado el 2026-11-25). En producción falta repetir
       `docs/publicacion.md` §1.12 con un secreto distinto.
-- [ ] **Plantilla nueva del correo con el código** en el Supabase de pruebas (y después en producción): pegar
-      `supabase/templates/codigo.html` en Authentication → Emails → Templates (Magic Link y Confirm signup), o
-      autorizar a Claude a correr `scripts/configurar-auth.py <ref>` (sin `--site-url`). `docs/publicacion.md` §1.4.
+- [x] **Plantilla nueva del correo con el código** en pruebas y producción (2026-12-01): Magic Link y Confirm signup,
+      idénticas a `supabase/templates/codigo.html`.
 - [ ] **Llave de Google para el mapa en ventana** (opcional, `docs/publicacion.md` §1.13): proyecto de Google Cloud con
       facturación, Maps Embed API y `GOOGLE_MAPS_EMBED_KEY` en Vercel. Sin ella, el mapa abre en otra pestaña.
 - [ ] **Ubicación al checar en teléfonos reales** (Android y iPhone con Checador en la pantalla de inicio): permiso,

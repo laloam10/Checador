@@ -48,7 +48,7 @@ Bitácora de lo aplicado en los proyectos en la nube. No contiene secretos.
 | SSL obligatorio | ✅ | ✅ |
 | Auth: código de 6 dígitos, 15 min, confirmar correo, sin anónimos ni teléfono | ✅ | ✅ |
 | SMTP propio (Resend, `smtp.resend.com:465`, remitente `Reloj Checador <no-responder@checador.jemba.mx>`) | ✅ llave `checador-smtp-pruebas` | ✅ llave `checador-smtp-produccion` |
-| Plantillas en español con el código | ✅ | ✅ |
+| Plantillas en español con el código | ✅ diseño nuevo (`supabase/templates/codigo.html`) en Magic Link y Confirm signup, verificado el 2026-12-01 | ✅ ídem |
 | Límite de correos de Auth | ✅ 60/hora | ✅ 60/hora |
 | Prueba real de envío | ✅ entregado (Resend: `delivered`) | — |
 | Site URL y URLs permitidas | ✅ `https://checador-pruebas.jemba.mx` (2026-11-29; se conserva `checador-pruebas.vercel.app` en las permitidas) | ✅ `https://checador.jemba.mx` |
