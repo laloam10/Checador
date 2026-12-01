@@ -10,6 +10,8 @@ export interface DatosSuscripcion {
   pago_vencido_desde: string | null;
   ciclo: "mensual" | "anual";
   suscripcion_externa: string | null;
+  /** Licencia interna (empresa de Jemba): sin cobro y sin límite de personas. */
+  licencia: "interna" | null;
 }
 
 const ESTADO: Record<DatosSuscripcion["estado"], string> = {
@@ -39,6 +41,20 @@ export function SeccionSuscripcion({ suscripcion, personas, zonaHoraria, cobroDi
   const enPrueba = suscripcion.estado === "prueba";
   const pruebaTerminada = enPrueba && !contratada && dias <= 0;
   const conPruebaEnStripe = enPrueba && dias > 2; // Stripe pide al menos 48 h de prueba para no cobrar ya
+
+  if (suscripcion.licencia === "interna") {
+    return (
+      <div className="suscripcion">
+        <section className="suscripcion-estado">
+          <span className="chip-estado">Licencia interna</span>
+          <p className="ayuda">
+            Empresa de Jemba, creadora de Checador: sin costo y sin límite de personas. No se cobra nada ni se pide
+            tarjeta. Hoy hay {personas === 1 ? "1 persona activa" : `${personas} personas activas`}.
+          </p>
+        </section>
+      </div>
+    );
+  }
 
   if (!cobroActivo && !contratada) {
     return (

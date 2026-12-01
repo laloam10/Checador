@@ -91,11 +91,15 @@ interface FilaSuscripcion {
   prueba_hasta: string;
   cliente_externo: string | null;
   suscripcion_externa: string | null;
+  licencia: "interna" | null;
 }
+
+/** Con licencia interna (empresa de Jemba) no se cobra: no se abre la página de pago. */
+export class ConLicenciaInterna extends Error {}
 
 async function suscripcionDe(ctx: Contexto): Promise<FilaSuscripcion> {
   const { data, error } = await ctx.supabase.from("suscripciones")
-    .select("estado, prueba_hasta, cliente_externo, suscripcion_externa").eq("empresa_id", ctx.empresa.id).single<FilaSuscripcion>();
+    .select("estado, prueba_hasta, cliente_externo, suscripcion_externa, licencia").eq("empresa_id", ctx.empresa.id).single<FilaSuscripcion>();
   if (error || !data) throw new Error("Suscripción no encontrada");
   return data;
 }
@@ -125,6 +129,7 @@ async function clienteStripe(ctx: Contexto, fila: FilaSuscripcion): Promise<stri
  */
 export async function crearSesionPago(ctx: Contexto, ciclo: Ciclo): Promise<string> {
   const fila = await suscripcionDe(ctx);
+  if (fila.licencia === "interna") throw new ConLicenciaInterna("La empresa tiene licencia interna");
   if (fila.suscripcion_externa && fila.estado !== "cancelada") return crearSesionPortal(ctx);
   const [cliente, precio, iva, personas, base] = await Promise.all([
     clienteStripe(ctx, fila), precioDe(ciclo), tasaIva(), personasActivas(ctx.supabase, ctx.empresa.id), origen(),

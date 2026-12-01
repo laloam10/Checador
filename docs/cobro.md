@@ -130,6 +130,21 @@ algunas personas, que es justo el incumplimiento que Checador ayuda a evitar.
    - Emergencia (por ejemplo, Stripe caído): `select public.desactivar_cobro();` quita todas las restricciones.
    - Pruebas: `supabase/tests/111_interruptor_cobro.sql` y el paso 3 de `apps/web/e2e/conservacion.e2e.mjs`.
 
+6. **Licencia interna (hecha, 2026-12-01; migración `20261210000001`).** La empresa de Jemba, creadora del sistema,
+   usa Checador en producción sin cobro y sin límite de personas. Es **por empresa**, no por dominio: una regla
+   «todo @jemba.mx» daría licencia a cualquier empresa que alguien cree con ese correo. El dominio es un candado: solo
+   se otorga a una empresa con un propietario @jemba.mx. La migración se la dio a la empresa de `hola@jemba.mx`.
+   - Efecto: `situacion_cobro()` responde «ninguna» aunque el cobro esté encendido; no ve el botón de contratar (y el
+     servidor no abre el pago aunque se intente); no recibe avisos de cambios de precio o términos; Configuración →
+     Suscripción dice «Licencia interna».
+   - Otorgarla o quitarla (editor SQL; quedan el motivo y la fecha en `suscripciones`):
+
+     ```sql
+     select public.otorgar_licencia_interna('<empresa_id>', 'Motivo');
+     select public.quitar_licencia_interna('<empresa_id>');
+     ```
+   - Pruebas: `supabase/tests/112_licencia_interna.sql`.
+
 ## Pendientes de decisión
 
 - **Desde cuándo corren los 12 meses:** hoy, desde la suspensión, también por falta de pago. La cláusula 9.3 dice

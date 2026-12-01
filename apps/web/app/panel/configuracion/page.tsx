@@ -28,7 +28,7 @@ export default async function Configuracion({ searchParams }: { searchParams: Pr
     horariosDeEmpresa(ctx.supabase, ctx.empresa.id),
     ctx.supabase.from("trabajadores").select("horario_id, sin_horario_fijo").eq("empresa_id", ctx.empresa.id).is("fecha_baja", null),
     // Solo propietarios y administradores la ven (RLS).
-    ctx.supabase.from("suscripciones").select("estado, prueba_hasta, periodo_fin, pago_vencido_desde, ciclo, suscripcion_externa").eq("empresa_id", ctx.empresa.id).maybeSingle<DatosSuscripcion>(),
+    ctx.supabase.from("suscripciones").select("estado, prueba_hasta, periodo_fin, pago_vencido_desde, ciclo, suscripcion_externa, licencia").eq("empresa_id", ctx.empresa.id).maybeSingle<DatosSuscripcion>(),
     ctx.supabase.rpc("situacion_cobro", { p_empresa: ctx.empresa.id }),
   ]);
   // Cuántas personas activas usa cada horario (las que no tienen uno propio usan el de la empresa).
@@ -46,7 +46,10 @@ export default async function Configuracion({ searchParams }: { searchParams: Pr
   let etiquetaSuscripcion: Etiqueta | null = null;
   if (suscripcion) {
     const contratada = Boolean(suscripcion.suscripcion_externa) && suscripcion.estado !== "cancelada";
-    if (!cobroActivo && !contratada) resumenSuscripcion = "Sin costo por ahora";
+    if (suscripcion.licencia === "interna") {
+      resumenSuscripcion = "Sin costo y sin límite de personas";
+      etiquetaSuscripcion = { texto: "Licencia interna", clase: "insignia-ok" };
+    } else if (!cobroActivo && !contratada) resumenSuscripcion = "Sin costo por ahora";
     else if (suscripcion.estado === "prueba") {
       const vencida = Date.parse(suscripcion.prueba_hasta) <= Date.now();
       resumenSuscripcion = vencida ? `La prueba terminó el ${dia(suscripcion.prueba_hasta)}` : `Prueba gratis hasta el ${dia(suscripcion.prueba_hasta)}`;

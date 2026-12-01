@@ -8,7 +8,7 @@ Jemba, WhatsApp, avisos, horarios, Salir con PIN o huella, ubicación al checar 
 
 - [x] **Supabase Pro y reactivar el proyecto de producción** (2026-11-27): la organización pasó a Pro y producción
       se restauró; `Verificar producción` pasó 40 de 40.
-- [x] **Paso a producción** (2026-11-27): migraciones 18 a 38 aplicadas (verificación de seguridad sin hallazgos),
+- [x] **Paso a producción** (2026-11-27): migraciones 18 a 38 aplicadas (39, licencia interna, el 2026-12-01) (verificación de seguridad sin hallazgos),
       `pruebas` → `main` publicado en checador.jemba.mx y `Verificar producción` 40 de 40. El cobro quedó **apagado**.
 - [ ] **Configurar en producción lo que quedó desactivado** (la app funciona sin ello): Stripe en modo real y
       `activar_cobro()` (`docs/cobro.md`, fase 5), avisos al teléfono (§1.10), huella o rostro (§1.12, secreto

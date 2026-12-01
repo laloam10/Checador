@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { configCobro, crearSesionPago, crearSesionPortal, type Ciclo } from "@/lib/cobro";
+import { ConLicenciaInterna, configCobro, crearSesionPago, crearSesionPortal, type Ciclo } from "@/lib/cobro";
 import { esGestor, requierePanel } from "@/lib/panel";
 
 export type EstadoCobro = { mensaje: string } | null;
@@ -16,6 +16,7 @@ export async function contratar(_: EstadoCobro, fd: FormData): Promise<EstadoCob
   try {
     url = await crearSesionPago(ctx, ciclo);
   } catch (e) {
+    if (e instanceof ConLicenciaInterna) return { mensaje: "Tu empresa tiene licencia interna: no hay nada que pagar." };
     console.error("No se pudo abrir el pago de Stripe", e);
     return { mensaje: "No se pudo abrir la página de pago. Intenta de nuevo en unos minutos." };
   }
