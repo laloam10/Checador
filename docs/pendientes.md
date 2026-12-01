@@ -70,8 +70,8 @@ Jemba, WhatsApp, avisos, horarios, Salir con PIN o huella, ubicación al checar 
 - [ ] **Forja**: instalar el bot desde una sesión de Claude Code en la computadora del usuario siguiendo
       `forja/README.md` (Remote Control no ofrece la carpeta a sesiones en la nube). Pasar a Claude la URL del bot para
       verificar el reenvío. No registrar el webhook de Forja en Meta ni guardar `WHATSAPP_VERIFY_TOKEN` en Forja.
-- [ ] **Recarga del kiosco con versión nueva en una tableta real** (`docs/publicacion.md` §2.5). El aviso con
-      **Actualizar** ya se probó en el teléfono el 2026-11-21; la recarga sola del kiosco solo está probada en e2e.
+- [x] **Recarga del kiosco con versión nueva en una tableta real** (2026-12-01): al publicar el rediseño del kiosco,
+      la tableta se actualizó sola, sin recargarla a mano.
 - [ ] **Huella o rostro en iPhone** (pantalla de inicio, Llavero de iCloud). En pruebas ya están el secreto `acceso` y
       `ACCESO_SECRETO_SERVICIO`, y en Android funciona (probado el 2026-11-25). En producción falta repetir
       `docs/publicacion.md` §1.12 con un secreto distinto.
