@@ -223,15 +223,24 @@ summary { cursor: pointer; color: var(--marca); font-weight: 600; }
 /* ---- Primeros pasos ---- */
 .primeros-pasos { background: var(--superficie); border: 1px solid var(--borde); border-top: 4px solid var(--marca); border-radius: var(--radio); padding: 0.5rem 1.1rem 1rem; margin: 1rem 0; box-shadow: var(--sombra); }
 .primeros-pasos ol { list-style: none; padding: 0; margin: 0; }
-.primeros-pasos li { display: grid; grid-template-columns: 1.6rem 1fr auto; gap: 0.6rem; align-items: start; padding: 0.7rem 0; border-bottom: 1px solid var(--borde); }
-.primeros-pasos li:last-child { border-bottom: none; }
-.primeros-pasos li > span { display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 2px solid var(--borde); font-size: 0.75rem; font-weight: 800; color: transparent; }
-.primeros-pasos li.hecho { color: var(--gris); }
-.primeros-pasos li.hecho { padding: 0.4rem 0; font-size: 0.92rem; }
-.primeros-pasos li.hecho strong { font-weight: 500; }
-.primeros-pasos li.hecho > span { background: var(--marca); border-color: var(--marca); color: white; }
-.primeros-pasos li .ayuda { margin: 0.2rem 0 0; }
+/* Solo los pasos (ol > li): las viñetas de «Cómo avisar a tu personal» son una lista normal. */
+.primeros-pasos ol > li { display: grid; grid-template-columns: 1.6rem 1fr auto; gap: 0.6rem; align-items: start; padding: 0.7rem 0; border-bottom: 1px solid var(--borde); }
+.primeros-pasos ol > li:last-child { border-bottom: none; }
+.primeros-pasos ol > li > span { display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 2px solid var(--borde); font-size: 0.75rem; font-weight: 800; color: transparent; }
+.primeros-pasos ol > li.hecho { color: var(--gris); padding: 0.4rem 0; font-size: 0.92rem; }
+.primeros-pasos ol > li.hecho strong { font-weight: 500; }
+.primeros-pasos ol > li.hecho > span { background: var(--marca); border-color: var(--marca); color: white; }
+.primeros-pasos ol > li .ayuda { margin: 0.2rem 0 0; }
 .primeros-pasos a { color: var(--marca); white-space: nowrap; font-weight: 600; text-decoration: none; }
+/* Celular: el enlace baja debajo del texto para que el título y el detalle usen todo el ancho. */
+@media (max-width: 40rem) {
+  .primeros-pasos ol > li { grid-template-columns: 1.6rem 1fr; row-gap: 0.35rem; }
+  .primeros-pasos ol > li > a { grid-column: 2; justify-self: start; }
+}
+.primeros-pasos details { margin-top: 0.6rem; border-top: 1px solid var(--borde); padding-top: 0.7rem; }
+.primeros-pasos details summary { cursor: pointer; font-weight: 600; color: var(--marca); }
+.primeros-pasos details ul { margin: 0.6rem 0 0; padding-left: 1.2rem; display: grid; gap: 0.45rem; }
+.primeros-pasos details strong { overflow-wrap: anywhere; }
 .primeros-pasos h2 { margin-top: 0.5rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .progreso { height: 0.4rem; background: var(--marca-claro); border-radius: 999px; overflow: hidden; margin: 0.25rem 0 0.5rem; }
 .progreso > span { display: block; height: 100%; background: var(--marca); border-radius: 999px; }

@@ -59,7 +59,9 @@ export async function calcularAlta(ctx: ContextoPanel, estados: EstadoTrabajador
       ? { hecho: true, titulo: "Kiosco: no es necesario (todos tienen la app)" }
       : {
           hecho: (kioscos ?? 0) > 0,
-          titulo: `Instala un kiosco (${soloKiosco.length} persona(s) sin correo checarán ahí)`,
+          titulo: soloKiosco.length === 1
+            ? "Instala un kiosco (1 persona sin correo checará ahí)"
+            : `Instala un kiosco (${soloKiosco.length} personas sin correo checarán ahí)`,
           detalle: (invitacionesKiosco ?? []).length
             ? `Invitación pendiente: en la tableta abre ${origen}/kiosco y entra con ${(invitacionesKiosco ?? []).map((i) => i.email).join(", ")}.`
             : "Invita un correo de la empresa con rol Kiosco y entra con él en la tableta.",
