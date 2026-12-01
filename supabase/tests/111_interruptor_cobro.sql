@@ -42,4 +42,8 @@ select tests.debe_fallar($$select public.desactivar_cobro()$$, 'apagar el cobro 
 select tests.debe_fallar($$select public.activar_cobro()$$, 'encender el cobro desde la API');
 select tests.debe_fallar($$update public.ajustes_cobro set activo = false$$, 'cambiar el ajuste desde la API');
 select tests.afirmar((public.situacion_cobro(:'empresa_a') ->> 'cobro_activo')::boolean, 'el panel sabe si el cobro está encendido');
+select tests.afirmar(public.hay_cobro(), 'una cuenta con sesión (aún sin empresa) sabe si el cobro está encendido');
+reset role;
+set role anon;
+select tests.debe_fallar($$select public.hay_cobro()$$, 'sin sesión no se consulta el cobro');
 reset role;
