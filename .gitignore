@@ -10,7 +10,7 @@
 Thumbs.db
 build/
 dist/
-e2e-fallo.png
+e2e-fallo*.png
 next-env.d.ts
 node_modules/
 .claude/settings.local.json
