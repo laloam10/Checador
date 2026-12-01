@@ -10,9 +10,10 @@ Jemba, WhatsApp, avisos, horarios, Salir con PIN o huella, ubicación al checar 
       se restauró; `Verificar producción` pasó 40 de 40.
 - [x] **Paso a producción** (2026-11-27): migraciones 18 a 38 aplicadas (39, licencia interna, el 2026-12-01) (verificación de seguridad sin hallazgos),
       `pruebas` → `main` publicado en checador.jemba.mx y `Verificar producción` 40 de 40. El cobro quedó **apagado**.
-- [ ] **Configurar en producción lo que quedó desactivado** (la app funciona sin ello): Stripe en modo real y
-      `activar_cobro()` (`docs/cobro.md`, fase 5), avisos al teléfono (§1.10), huella o rostro (§1.12, secreto
-      `acceso`), WhatsApp (§1.9) y, con el abogado, `LEGAL_PUBLICADO=1`.
+- [x] **Configurar en producción** Stripe en modo real (cobro apagado hasta `activar_cobro()`), avisos al teléfono,
+      huella o rostro, plantilla del correo y llave de Google Maps (2026-11-28 a 2026-12-01).
+- [ ] **Falta en producción:** WhatsApp (§1.9, cuando haya número real) y `LEGAL_PUBLICADO=1` (cuando apruebe el
+      abogado). Probar en un teléfono la huella y los avisos de producción.
 
 ## Manual (al terminar de pulir la aplicación)
 
