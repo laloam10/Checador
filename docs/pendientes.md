@@ -1,7 +1,6 @@
 # Pendientes
 
-Actualizado el 2026-11-25. Lo hecho está en la rama `pruebas`; producción (`main`) no tiene todavía el diseño de
-Jemba, WhatsApp, avisos, horarios, Salir con PIN o huella, ubicación al checar ni el manual 1.3. Detalle técnico: `docs/estado-supabase.md`, `docs/plan-app-movil.md` y
+Actualizado el 2026-12-02. El código de producción (`main`) está al día con `pruebas`; WhatsApp sigue sin conectar a Meta en ningún ambiente. Detalle técnico: `docs/estado-supabase.md`, `docs/plan-app-movil.md` y
 `docs/publicacion.md`.
 
 ## Bloquea producción
@@ -17,10 +16,11 @@ Jemba, WhatsApp, avisos, horarios, Salir con PIN o huella, ubicación al checar 
 
 ## Manual (al terminar de pulir la aplicación)
 
-- [ ] **Actualizar el manual y las hojas** cuando el usuario dé por terminado el pulido de la app (decisión del
-      2026-11-25: no antes). Falta: ubicación al checar (Centros, aviso en Checar y kiosco, bitácora del panel, Mis
-      registros, ver en mapa), nuevo acomodo de la ficha del trabajador (Datos, Kiosco y WhatsApp, Baja; capturas 05, 06,
-      31 y 32), cabecera de la ficha con indicadores y acuerdo plegado, app del trabajador (barra inferior, tarjeta del reloj, pendientes), fechas legibles en toda la app, Configuración por tarjetas, texto del acuerdo como documento, Trabajadores en el celular, Objeciones, Exportar, constancia PDF, correos, entrada y alta de la empresa, páginas de error y de carga, ventana para corregir o anular en la bitácora, gráfica de horas de la semana en el Tablero, pantalla de reposo del kiosco (reloj grande tras 45 s sin uso), Accesos en tarjetas con ventana para invitar y pasos del kiosco con QR (captura 09; el capturador ya usa el flujo nuevo), confirmación del kiosco al checar, pantalla "Tu cuenta aún no está vinculada a un empleador" con Volver a revisar (cambia su texto en el manual y la hoja del trabajador), y lo que se pula después. Regenerar con `docs/manual/fuente/capturas.cjs` y `generar.cjs`; para capturas con historial realista (varias semanas, objeciones, ubicación) está la empresa de ejemplo de `scripts/ejemplo/` (solo Supabase local).
+- [x] **Manual 1.4 y hojas** (2026-12-02): capturas y texto con el diseño de renglones, sección 3.19 Suscripción y
+      pago, ubicación al checar (3.7), preguntas frecuentes y glosario. Los PDF viven en `apps/web/public/manual/` y
+      la app los sirve sin sesión en `/manual/*.pdf`, enlazados desde el pie del panel, Primeros pasos, Accesos y la
+      ficha (WhatsApp): cada publicación de la app publica el manual. Si cambian pantallas o textos, volver a correr
+      `docs/manual/fuente/capturas.cjs` (solo Supabase local) y `generar.cjs`.
 
 ## Términos del servicio (borradores en `apps/web/content/legal/`; ver `docs/legal/README.md`)
 
