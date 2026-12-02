@@ -8,20 +8,20 @@ activa**, sin saltos entre planes. El cálculo vive en `apps/web/lib/precios.ts`
 | Personas activas | Precio por persona en ese tramo |
 |---|---|
 | Hasta 5 | $180 al mes, fijo |
-| De la 6.ª a la 10.ª | $24 |
+| De la 6.ª a la 10.ª | $20 |
 | De la 11.ª a la 30.ª | $18 |
 | De la 31.ª a la 50.ª | $15 |
 | De la 51.ª a la 100.ª | $9 |
 | Más de 100 | Cotización (ventas) |
 
 Cada tramo solo se aplica a las personas que caen en él, como los impuestos: agregar a una
-persona nunca cuesta más de $24. Ejemplos: 5 personas $180, 10 personas $300, 20 personas $480,
-30 personas $660, 50 personas $960, 100 personas $1,410. Precios **más IVA** (se muestra también el total con IVA).
+persona nunca cuesta más de $20. Ejemplos: 5 personas $180, 10 personas $280, 20 personas $460,
+30 personas $640, 50 personas $940, 100 personas $1,390. Precios **más IVA** (se muestra también el total con IVA).
 
 Precios del 2026-12-02, tras comparar con la competencia directa (Checaíto, Chato, ChecadorPro, Fichio, CheckONOFF):
 con 5 personas, $180 queda debajo de los checadores por WhatsApp para micronegocios (Checaíto $199, Chato $250); con
-10, un poco arriba ($300); de 30 personas en adelante, entre 10 % y 45 % debajo de Chato y en la mitad de Fichio y
-CheckONOFF. La base pasó de $140 a $180 el mismo día (decisión del usuario). Antes: $199 hasta 2 personas, $50 de la 3.ª a
+10, un poco arriba ($280); de 30 personas en adelante, entre 10 % y 45 % debajo de Chato y en la mitad de Fichio y
+CheckONOFF. La base pasó de $140 a $180 y el tramo de 6 a 10 de $24 a $20 el mismo día (decisiones del usuario). Antes: $199 hasta 2 personas, $50 de la 3.ª a
 la 10.ª, $30 de la 11.ª a la 40.ª y cotización desde 41 (ningún cliente pagó con esos precios: el cobro seguía apagado
 en producción).
 

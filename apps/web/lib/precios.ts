@@ -4,7 +4,7 @@
  * agregar a una persona nunca cuesta más que el precio de su tramo: no hay saltos.
  *
  *   Hasta 5 personas: $180 al mes (fijo).
- *   De la 6.ª a la 10.ª: $24 por persona.
+ *   De la 6.ª a la 10.ª: $20 por persona.
  *   De la 11.ª a la 30.ª: $18 por persona.
  *   De la 31.ª a la 50.ª: $15 por persona.
  *   De la 51.ª a la 100.ª: $9 por persona.
@@ -17,7 +17,7 @@
 export const BASE_CENTAVOS = 18000;
 export const PERSONAS_EN_BASE = 5;
 export const TRAMOS = [
-  { desde: 6, hasta: 10, porPersonaCentavos: 2400 },
+  { desde: 6, hasta: 10, porPersonaCentavos: 2000 },
   { desde: 11, hasta: 30, porPersonaCentavos: 1800 },
   { desde: 31, hasta: 50, porPersonaCentavos: 1500 },
   { desde: 51, hasta: 100, porPersonaCentavos: 900 },
