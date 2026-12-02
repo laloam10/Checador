@@ -72,9 +72,10 @@ Actualizado el 2026-12-02. El código de producción (`main`) está al día con 
       verificar el reenvío. No registrar el webhook de Forja en Meta ni guardar `WHATSAPP_VERIFY_TOKEN` en Forja.
 - [x] **Recarga del kiosco con versión nueva en una tableta real** (2026-12-01): al publicar el rediseño del kiosco,
       la tableta se actualizó sola, sin recargarla a mano.
-- [ ] **Huella o rostro en iPhone** (pantalla de inicio, Llavero de iCloud). En pruebas ya están el secreto `acceso` y
-      `ACCESO_SECRETO_SERVICIO`, y en Android funciona (probado el 2026-11-25). En producción falta repetir
-      `docs/publicacion.md` §1.12 con un secreto distinto.
+- [x] **Huella o rostro en iPhone** (2026-12-02, producción): app en la pantalla de inicio, Llavero de iCloud y Face ID;
+      registro de la passkey, Salir con huella y desbloqueo sin código, también tras cerrar la app. Android probado el
+      2026-11-25 en pruebas. Antes de ofrecerlo a clientes, el aviso de privacidad debe mencionar la llave pública y el
+      tipo de dispositivo (`docs/publicacion.md` §1.12).
 - [x] **Plantilla nueva del correo con el código** en pruebas y producción (2026-12-01): Magic Link y Confirm signup,
       idénticas a `supabase/templates/codigo.html`.
 - [x] **Llave de Google para el mapa en ventana** (`docs/publicacion.md` §1.13; 2026-12-01): `checador-mapa`, solo Maps
