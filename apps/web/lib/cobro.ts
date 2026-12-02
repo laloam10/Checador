@@ -4,6 +4,7 @@ import Stripe from "stripe";
 import { headers } from "next/headers";
 import { clienteSinSesion } from "./supabase/servicio";
 import type { crearClienteServidor } from "./supabase/server";
+import { campoRegimenFiscal, regimenDeSesion } from "./facturacion";
 
 /**
  * Cobro con Stripe (fase 2 de docs/cobro.md). El precio escalonado vive en Stripe con la
@@ -158,6 +159,11 @@ export async function crearSesionPago(ctx: Contexto, ciclo: Ciclo): Promise<stri
     customer_update: { address: "auto", name: "auto" },
     billing_address_collection: "required",
     tax_id_collection: { enabled: true },
+    // Datos de la factura (términos 6.5): Stripe pide RFC, nombre y dirección; el régimen fiscal va aparte.
+    custom_fields: [campoRegimenFiscal()],
+    custom_text: {
+      submit: { message: "¿Necesitas factura? Marca que compras como empresa para capturar tu RFC y elige tu régimen fiscal. Te la enviamos por correo." },
+    },
     payment_method_collection: "always",
     locale: "es-419",
     metadata: { empresa_id: ctx.empresa.id },
@@ -166,6 +172,17 @@ export async function crearSesionPago(ctx: Contexto, ciclo: Ciclo): Promise<stri
   });
   if (!sesion.url) throw new Error("Stripe no devolvió la página de pago");
   return sesion.url;
+}
+
+/**
+ * Guarda en el cliente de Stripe el régimen fiscal elegido en la página de pago (aviso checkout.session.completed),
+ * para que la factura tenga todos los datos en un solo lugar. Sin régimen elegido no cambia nada.
+ */
+export async function guardarRegimenFiscal(sesion: Pick<Stripe.Checkout.Session, "customer" | "custom_fields">): Promise<void> {
+  const regimen = regimenDeSesion(sesion.custom_fields);
+  const cliente = typeof sesion.customer === "string" ? sesion.customer : sesion.customer?.id;
+  if (!regimen || !cliente) return;
+  await stripe().customers.update(cliente, { metadata: { regimen_fiscal: regimen.clave, regimen_fiscal_nombre: regimen.nombre } });
 }
 
 /** Portal del cliente de Stripe: tarjeta, facturas, datos fiscales y cancelación. */

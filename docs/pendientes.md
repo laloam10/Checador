@@ -41,7 +41,8 @@ Actualizado el 2026-12-02. El código de producción (`main`) está al día con 
       (correo a propietarios y aviso en el panel, con 30 días mínimos).
 - [ ] **CFDI:** decisión del 2026-12-02: al principio Jemba factura a mano (términos 6.5: dentro de [3] días hábiles
       de cada pago; factura global para quien no dé sus datos) mientras elige un proveedor de facturación para
-      integrarlo. Stripe pide RFC y dirección al contratar, pero no el régimen fiscal que exige el CFDI 4.0.
+      integrarlo. La página de pago ya pide RFC, dirección y régimen fiscal, y quedan en el cliente de Stripe
+      (`docs/cobro.md`, «Factura»). Falta con el contador: plazo, uso del CFDI y factura global.
 - [ ] **Procedimiento de borrado o anonimización de una empresa** (términos 9.3). Sin prisa: el primer caso llega
       al menos 13 meses después de la primera cancelación en producción. Debe revisarse a mano cada caso
       (`empresas_por_borrar()`), y decidir con el abogado qué se anonimiza en lugar de borrarse.

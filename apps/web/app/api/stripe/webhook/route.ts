@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type Stripe from "stripe";
-import { configCobro, registrarSuscripcion, stripe } from "@/lib/cobro";
+import { configCobro, guardarRegimenFiscal, registrarSuscripcion, stripe } from "@/lib/cobro";
 
 /**
  * Avisos de Stripe (docs/cobro.md, fase 2). Solo se aceptan con la firma de Stripe
@@ -28,6 +28,8 @@ export async function POST(request: NextRequest) {
         if (sesion.mode === "subscription" && sesion.subscription) {
           await registrarSuscripcion(typeof sesion.subscription === "string" ? sesion.subscription : sesion.subscription.id);
         }
+        // Régimen fiscal para la factura (términos 6.5). El aviso viene firmado por Stripe.
+        await guardarRegimenFiscal(sesion);
         break;
       }
       case "customer.subscription.created":

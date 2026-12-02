@@ -134,7 +134,10 @@ try {
   const conceptos = await stripe.checkout.sessions.listLineItems(sesion.id);
   if (conceptos.data[0].quantity !== 6 || conceptos.data[0].price.lookup_key !== "checador_mensual") throw new Error("La sesión de pago no cobra 6 personas al mes");
   if (sesion.metadata.empresa_id !== sql(`select id from empresas where razon_social = '${EMPRESA}'`)) throw new Error("La sesión no lleva la empresa");
-  paso("contratar crea el cliente de Stripe y lleva al pago: 6 personas, precio mensual escalonado");
+  const campo = sesion.custom_fields?.find((c) => c.key === "regimenfiscal");
+  if (!campo || !campo.optional || !campo.dropdown.options.some((o) => o.value === "626") || !sesion.tax_id_collection?.enabled)
+    throw new Error("La página de pago no pide el RFC y el régimen fiscal para la factura");
+  paso("contratar crea el cliente de Stripe y lleva al pago: 6 personas, precio mensual escalonado, RFC y régimen fiscal (opcional)");
 
   // 3. Pago completado (simulado) y aviso firmado
   const pm = await stripe.paymentMethods.attach("pm_card_visa", { customer: cliente });
@@ -152,6 +155,17 @@ try {
   let f = fila();
   if (f.estado !== "prueba" || f.sub !== suscripcion.id || f.personas !== 6 || Math.abs(f.periodo - finPrueba) > 5) throw new Error(`Suscripción mal registrada: ${JSON.stringify(f)}`);
   paso("un aviso con firma falsa se rechaza; el aviso firmado registra la suscripción en prueba hasta el fin de la prueba");
+
+  // 3b. El régimen fiscal elegido en la página de pago queda en el cliente de Stripe (datos de la factura).
+  const completada = await aviso("checkout.session.completed", {
+    id: sesion.id, object: "checkout.session", mode: "subscription", subscription: suscripcion.id, customer: cliente,
+    custom_fields: [{ key: "regimenfiscal", type: "dropdown", dropdown: { value: "626" } }],
+  });
+  if (completada.status !== 200) throw new Error(`El aviso de pago completado respondió ${completada.status}`);
+  const { metadata } = await stripe.customers.retrieve(cliente);
+  if (metadata.regimen_fiscal !== "626" || metadata.regimen_fiscal_nombre !== "Régimen Simplificado de Confianza")
+    throw new Error(`El régimen fiscal no quedó en el cliente de Stripe: ${JSON.stringify(metadata)}`);
+  paso("el régimen fiscal elegido al pagar queda en el cliente de Stripe, junto al RFC y la dirección");
 
   await dueno.goto(`${APP}/panel/configuracion?pago=listo#suscripcion`);
   await dueno.getByText("Listo: registramos tu forma de pago").waitFor();

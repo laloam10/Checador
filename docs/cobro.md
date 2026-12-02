@@ -158,6 +158,20 @@ algunas personas, que es justo el incumplimiento que Checador ayuda a evitar.
      ```
    - Pruebas: `supabase/tests/112_licencia_interna.sql`.
 
+## Factura (CFDI)
+
+Decisión del 2026-12-02: al principio Jemba emite los CFDI **a mano** (términos 6.5: dentro de [3] días hábiles de
+cada pago; factura global para quien no dé sus datos) mientras elige un proveedor de facturación para integrarlo.
+
+- La página de pago pide, si el cliente marca que compra como empresa, el **RFC** y la **dirección** (con código postal)
+  y, con un campo opcional, el **régimen fiscal** (catálogo del SAT, `apps/web/lib/facturacion.ts`). Con el aviso
+  `checkout.session.completed`, la app guarda el régimen en los metadatos del cliente de Stripe (`regimen_fiscal`,
+  `regimen_fiscal_nombre`). Así, en Stripe → Clientes, cada cliente tiene todos los datos de su factura.
+- Cada pago: Stripe → Pagos (o el correo de Stripe por pago recibido) → abrir el cliente → emitir el CFDI con esos datos.
+  Uso del CFDI: por definir con el contador (normalmente G03, gastos en general).
+- Si un cliente cambia sus datos fiscales, los manda por correo y se actualizan a mano en Stripe.
+- Prueba: `apps/web/e2e/cobro.e2e.mjs` (pasos 2 y 3b) y `apps/web/lib/facturacion.test.ts`.
+
 ## Pendientes de decisión
 
 - **Desde cuándo corren los 12 meses:** hoy, desde la suspensión, también por falta de pago. La cláusula 9.3 dice
