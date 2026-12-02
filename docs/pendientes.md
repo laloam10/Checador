@@ -5,6 +5,11 @@ Actualizado el 2026-12-02. El código de producción (`main`) está al día con 
 
 ## Bloquea producción
 
+- [ ] **Aviso del inicio del cobro a los clientes, a más tardar el 2 de diciembre de 2026** (30 días antes del 1 de
+      enero; términos 5.5 y 6.6). En el editor SQL de producción: `avisar_cambio_a_clientes('precio', '2027-01-01', …)`,
+      primero sin enviar para revisar el ejemplo y luego con `p_enviar => true` (`docs/cobro.md`, sección 5).
+- [ ] **1 de enero de 2027: encender el cobro en producción** con `select public.activar_cobro(14);`.
+
 - [x] **Supabase Pro y reactivar el proyecto de producción** (2026-11-27): la organización pasó a Pro y producción
       se restauró; `Verificar producción` pasó 40 de 40.
 - [x] **Paso a producción** (2026-11-27): migraciones 18 a 38 aplicadas (39, licencia interna, el 2026-12-01) (verificación de seguridad sin hallazgos),

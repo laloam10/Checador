@@ -73,6 +73,12 @@ cláusula 7.2 aplica igual: el Cliente siempre puede exportar sus Registros y ca
 
 **5.4** Una prueba por Cliente. Jemba puede negar una prueba nueva a quien ya la usó con otra cuenta.
 
+**5.5 Lanzamiento.** Hasta el 31 de diciembre de 2026 el Servicio no tiene costo para ningún Cliente. El cobro empieza
+el **1 de enero de 2027**, con los precios de la cláusula 6. Los Clientes que se registraron antes de esa fecha y no
+han registrado una forma de pago tienen **14 días de prueba** contados desde el 1 de enero de 2027; al terminar, aplica
+la cláusula 5.3. Jemba avisa del inicio del cobro por correo y en el panel con al menos 30 días de anticipación
+(cláusula 6.6).
+
 ## 6. Precio y pago
 
 **6.1 Precio.** El precio se calcula cada mes según el número de personas activas, por tramos. Cada tramo solo se

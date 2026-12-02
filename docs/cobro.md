@@ -136,6 +136,10 @@ algunas personas, que es justo el incumplimiento que Checador ayuda a evitar.
      Acepta otro número de días (mínimo 14). Sin esa extensión, las pruebas que «vencieron» con el cobro apagado
      pasarían a solo lectura en cuanto se encienda.
    - Antes de encenderlo, avisa a los clientes con al menos 30 días: `avisar_cambio_a_clientes('precio', …)`.
+   - **Fecha decidida (2026-12-02):** sin costo todo diciembre de 2026; el cobro se enciende el **1 de enero de
+     2027** con `select public.activar_cobro(14);` (14 días de prueba desde ese día a quien no tenga tarjeta: primer
+     cobro o solo lectura a partir del 15 de enero). Términos, cláusula 5.5. El aviso de 30 días tenía que salir a más
+     tardar el 2 de diciembre de 2026 (hora del centro de México).
    - Emergencia (por ejemplo, Stripe caído): `select public.desactivar_cobro();` quita todas las restricciones.
    - Pruebas: `supabase/tests/111_interruptor_cobro.sql` y el paso 3 de `apps/web/e2e/conservacion.e2e.mjs`.
 
