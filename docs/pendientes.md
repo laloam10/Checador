@@ -13,14 +13,9 @@ Actualizado el 2026-12-02. El código de producción (`main`) está al día con 
       huella o rostro, plantilla del correo y llave de Google Maps (2026-11-28 a 2026-12-01).
 - [ ] **Falta en producción:** WhatsApp (§1.9, cuando haya número real) y `LEGAL_PUBLICADO=1` (cuando apruebe el
       abogado). Probar en un teléfono los avisos de producción (la huella en iPhone ya se probó).
-- [ ] **Precios nuevos en Stripe modo real** (decisión del 2026-12-02: $180 hasta 5 personas, luego $20, $18, $15 y
-      $9 por persona; cotización desde 101; `docs/cobro.md`). En modo de prueba ya están. Al publicar en `main`, correr
-      `scripts/stripe-configurar.mjs --produccion` con una llave temporal de modo real (y borrarla al terminar), o
-      crear los precios a mano en Stripe con las mismas `lookup_key`. Sin esto, al encender el cobro se cobraría el
-      precio anterior. Ningún cliente tiene suscripción en modo real, así que no hay nada que migrar.
-
-## Manual (al terminar de pulir la aplicación)
-
+- [x] **Precios nuevos en Stripe modo real** (2026-12-02): `scripts/stripe-configurar.mjs --produccion` con una
+      llave restringida temporal. Mensual: $180 fijo hasta 5 personas, luego $20, $18, $15 y $9 por persona; anual,
+      10 meses. Mismas `lookup_key` (`checador_mensual`, `checador_anual`); ninguna suscripción que migrar.
 - [x] **Manual 1.4 y hojas** (2026-12-02): capturas y texto con el diseño de renglones, sección 3.19 Suscripción y
       pago, ubicación al checar (3.7), preguntas frecuentes y glosario. Los PDF viven en `apps/web/public/manual/` y
       la app los sirve sin sesión en `/manual/*.pdf`, enlazados desde el pie del panel, Primeros pasos, Accesos y la
