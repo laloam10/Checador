@@ -284,3 +284,12 @@ corresponderles por su domicilio presente o futuro.
 8. **Jurisdicción (cláusula 16).** Definir la ciudad.
 9. **Plantilla del acuerdo de registro.** Pendiente desde antes: revisar `apps/web/lib/acuerdo.ts` y
    `docs/analisis-legal.md` (preguntas abiertas de la sección 6).
+10. **Inicio del cobro y clientes que ya usan el servicio (cláusula 5.5).** Hasta el 31 de diciembre de 2026 el
+    servicio es gratuito y las empresas se registraron sin aceptar estos términos (aún no están publicados). El 2 de
+    diciembre de 2026 se avisó por correo y en el panel que el cobro empieza el 1 de enero de 2027 (30 días, cláusula
+    6.6). Al publicarlos, el panel pedirá a cada propietario aceptarlos. ¿Basta esa aceptación para cobrar a quien ya
+    usaba el servicio? ¿Qué pasa con quien no los acepte: se le bloquea el panel, se le trata como si no hubiera
+    contratado, o hace falta otra cosa? ¿El aviso del 2 de diciembre cuenta como aviso válido aunque los términos
+    todavía no estuvieran aceptados?
+11. **Factura (cláusula 6.5).** Hoy Checador no emite el CFDI. Mientras no se integre un proveedor de facturación,
+    ¿conviene quitar la promesa, decir que la factura se emite a solicitud dentro de cierto plazo, u otra redacción?
