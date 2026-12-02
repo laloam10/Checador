@@ -54,6 +54,9 @@ revisa "sin sesión, exportar → 401" '[[ $(curl -s -o /dev/null -w "%{http_cod
 revisa "sin sesión, kiosco → 401" '[[ $(curl -s -o /dev/null -w "%{http_code}" -X POST -H "Content-Type: application/json" -d "{}" "$APP_URL/api/kiosco/checar") == 401 ]]'
 HORA=$(curl -s "$APP_URL/api/hora" | python3 -c "import sys,json,datetime; print(json.load(sys.stdin)['horaServidor'])" 2>/dev/null)
 revisa "reloj del servidor a menos de 60 s de este equipo" 'python3 -c "import datetime,sys; d=abs((datetime.datetime.fromisoformat(\"$HORA\".replace(\"Z\",\"+00:00\"))-datetime.datetime.now(datetime.timezone.utc)).total_seconds()); sys.exit(0 if d<60 else 1)"'
+for pdf in manual-de-usuario hoja-trabajador hoja-kiosco hoja-whatsapp; do
+  revisa "sin sesión, /manual/$pdf.pdf es un PDF" '[[ $(curl -s -o /dev/null -w "%{http_code} %{content_type}" "$APP_URL/manual/$pdf.pdf") == "200 application/pdf"* ]]'
+done
 revisa "el service worker no se guarda en caché" '[[ $(curl -sI "$APP_URL/sw.js" | grep -i "^cache-control" | tr -d "\r") == *no-store* ]]'
 
 fi

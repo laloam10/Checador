@@ -15,8 +15,8 @@ Sistema de registro electrónico de jornada laboral (entradas y salidas) para PY
 | [docs/estado-supabase.md](docs/estado-supabase.md) | Estado de la configuración de los proyectos en la nube |
 | [docs/publicacion.md](docs/publicacion.md) | **Guía de publicación segura** (Supabase, Vercel, SMTP, dominio, verificación, respaldos, operación) |
 | [apps/web/README.md](apps/web/README.md) | PWA del trabajador: configuración, seguridad y prueba de punta a punta |
-| [docs/manual/manual-de-usuario.pdf](docs/manual/manual-de-usuario.pdf) | **Manual de usuario** (empleador, trabajador y kiosco) |
-| [docs/manual/hoja-trabajador.pdf](docs/manual/hoja-trabajador.pdf) · [docs/manual/hoja-kiosco.pdf](docs/manual/hoja-kiosco.pdf) | Hojas de una página: para entregar al trabajador y para pegar junto al kiosco |
+| [apps/web/public/manual/manual-de-usuario.pdf](apps/web/public/manual/manual-de-usuario.pdf) | **Manual de usuario** (empleador, trabajador y kiosco); en la app: `/manual/manual-de-usuario.pdf` |
+| [hoja-trabajador](apps/web/public/manual/hoja-trabajador.pdf) · [hoja-kiosco](apps/web/public/manual/hoja-kiosco.pdf) · [hoja-whatsapp](apps/web/public/manual/hoja-whatsapp.pdf) | Hojas de una página: para entregar al trabajador, para pegar junto al kiosco y para quien checa por WhatsApp |
 | [docs/manual/fuente/](docs/manual/fuente/README.md) | Fuentes del manual y las hojas: cómo cambiar el texto, retomar capturas y regenerar los PDF |
 
 ## Próximos pasos

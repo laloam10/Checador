@@ -2,6 +2,7 @@
 // - Estáticos (/_next/static, íconos): cache primero.
 // - Páginas: red primero; sin red, la última versión guardada.
 // - /api: nunca se guarda (las checadas sin conexión las maneja la cola en IndexedDB).
+// - /manual (PDF del manual y las hojas): nunca se guarda; el manual pesa varios MB.
 const VERSION = "v3"; // súbela cuando cambien los íconos (se guardan con el mismo nombre)
 const CACHE = `checador-${VERSION}`;
 
@@ -64,7 +65,7 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
+  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/") || url.pathname.startsWith("/manual/")) return;
 
   if (url.pathname.startsWith("/_next/static/") || /^\/icon-.*\.png$/.test(url.pathname)) {
     event.respondWith(

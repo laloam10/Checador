@@ -1,6 +1,6 @@
 # Fuentes del manual de usuario
 
-De aquí salen los cuatro PDF de `docs/manual/`:
+De aquí salen los cuatro PDF de `apps/web/public/manual/`. La app los sirve sin sesión en `https://checador.jemba.mx/manual/<archivo>.pdf` y los enlaza desde el panel (pie de página, Primeros pasos, Accesos y la ficha), así que **cada publicación de la app publica el manual**: no hay otra copia que subir a mano.
 
 | PDF | Fuente |
 |---|---|

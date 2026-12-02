@@ -6,6 +6,7 @@ import { ResumenAjuste } from "@/components/panel/ResumenAjuste";
 import { fechaHora } from "@/lib/formato";
 import { esGestor, requierePanel } from "@/lib/panel";
 import { cancelarInvitacion, quitarAcceso } from "../acciones";
+import { ABRIR_PDF, MANUAL } from "@/lib/manual";
 
 const ROL: Record<string, string> = { propietario: "Propietario", admin: "Administrador", supervisor: "Supervisor", kiosco: "Kiosco" };
 
@@ -125,7 +126,10 @@ export default async function Accesos() {
               <span>3</span>
               <div>
                 <strong>Entra con ese correo y el código que le llegue.</strong>
-                <p>La tableta queda lista: el personal checa con su número de empleado y su PIN.</p>
+                <p>
+                  La tableta queda lista: el personal checa con su número de empleado y su PIN. Imprime la hoja{" "}
+                  <a href={MANUAL.kiosco} {...ABRIR_PDF}>Cómo checar aquí</a> (PDF) y pégala junto a la tableta.
+                </p>
               </div>
             </li>
           </ol>

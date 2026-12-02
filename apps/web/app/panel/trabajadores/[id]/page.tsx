@@ -10,6 +10,7 @@ import { fecha, fechaHora } from "@/lib/formato";
 import { horariosDeEmpresa } from "@/lib/horariosDatos";
 import { esGestor, requierePanel } from "@/lib/panel";
 import { asignarPin, darDeBaja, generarCodigoWhatsApp, guardarTrabajador, revertirBaja } from "../../acciones";
+import { ABRIR_PDF, MANUAL } from "@/lib/manual";
 
 export default async function FichaTrabajador({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -139,7 +140,8 @@ export default async function FichaTrabajador({ params }: { params: Promise<{ id
                 <h3 id="titulo-whatsapp">WhatsApp</h3>
                 <p>
                   La persona escanea el QR con su celular (o escribe el código al número de WhatsApp de Checador) y queda
-                  activado. El código sirve una vez, vence en 24 horas y se anula al quinto intento fallido.
+                  activado. El código sirve una vez, vence en 24 horas y se anula al quinto intento fallido. Entrégale también la hoja{" "}
+                  <a href={MANUAL.whatsapp} {...ABRIR_PDF}>Cómo checar por WhatsApp</a> (PDF).
                 </p>
               </div>
               <div className="grupo-cuerpo">

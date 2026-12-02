@@ -1,10 +1,10 @@
-// Genera los PDF de docs/manual/ a partir de manual.html y hojas/*.html (usa las capturas de img/).
+// Genera los PDF de apps/web/public/manual/ (la app los sirve en /manual/…) a partir de manual.html y hojas/*.html (usa las capturas de img/).
 // Uso (desde la raíz del repositorio): node docs/manual/fuente/generar.cjs
 const { chromium } = require("playwright");
 const path = require("path");
 
 const FUENTE = __dirname;
-const SALIDA = path.join(__dirname, "..");
+const SALIDA = path.join(__dirname, "../../../apps/web/public/manual");
 const PIE = '<div style="font-size:8pt;color:#586a4a;width:100%;text-align:center;font-family:sans-serif"><span class="pageNumber"></span> / <span class="totalPages"></span></div>';
 const CABEZA = '<div style="font-size:7.5pt;color:#586a4a;width:100%;padding:0 18mm;text-align:right;font-family:sans-serif">Checador por Jemba · Manual de usuario</div>';
 

@@ -1462,3 +1462,8 @@ details.ubicacion-centro[open] > summary { margin-bottom: 0.5rem; }
 .kiosco-pendiente-texto { display: grid; gap: 0.15rem; }
 .kiosco-pendiente-texto strong { font-size: 1.08rem; color: #fff; }
 .kiosco-pendiente-texto small { font-size: 0.88rem; color: var(--noche-sub); }
+
+/* Pie del panel: manual y hojas para imprimir (lib/manual.ts). */
+.panel-pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 1.25rem; margin: 2.5rem 0 1.5rem; padding-top: 1rem; border-top: 1px solid var(--borde); font-size: 0.875rem; color: var(--gris); }
+.panel-pie a { color: var(--marca); font-weight: 600; }
+.preparar-kiosco-pasos p a { color: var(--lima); font-weight: 600; }

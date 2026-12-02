@@ -5,6 +5,7 @@ import { AvisoLegal } from "@/components/panel/AvisoLegal";
 import { aHoraLocal } from "@checador/jornada";
 import { legalPublicado, versionesLegales } from "@/lib/legal";
 import { esGestor, objecionesPendientes, requierePanel } from "@/lib/panel";
+import { ABRIR_PDF, MANUAL } from "@/lib/manual";
 
 export const metadata = { title: "Checador · Panel" };
 
@@ -43,6 +44,13 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
         {/* Una empresa cancelada ya no tiene un servicio que cambie. */}
         {(situacion as SituacionCobro | null)?.motivo !== "cancelada" && <AvisoCambios avisos={(cambios ?? []) as AvisoCambio[]} />}
         {children}
+        <footer className="panel-pie">
+          <a href={MANUAL.usuario} {...ABRIR_PDF}>Manual de usuario</a>
+          <span>
+            Hojas para imprimir: <a href={MANUAL.trabajador} {...ABRIR_PDF}>Checar con celular</a> ·{" "}
+            <a href={MANUAL.kiosco} {...ABRIR_PDF}>Junto al kiosco</a> · <a href={MANUAL.whatsapp} {...ABRIR_PDF}>Checar por WhatsApp</a>
+          </span>
+        </footer>
       </main>
     </div>
   );
