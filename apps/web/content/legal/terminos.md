@@ -80,7 +80,7 @@ aplica a las personas que caen en él:
 
 | Personas activas | Precio |
 |---|---|
-| Hasta 5 | $140 al mes |
+| Hasta 5 | $180 al mes |
 | De la 6.ª a la 10.ª | $24 por persona al mes |
 | De la 11.ª a la 30.ª | $18 por persona al mes |
 | De la 31.ª a la 50.ª | $15 por persona al mes |

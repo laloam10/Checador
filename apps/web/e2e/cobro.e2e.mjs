@@ -111,7 +111,7 @@ try {
 
   // 2. Contratar: crea el cliente de Stripe y lleva a la página de pago con la prueba
   await dueno.goto(`${APP}/panel/configuracion#suscripcion`);
-  await dueno.getByText("$164 al mes + IVA").first().waitFor();
+  await dueno.getByText("$204 al mes + IVA").first().waitFor();
   await dueno.getByRole("button", { name: "Agregar tarjeta" }).click();
   await esperar(() => visitas.some((u) => u.startsWith("https://checkout.stripe.com/")), "ir a la página de pago de Stripe");
   const { cliente } = fila();
@@ -161,11 +161,11 @@ try {
   f = fila();
   if (f.estado !== "activa" || f.periodo < Date.now() / 1000 + 27 * 86400) throw new Error(`Debía quedar activa por un mes: ${JSON.stringify(f)}`);
   const [factura] = (await stripe.invoices.list({ subscription: suscripcion.id, limit: 1 })).data;
-  if (factura.subtotal !== 16400 || factura.total !== 19024) throw new Error(`Cobro inesperado: ${factura.subtotal} + IVA = ${factura.total}`);
+  if (factura.subtotal !== 20400 || factura.total !== 23664) throw new Error(`Cobro inesperado: ${factura.subtotal} + IVA = ${factura.total}`);
   await dueno.goto(`${APP}/panel/configuracion#suscripcion`);
   await dueno.locator(".chip-estado", { hasText: "Activa" }).waitFor();
   await dueno.getByText(/Próximo cobro:/).waitFor();
-  paso("al terminar la prueba se cobran $164 + IVA = $190.24 y la suscripción queda activa");
+  paso("al terminar la prueba se cobran $204 + IVA = $236.64 y la suscripción queda activa");
 
   // 6. Falta de pago (fase 3): 20 días sin pagar → panel en solo lectura; las restricciones las pone la base
   const empresaId = sesion.metadata.empresa_id;

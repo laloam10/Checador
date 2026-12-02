@@ -3,7 +3,7 @@
  * Cada tramo solo se aplica a las personas que caen en él (como los impuestos), así que
  * agregar a una persona nunca cuesta más que el precio de su tramo: no hay saltos.
  *
- *   Hasta 5 personas: $140 al mes (fijo).
+ *   Hasta 5 personas: $180 al mes (fijo).
  *   De la 6.ª a la 10.ª: $24 por persona.
  *   De la 11.ª a la 30.ª: $18 por persona.
  *   De la 31.ª a la 50.ª: $15 por persona.
@@ -14,7 +14,7 @@
  * Dinero en centavos (CLAUDE.md). Precios más IVA. Anual = 10 meses (2 de regalo).
  * Usuarios del panel (dueño, administradores, supervisores) y kioscos no cuentan.
  */
-export const BASE_CENTAVOS = 14000;
+export const BASE_CENTAVOS = 18000;
 export const PERSONAS_EN_BASE = 5;
 export const TRAMOS = [
   { desde: 6, hasta: 10, porPersonaCentavos: 2400 },
