@@ -39,7 +39,9 @@ Actualizado el 2026-12-02. El código de producción (`main`) está al día con 
       12 meses de consulta y exportación desde la suspensión, con la fecha en el panel; correo 30 días antes del
       borrado; lista `empresas_por_borrar()`; y `avisar_cambio_a_clientes()` para cambios de precio o términos
       (correo a propietarios y aviso en el panel, con 30 días mínimos).
-- [ ] **Lo que el borrador aún promete y la app no hace:** el CFDI.
+- [ ] **CFDI:** decisión del 2026-12-02: al principio Jemba factura a mano (términos 6.5: dentro de [3] días hábiles
+      de cada pago; factura global para quien no dé sus datos) mientras elige un proveedor de facturación para
+      integrarlo. Stripe pide RFC y dirección al contratar, pero no el régimen fiscal que exige el CFDI 4.0.
 - [ ] **Procedimiento de borrado o anonimización de una empresa** (términos 9.3). Sin prisa: el primer caso llega
       al menos 13 meses después de la primera cancelación en producción. Debe revisarse a mano cada caso
       (`empresas_por_borrar()`), y decidir con el abogado qué se anonimiza en lugar de borrarse.

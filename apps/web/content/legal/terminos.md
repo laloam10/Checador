@@ -105,7 +105,10 @@ calcula de forma proporcional a los días y se refleja en el siguiente cobro, a 
 datos completos de la tarjeta. El Cliente autoriza el cargo recurrente mientras su suscripción esté vigente.
 
 **6.5 Factura.** Jemba emite el Comprobante Fiscal Digital por Internet (CFDI) de cada pago con los datos fiscales que
-el Cliente registre. [Pendiente: disponible cuando se integre el proveedor de facturación.]
+el Cliente registre al contratar o le comunique por correo (RFC, nombre o razón social, código postal y régimen
+fiscal). Jemba envía el CFDI por correo al propietario dentro de los [3] días hábiles siguientes a cada pago. Si el
+Cliente no registra sus datos fiscales, el pago se incluye en la factura global que Jemba emite conforme a las
+disposiciones fiscales.
 
 **6.6 Cambios de precio.** Jemba avisará de cualquier cambio de precio con al menos 30 días de anticipación por correo
 y en el panel. El nuevo precio aplica desde el periodo siguiente al aviso. Si el Cliente no está de acuerdo, puede
@@ -291,5 +294,7 @@ corresponderles por su domicilio presente o futuro.
     usaba el servicio? ¿Qué pasa con quien no los acepte: se le bloquea el panel, se le trata como si no hubiera
     contratado, o hace falta otra cosa? ¿El aviso del 2 de diciembre cuenta como aviso válido aunque los términos
     todavía no estuvieran aceptados?
-11. **Factura (cláusula 6.5).** Hoy Checador no emite el CFDI. Mientras no se integre un proveedor de facturación,
-    ¿conviene quitar la promesa, decir que la factura se emite a solicitud dentro de cierto plazo, u otra redacción?
+11. **Factura (cláusula 6.5).** Al principio Jemba emitirá los CFDI a mano, mientras integra un proveedor de
+    facturación. ¿Es adecuada la redacción, y el plazo de [3] días hábiles es compatible con las reglas del SAT para
+    emitir el CFDI? ¿Conviene mencionar la factura global para quien no registre sus datos? (Validar también con el
+    contador.)
