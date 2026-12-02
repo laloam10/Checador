@@ -109,6 +109,20 @@ try {
   for (const [n, num] of [["Ana Cobro", "201"], ["Beto Cobro", "202"], ["Caro Cobro", "203"], ["Hugo Cobro", "211"], ["Iris Cobro", "212"], ["Juan Cobro", "213"]]) await alta(n, num);
   paso("empresa nueva con 6 personas activas");
 
+  // 2a. Con el cobro apagado, el servidor no abre la página de pago aunque llegue la acción (la página se cargó
+  //     con el cobro encendido y se apaga antes de tocar el botón).
+  await dueno.goto(`${APP}/panel/configuracion#suscripcion`);
+  await dueno.getByText("$200 al mes + IVA").first().waitFor();
+  sql(`update ajustes_cobro set activo = false`);
+  try {
+    await dueno.getByRole("button", { name: "Agregar tarjeta" }).click();
+    await dueno.getByText("Por ahora Checador no cobra: no hay nada que pagar todavía.").waitFor();
+  } finally {
+    sql(`update ajustes_cobro set activo = true`);
+  }
+  if (visitas.length || fila().cliente) throw new Error("Con el cobro apagado se abrió el pago o se creó el cliente de Stripe");
+  paso("con el cobro apagado no se abre la página de pago ni se crea el cliente de Stripe");
+
   // 2. Contratar: crea el cliente de Stripe y lleva a la página de pago con la prueba
   await dueno.goto(`${APP}/panel/configuracion#suscripcion`);
   await dueno.getByText("$200 al mes + IVA").first().waitFor();

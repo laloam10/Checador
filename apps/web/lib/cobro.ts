@@ -97,6 +97,12 @@ interface FilaSuscripcion {
 /** Con licencia interna (empresa de Jemba) no se cobra: no se abre la página de pago. */
 export class ConLicenciaInterna extends Error {}
 
+/**
+ * Con el cobro apagado (ajustes_cobro, docs/cobro.md §5) no se abre la página de pago: el panel no muestra el
+ * botón, pero la acción del servidor también lo impide, para que nadie contrate con un precio que no está vigente.
+ */
+export class CobroApagado extends Error {}
+
 async function suscripcionDe(ctx: Contexto): Promise<FilaSuscripcion> {
   const { data, error } = await ctx.supabase.from("suscripciones")
     .select("estado, prueba_hasta, cliente_externo, suscripcion_externa, licencia").eq("empresa_id", ctx.empresa.id).single<FilaSuscripcion>();
@@ -131,6 +137,10 @@ export async function crearSesionPago(ctx: Contexto, ciclo: Ciclo): Promise<stri
   const fila = await suscripcionDe(ctx);
   if (fila.licencia === "interna") throw new ConLicenciaInterna("La empresa tiene licencia interna");
   if (fila.suscripcion_externa && fila.estado !== "cancelada") return crearSesionPortal(ctx);
+  // Antes de crear el cliente de Stripe: con el cobro apagado no se toca Stripe.
+  const { data: hayCobro, error: errorCobro } = await ctx.supabase.rpc("hay_cobro");
+  if (errorCobro) throw errorCobro;
+  if (hayCobro !== true) throw new CobroApagado("El cobro está apagado");
   const [cliente, precio, iva, personas, base] = await Promise.all([
     clienteStripe(ctx, fila), precioDe(ciclo), tasaIva(), personasActivas(ctx.supabase, ctx.empresa.id), origen(),
   ]);
