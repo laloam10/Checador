@@ -80,10 +80,12 @@ aplica a las personas que caen en él:
 
 | Personas activas | Precio |
 |---|---|
-| Hasta 2 | $199 al mes |
-| De la 3.ª a la 10.ª | $50 por persona al mes |
-| De la 11.ª a la 40.ª | $30 por persona al mes |
-| Más de 40 | Cotización por separado |
+| Hasta 5 | $140 al mes |
+| De la 6.ª a la 10.ª | $24 por persona al mes |
+| De la 11.ª a la 30.ª | $18 por persona al mes |
+| De la 31.ª a la 50.ª | $15 por persona al mes |
+| De la 51.ª a la 100.ª | $9 por persona al mes |
+| Más de 100 | Cotización por separado |
 
 Precios en pesos mexicanos, **más IVA**. Los Usuarios del panel y las cuentas de kiosco no tienen costo.
 

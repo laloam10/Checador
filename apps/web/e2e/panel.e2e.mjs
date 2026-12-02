@@ -274,18 +274,18 @@ try {
   await mensaje(dueno, "El RFC no tiene un formato válido.");
   paso("Configuración: el interruptor de recordatorios se guarda al tocarlo y el RFC se valida");
 
-  // 13. Suscripción: prueba de 14 días y precio escalonado (1 persona activa: $199 al mes)
+  // 13. Suscripción: prueba de 14 días y precio escalonado (1 persona activa: $140 al mes)
   await abrirAjuste(dueno, "suscripcion");
   const suscripcion = dueno.locator(".suscripcion");
   await suscripcion.getByText("Prueba gratis").waitFor();
   await suscripcion.locator(".suscripcion-dias").filter({ hasText: /^14 días de prueba$/ }).waitFor();
-  await suscripcion.locator(".suscripcion-total").filter({ hasText: "$199 al mes + IVA" }).waitFor();
-  await suscripcion.getByText("$230.84 con IVA").waitFor();
+  await suscripcion.locator(".suscripcion-total").filter({ hasText: "$140 al mes + IVA" }).waitFor();
+  await suscripcion.getByText("$162.40 con IVA").waitFor();
   if (sql(`select estado || ',' || (prueba_hasta - creada_en between interval '13 days 23 hours' and interval '14 days 1 hour')
            from suscripciones s join empresas e on e.id = s.empresa_id where e.razon_social = '${EMPRESA}'`) !== "prueba,true") {
     throw new Error("La suscripción debía estar en prueba por 14 días");
   }
-  paso("Suscripción: la empresa nueva tiene 14 días de prueba y ve su precio ($199 + IVA con 1 persona)");
+  paso("Suscripción: la empresa nueva tiene 14 días de prueba y ve su precio ($140 + IVA con 1 persona)");
 
   const conteo = sql(`select count(*) filter (where e.tipo in ('correccion','anulacion')) || ',' || count(*)
                       from eventos e join empresas x on x.id = e.empresa_id where x.razon_social = '${EMPRESA}'`);

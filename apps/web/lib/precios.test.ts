@@ -3,17 +3,17 @@ import { pesos, precioMensual } from "./precios";
 
 describe("precioMensual", () => {
   const casos: [number, number][] = [
-    [0, 19900], [1, 19900], [2, 19900], [3, 24900], [5, 34900], [6, 39900],
-    [10, 59900], [11, 62900], [15, 74900], [20, 89900], [30, 119900], [40, 149900],
+    [0, 14000], [1, 14000], [5, 14000], [6, 16400], [10, 26000], [11, 27800], [20, 44000],
+    [30, 62000], [31, 63500], [40, 77000], [50, 92000], [51, 92900], [100, 137000],
   ];
   it.each(casos)("%i personas cuestan %i centavos al mes", (personas, centavos) => {
     expect(precioMensual(personas).mensualCentavos).toBe(centavos);
   });
 
-  it("agregar a una persona nunca cuesta más de $50 (sin saltos)", () => {
-    for (let n = 1; n <= 40; n++) {
+  it("agregar a una persona nunca cuesta más de $24 (sin saltos)", () => {
+    for (let n = 1; n <= 100; n++) {
       const diferencia = precioMensual(n).mensualCentavos - precioMensual(n - 1).mensualCentavos;
-      expect(diferencia).toBeLessThanOrEqual(5000);
+      expect(diferencia).toBeLessThanOrEqual(2400);
       expect(diferencia).toBeGreaterThanOrEqual(0);
     }
   });
@@ -21,23 +21,23 @@ describe("precioMensual", () => {
   it("desglosa por tramo, calcula el IVA y el año cuesta 10 meses", () => {
     const p = precioMensual(12);
     expect(p.renglones).toEqual([
-      { desde: 3, hasta: 10, personas: 8, porPersonaCentavos: 5000, subtotalCentavos: 40000 },
-      { desde: 11, hasta: 40, personas: 2, porPersonaCentavos: 3000, subtotalCentavos: 6000 },
+      { desde: 6, hasta: 10, personas: 5, porPersonaCentavos: 2400, subtotalCentavos: 12000 },
+      { desde: 11, hasta: 30, personas: 2, porPersonaCentavos: 1800, subtotalCentavos: 3600 },
     ]);
-    expect(p.mensualCentavos).toBe(65900);
-    expect(p.ivaCentavos).toBe(10544);
-    expect(p.mensualConIvaCentavos).toBe(76444);
-    expect(p.anualCentavos).toBe(659000);
+    expect(p.mensualCentavos).toBe(29600);
+    expect(p.ivaCentavos).toBe(4736);
+    expect(p.mensualConIvaCentavos).toBe(34336);
+    expect(p.anualCentavos).toBe(296000);
     expect(p.cotizar).toBe(false);
   });
 
-  it("más de 40 personas se cotiza", () => {
-    expect(precioMensual(41).cotizar).toBe(true);
-    expect(precioMensual(40).cotizar).toBe(false);
+  it("más de 100 personas se cotiza", () => {
+    expect(precioMensual(101).cotizar).toBe(true);
+    expect(precioMensual(100).cotizar).toBe(false);
   });
 
   it("formatea pesos", () => {
-    expect(pesos(149900)).toBe("$1,499");
-    expect(pesos(69484)).toBe("$694.84");
+    expect(pesos(137000)).toBe("$1,370");
+    expect(pesos(16240)).toBe("$162.40");
   });
 });

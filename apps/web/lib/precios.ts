@@ -3,21 +3,26 @@
  * Cada tramo solo se aplica a las personas que caen en él (como los impuestos), así que
  * agregar a una persona nunca cuesta más que el precio de su tramo: no hay saltos.
  *
- *   Hasta 2 personas: $199 al mes (fijo).
- *   De la 3.ª a la 10.ª: $50 por persona.
- *   De la 11.ª a la 40.ª: $30 por persona.
- *   Más de 40: cotización.
+ *   Hasta 5 personas: $140 al mes (fijo).
+ *   De la 6.ª a la 10.ª: $24 por persona.
+ *   De la 11.ª a la 30.ª: $18 por persona.
+ *   De la 31.ª a la 50.ª: $15 por persona.
+ *   De la 51.ª a la 100.ª: $9 por persona.
+ *   Más de 100: cotización.
+ * (Decisión del 2026-12-02; antes: $199 hasta 2, $50 y $30, cotización desde 41.)
  *
  * Dinero en centavos (CLAUDE.md). Precios más IVA. Anual = 10 meses (2 de regalo).
  * Usuarios del panel (dueño, administradores, supervisores) y kioscos no cuentan.
  */
-export const BASE_CENTAVOS = 19900;
-export const PERSONAS_EN_BASE = 2;
+export const BASE_CENTAVOS = 14000;
+export const PERSONAS_EN_BASE = 5;
 export const TRAMOS = [
-  { desde: 3, hasta: 10, porPersonaCentavos: 5000 },
-  { desde: 11, hasta: 40, porPersonaCentavos: 3000 },
+  { desde: 6, hasta: 10, porPersonaCentavos: 2400 },
+  { desde: 11, hasta: 30, porPersonaCentavos: 1800 },
+  { desde: 31, hasta: 50, porPersonaCentavos: 1500 },
+  { desde: 51, hasta: 100, porPersonaCentavos: 900 },
 ] as const;
-export const MAXIMO_SIN_COTIZAR = 40;
+export const MAXIMO_SIN_COTIZAR = 100;
 export const IVA = 0.16;
 export const MESES_PAGADOS_AL_AÑO = 10;
 
@@ -31,7 +36,7 @@ export interface RenglonPrecio {
 
 export interface Precio {
   personas: number;
-  /** Más de 40 personas: el precio se cotiza (los renglones cubren solo hasta 40). */
+  /** Más de MAXIMO_SIN_COTIZAR personas: el precio se cotiza (los renglones cubren solo hasta ese número). */
   cotizar: boolean;
   renglones: RenglonPrecio[];
   mensualCentavos: number;

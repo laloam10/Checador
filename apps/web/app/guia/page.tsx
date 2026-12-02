@@ -18,7 +18,7 @@ export default async function Guia() {
   const h = await headers();
   const dominio = h.get("x-forwarded-host") ?? h.get("host") ?? "checador.jemba.mx";
   const iphone = /iPhone|iPad|iPod/.test(h.get("user-agent") ?? "");
-  // Calculadora: textos ya calculados para 1 a 40 personas y "más de 40".
+  // Calculadora: textos ya calculados para 1 a MAXIMO_SIN_COTIZAR personas y "más de" ese número.
   const precios: PrecioCalculado[] = Array.from({ length: MAXIMO_SIN_COTIZAR + 1 }, (_, i) => {
     const p = precioMensual(i + 1);
     if (p.cotizar) return { personas: i + 1, total: "Cotización", detalle: `Con más de ${MAXIMO_SIN_COTIZAR} personas te preparamos una cotización.` };
@@ -127,7 +127,7 @@ export default async function Guia() {
               <li><span>Más de {MAXIMO_SIN_COTIZAR} personas</span><strong>Cotización</strong></li>
             </ul>
             <p className="guia-precios-ejemplos">
-              Por ejemplo: {[5, 10, 20, 40].map((n, i) => (
+              Por ejemplo: {[5, 10, 30, 100].map((n, i) => (
                 <span key={n}>{i > 0 && " · "}{n} personas, <strong>{pesos(precioMensual(n).mensualCentavos)}</strong></span>
               ))}{" "}al mes.
             </p>

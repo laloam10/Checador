@@ -7,14 +7,22 @@ activa**, sin saltos entre planes. El cálculo vive en `apps/web/lib/precios.ts`
 
 | Personas activas | Precio por persona en ese tramo |
 |---|---|
-| Hasta 2 | $199 al mes, fijo |
-| De la 3.ª a la 10.ª | $50 |
-| De la 11.ª a la 40.ª | $30 |
-| Más de 40 | Cotización (ventas) |
+| Hasta 5 | $140 al mes, fijo |
+| De la 6.ª a la 10.ª | $24 |
+| De la 11.ª a la 30.ª | $18 |
+| De la 31.ª a la 50.ª | $15 |
+| De la 51.ª a la 100.ª | $9 |
+| Más de 100 | Cotización (ventas) |
 
 Cada tramo solo se aplica a las personas que caen en él, como los impuestos: agregar a una
-persona nunca cuesta más de $50. Ejemplos: 5 personas $349, 10 personas $599, 20 personas $899,
-40 personas $1,499. Precios **más IVA** (se muestra también el total con IVA).
+persona nunca cuesta más de $24. Ejemplos: 5 personas $140, 10 personas $260, 20 personas $440,
+30 personas $620, 50 personas $920, 100 personas $1,370. Precios **más IVA** (se muestra también el total con IVA).
+
+Precios del 2026-12-02, tras comparar con la competencia directa (Checaíto, Chato, ChecadorPro, Fichio, CheckONOFF):
+la entrada de $140 queda debajo de los checadores por WhatsApp para micronegocios y, de 30 personas en adelante,
+entre 20 % y 45 % debajo de Chato y en la mitad de Fichio y CheckONOFF. Antes: $199 hasta 2 personas, $50 de la 3.ª a
+la 10.ª, $30 de la 11.ª a la 40.ª y cotización desde 41 (ningún cliente pagó con esos precios: el cobro seguía apagado
+en producción).
 
 - **Anual:** 10 meses (2 de regalo).
 - **Prueba:** 14 días con todas las funciones, sin tarjeta. Empieza al crear la empresa (antes 30; cambio del 2026-11-26, migración `20261202000001`).
@@ -154,5 +162,5 @@ algunas personas, que es justo el incumplimiento que Checador ayuda a evitar.
 - **Suspender las checadas a los 30 días:** pregunta abierta para el abogado (nota 3 de los términos).
 
 - PAC para los CFDI (¿el que ya se usa en la empresa?).
-- Contacto de ventas para más de 40 personas (hoy la app enlaza a jemba.mx).
+- Contacto de ventas para más de 100 personas (hoy la app enlaza a jemba.mx).
 - Comisiones de Stripe y del PAC: confirmarlas antes de fijar los precios definitivos.

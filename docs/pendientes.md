@@ -12,7 +12,12 @@ Actualizado el 2026-12-02. El código de producción (`main`) está al día con 
 - [x] **Configurar en producción** Stripe en modo real (cobro apagado hasta `activar_cobro()`), avisos al teléfono,
       huella o rostro, plantilla del correo y llave de Google Maps (2026-11-28 a 2026-12-01).
 - [ ] **Falta en producción:** WhatsApp (§1.9, cuando haya número real) y `LEGAL_PUBLICADO=1` (cuando apruebe el
-      abogado). Probar en un teléfono la huella y los avisos de producción.
+      abogado). Probar en un teléfono los avisos de producción (la huella en iPhone ya se probó).
+- [ ] **Precios nuevos en Stripe modo real** (decisión del 2026-12-02: $140 hasta 5 personas, luego $24, $18, $15 y
+      $9 por persona; cotización desde 101; `docs/cobro.md`). En modo de prueba ya están. Al publicar en `main`, correr
+      `scripts/stripe-configurar.mjs --produccion` con una llave temporal de modo real (y borrarla al terminar), o
+      crear los precios a mano en Stripe con las mismas `lookup_key`. Sin esto, al encender el cobro se cobraría el
+      precio anterior. Ningún cliente tiene suscripción en modo real, así que no hay nada que migrar.
 
 ## Manual (al terminar de pulir la aplicación)
 

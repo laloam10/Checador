@@ -10,7 +10,7 @@ export interface PrecioCalculado {
 
 /**
  * Calculadora de la guía: los textos ya vienen calculados por lib/precios.ts (una entrada por
- * cada número de personas, de 1 a 41 = "más de 40"). Van también en data-precios para que el
+ * cada número de personas, de 1 a MAXIMO_SIN_COTIZAR + 1 = "más de MAXIMO_SIN_COTIZAR"). Van también en data-precios para que el
  * HTML exportado a jemba.mx (scripts/guia-html.mjs) funcione con un script mínimo, sin React.
  */
 export function CalculadoraPrecio({ precios, inicial = 10 }: { precios: PrecioCalculado[]; inicial?: number }) {

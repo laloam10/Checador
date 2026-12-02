@@ -90,7 +90,7 @@ await dueno.route(/https:\/\/(checkout|billing)\.stripe\.com\/.*/, (r) => { visi
 let suscripcion = null;
 
 try {
-  // 1. Empresa nueva con 3 personas
+  // 1. Empresa nueva con 6 personas (la base cubre 5: así se prueba también el primer tramo)
   await entrar(dueno, DUENO, "/panel");
   await dueno.waitForURL(`${APP}/alta-empresa`);
   await dueno.getByLabel("Razón social o nombre del negocio").fill(EMPRESA);
@@ -106,21 +106,21 @@ try {
     await dueno.getByRole("button", { name: "Dar de alta" }).click();
     await dueno.getByRole("heading", { name: nombre }).waitFor();
   };
-  for (const [n, num] of [["Ana Cobro", "201"], ["Beto Cobro", "202"], ["Caro Cobro", "203"]]) await alta(n, num);
-  paso("empresa nueva con 3 personas activas");
+  for (const [n, num] of [["Ana Cobro", "201"], ["Beto Cobro", "202"], ["Caro Cobro", "203"], ["Hugo Cobro", "211"], ["Iris Cobro", "212"], ["Juan Cobro", "213"]]) await alta(n, num);
+  paso("empresa nueva con 6 personas activas");
 
   // 2. Contratar: crea el cliente de Stripe y lleva a la página de pago con la prueba
   await dueno.goto(`${APP}/panel/configuracion#suscripcion`);
-  await dueno.getByText("$249 al mes + IVA").first().waitFor();
+  await dueno.getByText("$164 al mes + IVA").first().waitFor();
   await dueno.getByRole("button", { name: "Agregar tarjeta" }).click();
   await esperar(() => visitas.some((u) => u.startsWith("https://checkout.stripe.com/")), "ir a la página de pago de Stripe");
   const { cliente } = fila();
   if (!/^cus_/.test(cliente)) throw new Error("No se ligó el cliente de Stripe");
   const [sesion] = (await stripe.checkout.sessions.list({ customer: cliente, limit: 1 })).data;
   const conceptos = await stripe.checkout.sessions.listLineItems(sesion.id);
-  if (conceptos.data[0].quantity !== 3 || conceptos.data[0].price.lookup_key !== "checador_mensual") throw new Error("La sesión de pago no cobra 3 personas al mes");
+  if (conceptos.data[0].quantity !== 6 || conceptos.data[0].price.lookup_key !== "checador_mensual") throw new Error("La sesión de pago no cobra 6 personas al mes");
   if (sesion.metadata.empresa_id !== sql(`select id from empresas where razon_social = '${EMPRESA}'`)) throw new Error("La sesión no lleva la empresa");
-  paso("contratar crea el cliente de Stripe y lleva al pago: 3 personas, precio mensual escalonado");
+  paso("contratar crea el cliente de Stripe y lleva al pago: 6 personas, precio mensual escalonado");
 
   // 3. Pago completado (simulado) y aviso firmado
   const pm = await stripe.paymentMethods.attach("pm_card_visa", { customer: cliente });
@@ -129,14 +129,14 @@ try {
   const iva = (await stripe.taxRates.list({ active: true, limit: 100 })).data.find((t) => t.metadata.checador === "iva");
   const finPrueba = Number(sql(`select extract(epoch from prueba_hasta)::bigint from suscripciones s join empresas e on e.id = s.empresa_id where e.razon_social = '${EMPRESA}'`));
   suscripcion = await stripe.subscriptions.create({
-    customer: cliente, items: [{ price: precio.id, quantity: 3 }], trial_end: finPrueba,
+    customer: cliente, items: [{ price: precio.id, quantity: 6 }], trial_end: finPrueba,
     default_tax_rates: [iva.id], metadata: { empresa_id: sesion.metadata.empresa_id },
   });
   if ((await aviso("customer.subscription.created", { id: "sub_falsa" }, "whsec_otro_secreto")).status !== 400) throw new Error("Aceptó un aviso con firma falsa");
   const r = await aviso("customer.subscription.created", { id: suscripcion.id });
   if (r.status !== 200) throw new Error(`El aviso firmado respondió ${r.status}`);
   let f = fila();
-  if (f.estado !== "prueba" || f.sub !== suscripcion.id || f.personas !== 3 || Math.abs(f.periodo - finPrueba) > 5) throw new Error(`Suscripción mal registrada: ${JSON.stringify(f)}`);
+  if (f.estado !== "prueba" || f.sub !== suscripcion.id || f.personas !== 6 || Math.abs(f.periodo - finPrueba) > 5) throw new Error(`Suscripción mal registrada: ${JSON.stringify(f)}`);
   paso("un aviso con firma falsa se rechaza; el aviso firmado registra la suscripción en prueba hasta el fin de la prueba");
 
   await dueno.goto(`${APP}/panel/configuracion?pago=listo#suscripcion`);
@@ -148,11 +148,11 @@ try {
 
   // 4. Altas y bajas ajustan la cantidad en Stripe
   await alta("Dani Cobro", "204");
-  await esperar(async () => (await stripe.subscriptions.retrieve(suscripcion.id)).items.data[0].quantity === 4, "4 personas en Stripe tras el alta");
+  await esperar(async () => (await stripe.subscriptions.retrieve(suscripcion.id)).items.data[0].quantity === 7, "7 personas en Stripe tras el alta");
   await dueno.getByLabel("Escribe BAJA para confirmar").fill("BAJA");
   await dueno.getByRole("button", { name: "Registrar baja" }).click();
   await dueno.getByText(/Dado de baja el/).waitFor();
-  await esperar(async () => (await stripe.subscriptions.retrieve(suscripcion.id)).items.data[0].quantity === 3, "3 personas en Stripe tras la baja");
+  await esperar(async () => (await stripe.subscriptions.retrieve(suscripcion.id)).items.data[0].quantity === 6, "6 personas en Stripe tras la baja");
   paso("un alta y una baja ajustan la cantidad de personas en Stripe");
 
   // 5. Termina la prueba: se cobra con la tarjeta y queda activa
@@ -161,11 +161,11 @@ try {
   f = fila();
   if (f.estado !== "activa" || f.periodo < Date.now() / 1000 + 27 * 86400) throw new Error(`Debía quedar activa por un mes: ${JSON.stringify(f)}`);
   const [factura] = (await stripe.invoices.list({ subscription: suscripcion.id, limit: 1 })).data;
-  if (factura.subtotal !== 24900 || factura.total !== 28884) throw new Error(`Cobro inesperado: ${factura.subtotal} + IVA = ${factura.total}`);
+  if (factura.subtotal !== 16400 || factura.total !== 19024) throw new Error(`Cobro inesperado: ${factura.subtotal} + IVA = ${factura.total}`);
   await dueno.goto(`${APP}/panel/configuracion#suscripcion`);
   await dueno.locator(".chip-estado", { hasText: "Activa" }).waitFor();
   await dueno.getByText(/Próximo cobro:/).waitFor();
-  paso("al terminar la prueba se cobran $249 + IVA = $288.84 y la suscripción queda activa");
+  paso("al terminar la prueba se cobran $164 + IVA = $190.24 y la suscripción queda activa");
 
   // 6. Falta de pago (fase 3): 20 días sin pagar → panel en solo lectura; las restricciones las pone la base
   const empresaId = sesion.metadata.empresa_id;
