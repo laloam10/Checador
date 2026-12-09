@@ -191,7 +191,10 @@ async function abrir(page, selector) {
   await shot(m, "13-app-trabajando");
   await m.goto(`${APP}/registros?semana=${LUNES}`);
   await m.getByText("Total").waitFor();
+  // Página completa: sin la barra inferior fija, que quedaría a media captura tapando el contenido.
+  const sinBarra14 = await m.addStyleTag({ content: ".barra-app, nav[aria-label='Secciones'] { visibility: hidden !important; }" });
   await shot(m, "14-app-registros", { fullPage: true });
+  await sinBarra14.evaluate((e) => e.remove());
   await m.getByRole("button", { name: "Algo no es correcto" }).click();
   await m.getByLabel("¿Qué no es correcto?").fill("El jueves salí a las 18:00, no a las 17:00.");
   await shotEl(m.locator(".tarjeta").filter({ hasText: "¿Qué no es correcto?" }), "14b-app-objetar");
