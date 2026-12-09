@@ -7,8 +7,7 @@ Actualizado el 2026-12-02. El código de producción (`main`) está al día con 
 
 - [x] **Aviso del inicio del cobro a los clientes** (enviado el 2 de diciembre de 2026, 30 días antes del 1 de
       enero; términos 5.5 y 6.6): `avisar_cambio_a_clientes('precio', '2027-01-01', …)` a 1 empresa; queda en el panel
-      hasta el 1 de enero. Falta confirmar la entrega: `select estado, count(*) from correos_clientes where tipo =
-      'cambio' group by 1;` debe decir `enviado`.
+      hasta el 1 de enero. Entrega confirmada (estado `enviado`, 2026-12-09).
 - [ ] **1 de enero de 2027: encender el cobro en producción** con `select public.activar_cobro(14);`.
 
 - [x] **Supabase Pro y reactivar el proyecto de producción** (2026-11-27): la organización pasó a Pro y producción
