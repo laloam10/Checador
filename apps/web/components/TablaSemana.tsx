@@ -7,7 +7,11 @@ export function hm(min: number) {
   return `${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")}`;
 }
 
-/** Tabla semanal compartida por la PWA y el panel: ambos ven exactamente los mismos números. */
+/**
+ * Tabla semanal compartida por la PWA, el kiosco y el panel: los mismos turnos, horas trabajadas y tiempo extra. El
+ * desglose del tiempo extra al doble y al triple (arts. 67 y 68 LFT) solo lo ve el empleador, en el panel
+ * (decisión del 2026-12-09); la persona ve el total de tiempo extra por día y de la semana.
+ */
 export function TablaSemana({
   lunes,
   semana,
@@ -84,10 +88,6 @@ export function TablaSemana({
             {hm(semana.totales.ordinariaMin)}
             <small>de {hm(semana.jornadaSemanalMaxMin)} máximo legal</small>
           </dd>
-          <dt>Extra pagada al doble</dt>
-          <dd>{hm(semana.totales.extraDobleMin)}</dd>
-          <dt>Extra pagada al triple</dt>
-          <dd>{hm(semana.totales.extraTripleMin)}</dd>
         </dl>}
 
         {reconstruccion.incidencias.length > 0 && (

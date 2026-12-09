@@ -621,7 +621,6 @@ button.enlace-mapa { padding: 0; background: none; border: none; text-decoration
 .ventana-mapa-cabecera { display: flex; justify-content: space-between; align-items: center; padding: 0.7rem 1rem; border-bottom: 1px solid var(--borde); }
 .ventana-mapa iframe { display: block; width: 100%; height: min(60vh, 28rem); border: 0; }
 .ventana-mapa .ayuda { padding: 0.7rem 1rem; margin: 0; }
-.ubicaciones-propias .bitacora-fila { flex-wrap: wrap; }
 
 /* Ficha del trabajador: grupos con título a la izquierda y campos alineados a la derecha. */
 .ficha-campos { display: grid; }
@@ -1467,3 +1466,26 @@ details.ubicacion-centro[open] > summary { margin-bottom: 0.5rem; }
 .panel-pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 1.25rem; margin: 2.5rem 0 1.5rem; padding-top: 1rem; border-top: 1px solid var(--borde); font-size: 0.875rem; color: var(--gris); }
 .panel-pie a { color: var(--marca); font-weight: 600; }
 .preparar-kiosco-pasos p a { color: var(--lima); font-weight: 600; }
+
+/* Mis registros → Ubicación de tus checadas: el día en cuestión a la vista; el resto de la semana, plegado. */
+.ubicaciones { margin-top: 1.75rem; }
+.ubicaciones > .ayuda { margin: 0.25rem 0 0.75rem; }
+.ubic-tarjeta { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); overflow: hidden; }
+.ubic-cabecera { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; padding: 0.7rem 0.95rem; background: var(--marca-claro); border-bottom: 1px solid var(--borde); }
+.ubic-cabecera span { color: var(--gris); font-size: 0.88rem; }
+.ubic-cabecera span::first-letter, .ubic-dia h4::first-letter { text-transform: uppercase; }
+.ubic-vacio { margin: 0; padding: 0.85rem 0.95rem; color: var(--gris); font-size: 0.92rem; }
+.ubic-lista { list-style: none; margin: 0; padding: 0; }
+.ubic-lista li { display: grid; grid-template-columns: 3.4rem 1fr auto; align-items: center; gap: 0.25rem 0.75rem; padding: 0.6rem 0.95rem; }
+.ubic-lista li + li { border-top: 1px solid var(--borde); }
+.ubic-hora { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 600; }
+.ubic-tipo { font-weight: 500; }
+.ubic-estado { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 0.4rem 0.6rem; }
+.ubic-anteriores { margin-top: 0.75rem; }
+.ubic-dia + .ubic-dia { margin-top: 0.4rem; }
+.ubic-dia h4 { margin: 0.75rem 0 0.1rem; font-size: 0.85rem; color: var(--gris); font-weight: 600; }
+.ubic-dia .ubic-lista li { padding-left: 0; padding-right: 0; }
+@media (max-width: 560px) {
+  .ubic-lista li { grid-template-columns: 3.4rem 1fr; }
+  .ubic-estado { grid-column: 2; justify-content: flex-start; }
+}
