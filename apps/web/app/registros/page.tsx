@@ -9,7 +9,7 @@ import { SinVinculo } from "@/components/SinVinculo";
 import { lunesDe, misTrabajadores, semanaDeTrabajador, sumarDias } from "@/lib/datos";
 import { crearClienteServidor, usuarioActual } from "@/lib/supabase/server";
 import { llaveMapa, ubicacionesDe } from "@/lib/ubicacionesDatos";
-import { fechaHora, rangoFechas } from "@/lib/formato";
+import { diaYFecha, fechaHora, rangoFechas } from "@/lib/formato";
 
 const ETIQUETA: Record<string, string> = { entrada: "Entrada", salida: "Salida", inicio_pausa: "Inicio de pausa", fin_pausa: "Fin de pausa" };
 
@@ -28,7 +28,7 @@ export default async function Registros({ searchParams }: { searchParams: Promis
   const domingo = sumarDias(lunes, 6);
   const cerrada = domingo < hoy;
 
-  const [{ semana, reconstruccion, filas }, { data: conformidad }] = await Promise.all([
+  const [{ semana, reconstruccion, filas }, { data: conformidad }, { data: porRevisar }] = await Promise.all([
     semanaDeTrabajador(supabase, trabajador, lunes),
     supabase
       .from("conformidades")
@@ -38,7 +38,12 @@ export default async function Registros({ searchParams }: { searchParams: Promis
       .order("respondido_en", { ascending: false })
       .limit(1)
       .maybeSingle(),
+    // Semanas terminadas que aún no revisa (misma regla que el kiosco, WhatsApp y los avisos).
+    supabase.rpc("mis_semanas_por_revisar", { p_trabajador: trabajador.id }),
   ]);
+  const otrasPorRevisar = ((porRevisar ?? []) as { lunes: string; clase: string }[])
+    .filter((p) => p.lunes !== lunes)
+    .sort((a, b) => b.lunes.localeCompare(a.lunes));
 
   // Su propia ubicación al checar (si su centro la registra): es su dato y debe poder verlo.
   const checadas = filas.filter((f) => ETIQUETA[f.tipo] && aHoraLocal(f.hora_efectiva, trabajador.zonaHoraria).slice(0, 10) >= lunes
@@ -72,6 +77,26 @@ export default async function Registros({ searchParams }: { searchParams: Promis
         )}
 
         <h2>Tu conformidad</h2>
+        {otrasPorRevisar.length > 0 && (
+          <div className="semanas-pendientes">
+            <p>
+              <strong>
+                {otrasPorRevisar.length === 1 ? "Tienes 1 semana por revisar" : `Tienes ${otrasPorRevisar.length} semanas por revisar`}
+              </strong>
+              {" "}Revisa tus horas y confirma o di qué no es correcto. Es voluntario.
+            </p>
+            <ul>
+              {otrasPorRevisar.map((p) => (
+                <li key={p.lunes}>
+                  <Link href={`/registros?semana=${p.lunes}`}>
+                    <span className="semanas-pendientes-fechas">{rangoFechas(p.lunes, sumarDias(p.lunes, 6))}</span>
+                    <small>{p.clase === "corregida" ? "Tu empresa corrigió lo que objetaste" : "Sin revisar"}</small>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {conformidad ? (
           <div className={`mensaje ${conformidad.respuesta === "conforme" ? "mensaje-ok" : "mensaje-aviso"}`}>
             <p>
@@ -87,7 +112,7 @@ export default async function Registros({ searchParams }: { searchParams: Promis
         {cerrada && (!conformidad || conformidad.respuesta === "objeta") ? (
           <FormConformidad trabajadorId={trabajador.id} semana={lunes} />
         ) : !cerrada ? (
-          <p className="vacio">Podrás revisar y dar tu conformidad cuando termine la semana.</p>
+          <p className="vacio">Podrás revisar y confirmar esta semana a partir del {diaYFecha(sumarDias(lunes, 7))}.</p>
         ) : null}
       </section>
     </main>

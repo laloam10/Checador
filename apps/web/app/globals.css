@@ -1489,3 +1489,16 @@ details.ubicacion-centro[open] > summary { margin-bottom: 0.5rem; }
   .ubic-lista li { grid-template-columns: 3.4rem 1fr; }
   .ubic-estado { grid-column: 2; justify-content: flex-start; }
 }
+
+/* Mis registros → Tu conformidad: semanas terminadas que aún no revisa, con enlace a cada una. */
+.semanas-pendientes { margin: 0.5rem 0 1rem; background: var(--ambar-claro); border: 1px solid #f0d9a4; border-radius: var(--radio); overflow: hidden; }
+.semanas-pendientes > p { margin: 0; padding: 0.8rem 0.95rem; font-size: 0.92rem; }
+.semanas-pendientes ul { list-style: none; margin: 0; padding: 0; background: var(--superficie); }
+.semanas-pendientes li + li { border-top: 1px solid var(--borde); }
+.semanas-pendientes a { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0.95rem; color: var(--tinta); text-decoration: none; border-top: 1px solid #f0d9a4; }
+.semanas-pendientes li + li a { border-top: none; }
+.semanas-pendientes a:hover { background: var(--marca-claro); }
+.semanas-pendientes-fechas { font-weight: 600; }
+.semanas-pendientes a small { color: var(--gris); margin-left: auto; text-align: right; }
+.semanas-pendientes a::after { content: "›"; color: var(--gris); font-size: 1.3rem; line-height: 1; }
+.semanas-pendientes > p strong { display: block; margin-bottom: 0.15rem; }
