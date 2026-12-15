@@ -20,6 +20,11 @@ const css = `
 body { width: var(--w); height: var(--h); overflow: hidden; font-family: Inter, sans-serif; color: #eaf2d6;
   background: radial-gradient(900px 700px at 85% 110%, rgba(200,230,0,.18), transparent 65%), #0a2103; }
 .pieza { position: relative; width: 100%; height: 100%; padding: var(--pad); display: flex; flex-direction: column; }
+.foto { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.foto::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(10,33,3,.94) 0%, rgba(10,33,3,.82) 30%, rgba(10,33,3,.25) 55%, rgba(10,33,3,.05) 68%, rgba(10,33,3,.7) 100%); }
+.pieza.con-foto > *:not(.foto) { position: relative; }
+.pieza.con-foto .visual { position: static; }
 .marca { display: flex; align-items: center; gap: 18px; font-family: "Space Grotesk"; font-weight: 600; font-size: 40px; color: #fff; }
 .marca img { width: 64px; height: 64px; border-radius: 16px; }
 .marca small { display: block; font-size: 18px; letter-spacing: .14em; color: #9db08a; font-weight: 500; }
@@ -46,6 +51,8 @@ h1 em { font-style: normal; color: #c8e600; }
 .grande { font-size: 96px; }
 `;
 
+const foto = (archivo) => `<div class="foto" style="background-image:url(${url(path.join(__dirname, "fondos", archivo))})"></div>`;
+const existe = (archivo) => fs.existsSync(path.join(__dirname, "fondos", archivo));
 const marca = `<div class="marca"><img src="${url(ICONO)}"><div>checador<small>POR JEMBA</small></div></div>`;
 const tel = (img, estilo, pos = "top") => `<div class="tel" style="${estilo};--pos:${pos}"><img src="${url(IMG + "/" + img)}"></div>`;
 const tab = (img, estilo) => `<div class="tab" style="${estilo}"><img src="${url(IMG + "/" + img)}"></div>`;
@@ -60,13 +67,16 @@ const FORMATOS = {
 const piezas = [
   // Anuncio 1: la ley
   ...["4x5", "9x16"].map((f) => ({ archivo: `1-ley-${f}.png`, formato: f, html: `
-    <div class="pieza">${marca}
+    <div class="pieza${existe(`1-ley-${f}.jpg`) ? " con-foto" : ""}">${existe(`1-ley-${f}.jpg`) ? foto(`1-ley-${f}.jpg`) : ""}${marca}
       <div class="ceja">REGISTRO ELECTRÓNICO DE JORNADA</div>
       <h1>La ley ya pide registrar la jornada de <em>tu personal.</em></h1>
       <p class="sub">Art. 132, fr. XXXIV de la LFT. Con Checador tu equipo checa desde su celular o en una tableta, y tú ves horas y tiempo extra al momento.</p>
       <div class="visual">
-        ${tel("13-app-trabajando.png", f === "4x5" ? "right:20px;top:-10px;width:360px;height:640px" : "right:50px;top:20px;width:470px;height:960px")}
-        ${precio(f === "4x5" ? "left:0;bottom:30px" : "left:0;bottom:420px")}
+        ${existe(`1-ley-${f}.jpg`)
+          ? tel("13-app-trabajando.png", f === "4x5" ? "right:64px;bottom:64px;width:280px;height:540px" : "right:72px;bottom:400px;width:340px;height:660px")
+            + precio(f === "4x5" ? "left:72px;bottom:72px" : "left:84px;bottom:420px")
+          : tel("13-app-trabajando.png", f === "4x5" ? "right:20px;top:-10px;width:360px;height:640px" : "right:50px;top:20px;width:470px;height:960px")
+            + precio(f === "4x5" ? "left:0;bottom:30px" : "left:0;bottom:420px")}
       </div>
     </div>` })),
   // Anuncio 3: respaldo
