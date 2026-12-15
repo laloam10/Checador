@@ -116,8 +116,9 @@ function politicaSeguridad(nonce: string, https: boolean): string {
 export const config = {
   matcher: [
     // Todo excepto estáticos, íconos, imagen para compartir, manifiesto, service worker y los PDF del
-    // manual (públicos: se imprimen y se comparten; lib/manual.ts).
+    // manual (públicos: se imprimen y se comparten; lib/manual.ts) y las imágenes de los anuncios de Meta, que
+    // Meta descarga sin sesión (docs/marketing/anuncios).
     // La imagen para compartir es pública: la piden WhatsApp y otras apps sin sesión.
-    "/((?!_next/static|_next/image|favicon.ico|icon\\.svg|icon-pruebas\\.svg|icon-.*\\.png|opengraph-image|twitter-image|manifest.webmanifest|sw.js|manual/).*)",
+    "/((?!_next/static|_next/image|favicon.ico|icon\\.svg|icon-pruebas\\.svg|icon-.*\\.png|opengraph-image|twitter-image|manifest.webmanifest|sw.js|manual/|anuncios/).*)",
   ],
 };

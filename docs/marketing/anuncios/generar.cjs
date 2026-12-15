@@ -1,6 +1,6 @@
 // Genera las piezas de la campaña de lanzamiento de Checador (Meta: Facebook e Instagram) a partir de las
 // capturas del manual (empresa de ejemplo, sin datos reales). Uso: node docs/marketing/anuncios/generar.cjs
-// Salida: PNG en esta carpeta. Sin promesas de "cumplimiento garantizado" (CLAUDE.md).
+// Salida: PNG en apps/web/public/anuncios/. Sin promesas de "cumplimiento garantizado" (CLAUDE.md).
 const { chromium } = require("playwright");
 const path = require("path");
 const fs = require("fs");
@@ -8,6 +8,8 @@ const os = require("os");
 
 const IMG = path.join(__dirname, "../../manual/fuente/img");
 const FUENTES = path.join(__dirname, "../../manual/fuente/fuentes");
+// Salida: apps/web/public/anuncios/, que la app sirve sin sesión para que Meta descargue las imágenes.
+const SALIDA = path.join(__dirname, "../../../apps/web/public/anuncios");
 const ICONO = path.join(__dirname, "../../../apps/web/public/icon-512.png");
 const url = (p) => "file://" + p;
 
@@ -127,7 +129,7 @@ const piezas = [
     const rotas = await pg.$$eval("img", (ims) => ims.filter((i) => !i.naturalWidth).map((i) => i.src));
     if (rotas.length) throw new Error(`${p.archivo}: imágenes que no cargan: ${rotas.join(", ")}`);
     await pg.evaluate(() => document.fonts.ready);
-    await pg.screenshot({ path: path.join(__dirname, p.archivo) });
+    await pg.screenshot({ path: path.join(SALIDA, p.archivo) });
     console.log("✓", p.archivo);
     await pg.close();
   }

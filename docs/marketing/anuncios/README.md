@@ -2,7 +2,9 @@
 
 Piezas de la campaña «Checador · Lanzamiento · ene 2027» (borrador en la cuenta publicitaria de Jemba).
 Se generan con `node docs/marketing/anuncios/generar.cjs` a partir de las capturas del manual (empresa de
-ejemplo, sin datos reales). Sin promesas de «cumplimiento garantizado» (CLAUDE.md).
+ejemplo, sin datos reales) y de los fondos de `fondos/` (generados con nano banana pro en KIE AI; personas y
+negocios ficticios, sin marcas). Salen en `apps/web/public/anuncios/`, que la app sirve sin sesión en
+`https://checador.jemba.mx/anuncios/<archivo>.png` para que Meta las descargue. Sin promesas de «cumplimiento garantizado» (CLAUDE.md).
 
 | Anuncio | Piezas | Texto principal |
 |---|---|---|
