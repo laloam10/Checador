@@ -1,0 +1,52 @@
+{
+  "cuenta_instagram": "17841438120062867",
+  "publicaciones": [
+    {
+      "id": "1-ley",
+      "fecha": "2026-12-16T12:00",
+      "imagenes": [
+        "docs/marketing/redes/jpg/redes-ley-1.jpg",
+        "docs/marketing/redes/jpg/redes-ley-2.jpg",
+        "docs/marketing/redes/jpg/redes-ley-3.jpg",
+        "docs/marketing/redes/jpg/redes-ley-4.jpg",
+        "docs/marketing/redes/jpg/redes-ley-5.jpg"
+      ],
+      "texto": "El 1 de enero de 2027 entran en vigor las reglas de la Secretaría del Trabajo sobre el registro electrónico de jornada. Te lo resumimos en cuatro puntos:\n\n1. Qué pide la ley: registrar de forma electrónica la entrada y la salida de cada persona, y entregar ese registro a la autoridad cuando lo pida (LFT, art. 132, fr. XXXIV).\n2. Desde cuándo: 1 de enero de 2027. Quién está obligado y quién no lo definen esas reglas.\n3. Lo más importante: si la persona trabajadora y quien la emplea acuerdan el registro, hace prueba plena.\n4. Cómo lo resuelve Checador: acuerdo firmado, confirmación semanal de horas y registros que no se borran.\n\nDesde $180 al mes hasta 5 personas, más IVA. Conoce Checador en jemba.mx/productos/checador (enlace en el perfil).\n\nContenido informativo; no es asesoría legal.\n\n#RegistroDeJornada #LeyFederalDelTrabajo #Pymes #RecursosHumanos #Jalisco"
+    },
+    {
+      "id": "2-jornada-40",
+      "fecha": "2026-12-18T12:00",
+      "imagenes": [
+        "docs/marketing/redes/jpg/redes-jornada-40.jpg"
+      ],
+      "texto": "La jornada máxima ordinaria baja cada 1 de enero: 48 horas en 2026, 46 en 2027, 44 en 2028, 42 en 2029 y 40 en 2030 (LFT, art. 59; transitorio segundo del decreto publicado en el DOF el 1 de mayo de 2026).\n\n¿Tus horarios ya están listos para las 46 horas de 2027? Checador calcula jornada y tiempo extra con el límite de cada año, sin hojas de cálculo.\n\nMás información: jemba.mx/productos/checador (enlace en el perfil).\n\n#Jornada40Horas #LeyFederalDelTrabajo #Pymes #Nómina #RecursosHumanos"
+    },
+    {
+      "id": "3-sin-aparatos",
+      "fecha": "2026-12-22T12:00",
+      "imagenes": [
+        "docs/marketing/redes/jpg/2-carrusel-1.jpg",
+        "docs/marketing/redes/jpg/2-carrusel-2.jpg",
+        "docs/marketing/redes/jpg/2-carrusel-3.jpg",
+        "docs/marketing/redes/jpg/2-carrusel-4.jpg"
+      ],
+      "texto": "¿Todavía con lista en papel o reloj checador? Con Checador tu personal checa desde su celular; quien no tiene, en una tableta de tu negocio con su número de empleado y su PIN. Nada que comprar ni instalar.\n\nDesde $180 al mes hasta 5 personas, más IVA. jemba.mx/productos/checador (enlace en el perfil).\n\n#RelojChecador #ControlDeAsistencia #Pymes #Restaurantes #Comercio"
+    },
+    {
+      "id": "4-precio",
+      "fecha": "2027-01-05T12:00",
+      "imagenes": [
+        "docs/marketing/redes/jpg/4-precio-4x5.jpg"
+      ],
+      "texto": "20 personas por $460 al mes, más IVA. En Checador pagas por persona, en tramos: hasta 5 personas son $180 y cada persona extra cuesta entre $9 y $20, sin brincos de plan. Nada que comprar ni instalar y 14 días de prueba sin tarjeta.\n\njemba.mx/productos/checador (enlace en el perfil).\n\n#ControlDeAsistencia #Pymes #RegistroDeJornada #Nómina"
+    },
+    {
+      "id": "5-prueba",
+      "fecha": "2027-01-07T12:00",
+      "imagenes": [
+        "docs/marketing/redes/jpg/5-prueba-4x5.jpg"
+      ],
+      "texto": "Cada semana tu trabajador revisa sus horas en su celular y las confirma, o te dice qué está mal. Nada se borra: una corrección queda como registro nuevo junto al original.\n\nEn un juicio laboral, al patrón le toca probar la jornada (LFT, art. 784, fr. VIII). Con Checador tienes registros que tu propio personal revisó.\n\njemba.mx/productos/checador (enlace en el perfil).\n\nContenido informativo; no es asesoría legal.\n\n#RegistroDeJornada #DerechoLaboral #Pymes #RecursosHumanos"
+    }
+  ]
+}

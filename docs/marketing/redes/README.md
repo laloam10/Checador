@@ -5,9 +5,17 @@ Primera tanda, preparada el 2026-12-15. Las piezas nuevas (`redes-*.png`, 4:5) s
 Sin amenazas de multas ni promesas de «cumplimiento garantizado» (CLAUDE.md). Fundamento legal:
 `docs/analisis-legal.md` §2 y §3.
 
-Se publican a mano desde Meta Business Suite → Planificador → Crear publicación (Instagram y Facebook a la vez):
-subir las imágenes en el orden indicado, pegar el texto y programar. Ninguna herramienta de esta sesión publica
-contenido orgánico en Instagram.
+**Fuente de verdad:** `publicaciones.json` (fecha, imágenes en `jpg/` y texto de cada publicación). Si cambias un
+texto aquí, cámbialo también allá.
+
+Publicación automática en Instagram: `scripts/instagram-publicar.mjs` (API de Instagram de Meta). Ensayo sin publicar:
+`node scripts/instagram-publicar.mjs <id>`; publicar: `--publicar`. Cada publicación hecha queda en `publicadas.json`
+y el script no la repite. El token es un secreto de red del entorno de Claude Code para `graph.facebook.com` (token de
+usuario del sistema del portafolio de Jemba), nunca en el código, en Vercel ni en la app. Las imágenes se sirven
+desde el repositorio público en GitHub fijadas a un commit; si el repositorio se vuelve privado, usar `IG_BASE_URL`.
+
+A mano: Meta Business Suite → Planificador → Crear publicación, subir las imágenes en el orden indicado, pegar el
+texto y programar.
 
 | # | Fecha sugerida | Piezas (en orden) |
 |---|---|---|
