@@ -152,6 +152,12 @@ La migración `20261112000001_recordatorios_conformidad.sql` programa en **pg_cr
 
 Qué se envía: un correo por persona con correo registrado que tenga semanas terminadas sin revisar (de las últimas 8) o semanas que objetó y que el empleador ya corrigió. Como máximo uno cada 6 días. Cada empresa puede apagarlos en el panel (**Objeciones → Recordatorios por correo**), donde también ve el resultado de cada envío.
 
+**Correo de bienvenida** (`20261215000001_correo_bienvenida.sql`): con los mismos tres secretos, cada 5 minutos se manda al propietario de cada empresa creada en las últimas 24 horas un correo con los primeros pasos, el enlace a la guía rápida en PDF y cómo entrar al panel. Uno por empresa y propietario; si Resend lo rechaza, se reintenta hasta 3 veces. Queda en `correos_clientes` (tipo `bienvenida`) y la revisión de cada hora anota si se entregó:
+
+```sql
+select enviado_en, correo, estado, detalle from public.correos_clientes where tipo = 'bienvenida' order by id desc limit 10;
+```
+
 1. **Llave de Resend solo para esto:** *API Keys → Create API Key*, permiso **Sending access**, dominio `checador.jemba.mx`. Una por proyecto: `checador-recordatorios-pruebas` y `checador-recordatorios-produccion`. No reutilices las llaves SMTP: si una se filtra, la revocas sin cortar los códigos de entrada.
 2. **Secretos en cada proyecto:** *SQL Editor* → ejecuta con tus valores. La llave la escribes tú directamente ahí; no la pegues en chats ni en archivos.
 
