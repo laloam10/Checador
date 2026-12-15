@@ -28,7 +28,7 @@ body { width: var(--w); height: var(--h); overflow: hidden; font-family: Inter, 
 .pieza.con-foto > *:not(.foto) { position: relative; }
 .pieza.con-foto .visual { position: static; }
 body[style*="--w:1080px;--h:1080px"] .foto::after { background: linear-gradient(180deg, rgba(10,33,3,.95) 0%, rgba(10,33,3,.85) 34%, rgba(10,33,3,.35) 62%, rgba(10,33,3,.55) 100%); }
-.pieza.con-foto .tel, .pieza.con-foto .tab, .pieza.con-foto .precio, .pieza.con-foto .numero { position: absolute; }
+.pieza.con-foto .tel, .pieza.con-foto .tab, .pieza.con-foto .precio, .pieza.con-foto .numero, .pieza.con-foto .tabla, .pieza.con-foto .sello { position: absolute; }
 .pieza.abajo .foto::after { background: linear-gradient(180deg, rgba(10,33,3,.7) 0%, rgba(10,33,3,.05) 22%, rgba(10,33,3,.15) 45%, rgba(10,33,3,.9) 70%, rgba(10,33,3,.97) 100%) !important; }
 .marca { display: flex; align-items: center; gap: 18px; font-family: "Space Grotesk"; font-weight: 600; font-size: 40px; color: #fff; }
 .marca img { width: 64px; height: 64px; border-radius: 16px; }
@@ -54,6 +54,14 @@ h1 em { font-style: normal; color: #c8e600; }
 .pie { margin-top: auto; padding-top: 24px; font-size: 18px; color: #7f9670; }
 .numero { position: absolute; top: var(--pad); right: var(--pad); font-family: "Space Grotesk"; font-size: 22px; color: #7f9670; letter-spacing: .1em; }
 .grande { font-size: 96px; }
+.tabla { position: absolute; background: rgba(10,33,3,.9); border: 2px solid #2c4f20; border-radius: 26px; padding: 26px 30px; font-family: "Space Grotesk"; box-shadow: 0 40px 80px -20px rgba(0,0,0,.6); }
+.tabla div { display: flex; justify-content: space-between; gap: 48px; font-size: 30px; color: #c9d6b4; padding: 10px 0; border-bottom: 1px solid #2c4f20; }
+.tabla div:last-of-type { border-bottom: 0; }
+.tabla div b { color: #fff; font-weight: 700; font-synthesis: weight; }
+.tabla div.destacado { color: #0a2103; background: #c8e600; border-radius: 14px; margin: 4px -14px; padding: 12px 14px; border: 0; }
+.tabla div.destacado b { color: #0a2103; }
+.tabla small { display: block; margin-top: 12px; font-size: 18px; color: #9db08a; font-family: Inter; }
+.sello { position: absolute; background: #c8e600; color: #0a2103; border-radius: 18px; padding: 16px 22px; font-family: "Space Grotesk"; font-weight: 700; font-synthesis: weight; font-size: 26px; line-height: 1.2; }
 `;
 
 const foto = (archivo) => `<div class="foto" style="background-image:url(${url(path.join(__dirname, "fondos", archivo))})"></div>`;
@@ -91,6 +99,26 @@ const piezas = [
       </ul>
       ${tel("14-app-registros.png", f === "4x5" ? "right:64px;bottom:64px;width:280px;height:500px" : "right:72px;bottom:400px;width:340px;height:640px", "bottom")}
       ${precio(f === "4x5" ? "left:72px;bottom:72px" : "left:84px;bottom:420px")}`) })),
+  // Anuncio 4: precio (cocina de fonda). Cifras de apps/web/lib/precios.ts (tramos del 2026-12-02), más IVA.
+  { archivo: "4-precio-4x5.png", formato: "4x5", html: pieza("4-precio-4x5.jpg", `
+      <div class="ceja">PRECIO CLARO, SIN SALTOS DE PLAN</div>
+      <h1>20 personas por <em>$460</em> al mes.</h1>
+      <p class="sub">Más IVA. Pagas por persona, en tramos: sin brincos de plan. Nada que comprar ni instalar.</p>
+      <div class="tabla" style="left:72px;bottom:72px;width:470px">
+        <div><span>Hasta 5 personas</span><b>$180</b></div>
+        <div><span>10 personas</span><b>$280</b></div>
+        <div class="destacado"><span>20 personas</span><b>$460</b></div>
+        <div><span>50 personas</span><b>$940</b></div>
+        <small>Al mes, más IVA · 14 días de prueba</small>
+      </div>`) },
+  // Anuncio 5: prueba (oficina de la dueña). Fundamento: LFT arts. 784 fr. VIII y 804 (docs/analisis-legal.md §5.2).
+  // Sin amenazas de multas: el argumento es tener con qué demostrar la jornada.
+  { archivo: "5-prueba-4x5.png", formato: "4x5", html: pieza("5-prueba-4x5.jpg", `
+      <div class="ceja">SI UN DÍA HAY UNA DIFERENCIA</div>
+      <h1>Tu trabajador confirma sus horas cada semana. <em>Nada se borra.</em></h1>
+      <p class="sub">En un juicio laboral, al patrón le toca probar la jornada (art. 784, fr. VIII de la LFT). Ten registros que tu propio personal revisó.</p>
+      ${tel("14-app-registros.png", "left:72px;bottom:64px;width:290px;height:520px", "bottom")}
+      <div class="sello" style="left:400px;bottom:72px;max-width:300px">Una corrección es un registro nuevo: el original se queda.</div>`) },
   // Anuncio 2: carrusel 1:1
   { archivo: "2-carrusel-1.png", formato: "1x1", html: pieza("2-carrusel-1.jpg", `<div class="numero">1 / 4</div>
       <div style="margin:auto 0 0">
@@ -118,7 +146,8 @@ const piezas = [
 
 (async () => {
   const b = await chromium.launch();
-  for (const p of piezas) {
+  const solo = process.argv.slice(2);
+  for (const p of piezas.filter((x) => !solo.length || solo.some((s) => x.archivo.startsWith(s)))) {
     const f = FORMATOS[p.formato];
     const pg = await b.newPage({ viewport: { width: f.w, height: f.h }, deviceScaleFactor: 1 });
     // Archivo local (no setContent): desde about:blank el navegador no carga imágenes ni fuentes file://.
