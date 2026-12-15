@@ -5,6 +5,7 @@ import { PestanasInstalacion } from "@/components/guia/PestanasInstalacion";
 import { Marca } from "@/components/Marca";
 import { BASE_CENTAVOS, MAXIMO_SIN_COTIZAR, PERSONAS_EN_BASE, TRAMOS, pesos, precioMensual } from "@/lib/precios";
 import { whatsappDisponible } from "@/lib/disponibilidad";
+import { ABRIR_PDF, MANUAL } from "@/lib/manual";
 
 export const metadata: Metadata = {
   title: "Guía rápida · Checador",
@@ -46,6 +47,12 @@ export default async function Guia() {
         <a href="#precios">Precios</a>
         <a href="#preguntas">Preguntas</a>
       </nav>
+      <a className="guia-descargar" href={MANUAL.guia} download {...ABRIR_PDF}>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" />
+        </svg>
+        Descargar la guía en PDF
+      </a>
 
       <section aria-labelledby="instalar">
         <h2 id="instalar" className="guia-seccion">1 · Instala la app</h2>

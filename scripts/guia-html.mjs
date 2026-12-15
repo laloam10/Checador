@@ -11,14 +11,16 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 
 const APP = process.argv[2] ?? "http://127.0.0.1:3000";
 const DOMINIO = "checador.jemba.mx";
-// Versión en PDF publicada junto a la guía en jemba.mx (se genera con scripts/guia-pdf.cjs).
+// Versión en PDF publicada junto a la guía en jemba.mx (se genera con scripts/guia-pdf.cjs;
+// la app sirve la misma copia en /manual, lib/manual.ts).
 const PDF = "https://jemba.mx/checador/guia-rapida-checador.pdf";
 const SALIDA = fileURLToPath(new URL("../docs/publicar/guia-rapida-checador.html", import.meta.url));
 
 const b = await chromium.launch();
 // La página toma el dominio del encabezado: así el paso "Abre checador.jemba.mx" queda correcto.
 const pagina = await (await b.newContext({ extraHTTPHeaders: { "x-forwarded-host": DOMINIO } })).newPage();
-await pagina.goto(`${APP}/guia`);
+// networkidle: las pestañas solo responden ya hidratadas; si se les da clic antes, las dos listas salen iguales.
+await pagina.goto(`${APP}/guia`, { waitUntil: "networkidle" });
 await pagina.evaluate(() => document.fonts.ready);
 
 const resultado = await pagina.evaluate(async () => {
@@ -65,6 +67,8 @@ const resultado = await pagina.evaluate(async () => {
   return { html: main.outerHTML, pasos, nota, css: css.join("\n"), fuentes, clasesHtml: document.documentElement.className };
 });
 
+if (resultado.pasos.android === resultado.pasos.iphone) throw new Error("Las listas de Android e iPhone salieron iguales: la página no respondió al cambio de pestaña");
+
 // Fuentes incrustadas (solo las que usa la guía; next/font las sirve desde /_next/static/media)
 let fuentes = "";
 for (const f of resultado.fuentes) {
@@ -85,11 +89,11 @@ const pestanas = `<input type="radio" name="sistema" id="sistema-android" class=
 ${lista("android")}${lista("iphone")}`;
 let html = resultado.html
   .replace(/<div class="guia-pestanas"[\s\S]*?<\/p>/, pestanas) // pestañas, lista y nota de la app
+  // El botón de descarga apunta a la copia del PDF en jemba.mx (mismo sitio: así descarga en vez de abrir).
+  .replace(/(class="guia-descargar" href=)"[^"]*"/, `$1"${PDF}"`)
   .replace(/href="\/(?!\/)/g, `href="https://${DOMINIO}/`)
-  .replace(/ (aria-controls|aria-labelledby|role)="(tab|tablist|tabpanel|pestana-[a-z]+|pasos-instalacion)"/g, "")
-  // Botón de descarga, solo en la versión de jemba.mx: el PDF vive ahí (scripts/guia-pdf.cjs) y no en la app.
-  .replace(/(<nav class="guia-indice"[\s\S]*?<\/nav>)/, `$1\n<a class="guia-descargar" href="${PDF}" download>Descargar la guía en PDF</a>`);
-if (!html.includes("guia-descargar")) throw new Error("No se encontró el índice de la guía para poner el botón de descarga");
+  .replace(/ (aria-controls|aria-labelledby|role)="(tab|tablist|tabpanel|pestana-[a-z]+|pasos-instalacion)"/g, "");
+if (!html.includes(`href="${PDF}"`)) throw new Error("No se encontró el botón de descarga de la guía");
 
 const cssPestanas = `
 .guia-radio { position: absolute; opacity: 0; pointer-events: none; }
@@ -102,15 +106,7 @@ const cssPestanas = `
 #sistema-iphone:checked ~ .guia-lista-android, #sistema-iphone:checked ~ .guia-nota-android { display: none; }
 /* Sin scripts la calculadora no respondería: se oculta y quedan los tramos y los ejemplos. */
 .sin-js .calculadora { display: none; }
-.sin-js .guia-precios { grid-template-columns: 1fr; }
-.guia-descargar { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 1rem; padding: 0.7rem 1.1rem;
-  border-radius: var(--radio-chico); background: var(--noche); color: #fff; font-weight: 600; text-decoration: none; }
-.guia-descargar::before { content: ""; width: 1.1em; height: 1.1em; background: currentColor;
-  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14'/></svg>") center / contain no-repeat;
-          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14'/></svg>") center / contain no-repeat; }
-.guia-descargar:hover { opacity: 0.9; }
-.guia-descargar:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
-@media print { .guia-descargar { display: none; } }`;
+.sin-js .guia-precios { grid-template-columns: 1fr; }`;
 
 // Preselecciona iPhone en iPhone si el sitio permite scripts (si no, queda Android).
 // Calculadora de precios: lee los textos ya calculados (data-precios, de lib/precios.ts).

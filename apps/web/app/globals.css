@@ -1135,6 +1135,10 @@ main.esqueleto-kiosco { min-height: 100vh; }
 .guia-indice { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.4rem; }
 .guia-indice a { text-decoration: none; font-size: 0.82rem; font-weight: 600; color: var(--marca); background: var(--superficie); border: 1px solid var(--borde); border-radius: 999px; padding: 0.28rem 0.75rem; }
 .guia-indice a:hover { border-color: var(--marca); background: var(--marca-claro); }
+.guia-descargar { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 1rem; padding: 0.7rem 1.1rem; border-radius: var(--radio-chico); background: var(--noche); color: #fff; font-weight: 600; text-decoration: none; }
+.guia-descargar:hover { opacity: 0.9; }
+.guia-descargar:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+@media print { .guia-descargar { display: none; } }
 .guia-seccion { margin: 2.2rem 0 0.7rem; font-family: var(--fuente-texto, inherit), sans-serif; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gris); scroll-margin-top: 1rem; }
 .guia-pestanas { display: grid; grid-template-columns: 1fr 1fr; padding: 0.25rem; border-radius: var(--radio); background: var(--marca-claro); margin-bottom: 0.45rem; }
 .guia-pestanas button { background: transparent; border: none; padding: 0.6rem; border-radius: var(--radio-chico); font-weight: 600; color: var(--gris); box-shadow: none; }
