@@ -15,3 +15,22 @@ negocios ficticios, sin marcas). Salen en `apps/web/public/anuncios/`, que la ap
 Campaña: objetivo Clientes potenciales con formulario instantáneo; Guadalajara (25 km), León (20 km), Colima,
 Puerto Vallarta (15 km) y Ciudad Guzmán (10 km); 25 años o más (sugerencia 28–60, público Advantage+);
 ubicaciones Advantage+; MX$50 al día; inicio 5 de enero de 2027.
+
+## En Meta (cuenta publicitaria Jemba)
+
+Borrador creado el 2026-12-15, sin errores de validación; no gasta hasta publicarse.
+
+| Objeto | ID |
+|---|---|
+| Campaña «Checador · Lanzamiento · ene 2027» (clientes potenciales, MX$50 al día, inicio 2027-01-05 09:00) | 120250900674060296 |
+| Conjunto «Occidente · 5 ciudades · formulario» | 120250900674450296 |
+| Anuncio «1 · La ley · oficina contable» | 120250900950980296 |
+| Anuncio «2 · Sin aparatos · carrusel» | 120250900951550296 |
+| Anuncio «3 · Respaldo · gasolinera» | 120250900951200296 |
+| Formulario instantáneo «Checador · Contacto» | 967936832936318 |
+
+- Botón «Más información» que abre el formulario. Mejoras automáticas de Advantage+ creativo apagadas (Meta no
+  modifica las imágenes). Sin declaración de contenido generado con IA (decisión del usuario).
+- Las versiones 9:16 (`*-9x16.png`) no se usan todavía: el conector solo crea anuncios con formulario de una imagen;
+  Meta adapta la de 4:5 a historias y reels.
+- Los contactos llegan a Meta Business Suite → Clientes potenciales. Atenderlos por WhatsApp en menos de una hora.
