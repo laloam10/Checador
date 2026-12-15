@@ -10,6 +10,8 @@ const IMG = path.join(__dirname, "../../manual/fuente/img");
 const FUENTES = path.join(__dirname, "../../manual/fuente/fuentes");
 // Salida: apps/web/public/anuncios/, que la app sirve sin sesión para que Meta descargue las imágenes.
 const SALIDA = path.join(__dirname, "../../../apps/web/public/anuncios");
+// Publicaciones orgánicas (Instagram y Facebook de Jemba): no se sirven desde la app.
+const REDES = path.join(__dirname, "../redes");
 const ICONO = path.join(__dirname, "../../../apps/web/public/icon-512.png");
 const url = (p) => "file://" + p;
 
@@ -54,6 +56,15 @@ h1 em { font-style: normal; color: #c8e600; }
 .pie { margin-top: auto; padding-top: 24px; font-size: 18px; color: #7f9670; }
 .numero { position: absolute; top: var(--pad); right: var(--pad); font-family: "Space Grotesk"; font-size: 22px; color: #7f9670; letter-spacing: .1em; }
 .grande { font-size: 96px; }
+.nota { margin-top: 36px; padding: 26px 30px; border-left: 6px solid #c8e600; background: rgba(200,230,0,.08); border-radius: 0 18px 18px 0; font-size: 34px; line-height: 1.35; color: #eaf2d6; }
+.cita { margin-top: auto; padding-top: 30px; font-size: 24px; color: #9db08a; letter-spacing: .02em; }
+.anios { margin-top: 40px; display: grid; gap: 14px; }
+.anios div { display: flex; align-items: center; gap: 24px; font-family: "Space Grotesk"; font-size: 34px; color: #c9d6b4; }
+.anios span { width: 110px; }
+.anios i { display: block; height: 54px; border-radius: 12px; background: #2c4f20; }
+.anios b { font-weight: 700; font-synthesis: weight; color: #fff; }
+.anios div.ahora i { background: #c8e600; }
+.anios div.ahora { color: #fff; }
 .tabla { position: absolute; background: rgba(10,33,3,.9); border: 2px solid #2c4f20; border-radius: 26px; padding: 26px 30px; font-family: "Space Grotesk"; box-shadow: 0 40px 80px -20px rgba(0,0,0,.6); }
 .tabla div { display: flex; justify-content: space-between; gap: 48px; font-size: 30px; color: #c9d6b4; padding: 10px 0; border-bottom: 1px solid #2c4f20; }
 .tabla div:last-of-type { border-bottom: 0; }
@@ -144,6 +155,62 @@ const piezas = [
       ${precio("right:72px;bottom:72px")}`) },
 ];
 
+// Publicaciones orgánicas (sin foto, 4:5). Fundamento: docs/analisis-legal.md §2 y §3 (texto verificado de la LFT y
+// transitorios del decreto DOF 01-05-2026). Sin amenazas de multas.
+const lisa = (contenido, n) => `<div class="pieza" style="--h1:92px;--sub:38px">${marca}${n ? `<div class="numero">${n}</div>` : ""}${contenido}</div>`;
+const publicaciones = [
+  { archivo: "ley-1.png", html: lisa(`
+      <div style="margin:auto 0">
+        <div class="ceja" style="margin-top:0">REFORMA A LA LFT · DOF 01-05-2026</div>
+        <h1 style="font-size:92px">Registro electrónico de jornada: <em>lo que tu negocio debe saber.</em></h1>
+        <p class="sub">Cuatro puntos, en un minuto.</p>
+        <div class="pie" style="margin-top:40px;padding-top:0;font-size:26px;color:#c8e600">Desliza →</div>
+      </div>`, "1 / 5") },
+  { archivo: "ley-2.png", html: lisa(`
+      <div class="ceja">1 · QUÉ PIDE LA LEY</div>
+      <h1>Registrar <em>de forma electrónica</em> la entrada y la salida de cada persona.</h1>
+      <p class="sub">Y entregar ese registro a la autoridad cuando lo pida.</p>
+      <div class="nota">No exige reloj checador ni huella: pide un registro electrónico.</div>
+      <div class="cita">LFT, art. 132, fr. XXXIV</div>`, "2 / 5") },
+  { archivo: "ley-3.png", html: lisa(`
+      <div class="ceja">2 · DESDE CUÁNDO</div>
+      <h1 style="font-size:110px"><em>1 de enero de 2027.</em></h1>
+      <p class="sub">Ese día entran en vigor las reglas de la Secretaría del Trabajo que definen quién está obligado y quién no.</p>
+      <div class="nota">Si tienes personal, conviene empezar a registrar antes y no el último día.</div>
+      <div class="cita">Decreto DOF 01-05-2026, transitorio quinto</div>`, "3 / 5") },
+  { archivo: "ley-4.png", html: lisa(`
+      <div class="ceja">3 · LO MÁS IMPORTANTE</div>
+      <h1>Si lo acuerdan las dos partes, el registro <em>hace prueba plena.</em></h1>
+      <p class="sub">La ley dice que el contenido del registro hace prueba plena si se acredita que lo acordaron la persona trabajadora y quien la emplea.</p>
+      <div class="nota">Un registro que nadie firmó ni revisó vale mucho menos.</div>
+      <div class="cita">LFT, art. 132, fr. XXXIV, último párrafo</div>`, "4 / 5") },
+  { archivo: "ley-5.png", html: lisa(`
+      <div class="ceja">4 · CÓMO LO RESUELVE CHECADOR</div>
+      <h1>Acuerdo firmado, confirmación semanal y <em>nada se borra.</em></h1>
+      <ul class="vinetas" style="max-width:600px">
+        <li>Tu personal checa desde su celular o en una tableta</li>
+        <li>Cada semana revisa y confirma sus horas</li>
+        <li>Tú ves horas y tiempo extra al momento</li>
+      </ul>
+      ${tel("13-app-trabajando.png", "right:72px;bottom:64px;width:300px;height:560px")}
+      ${precio("left:72px;bottom:72px")}`, "5 / 5") },
+  { archivo: "jornada-40.png", html: lisa(`
+      <div class="ceja">LA JORNADA BAJA CADA AÑO</div>
+      <h1>De 48 a <em>40 horas</em> a la semana.</h1>
+      <p class="sub">Cada 1 de enero baja el máximo de la jornada ordinaria.</p>
+      <div class="anios">
+        <div><span>2026</span><i style="width:576px"></i><b>48 h</b></div>
+        <div class="ahora"><span>2027</span><i style="width:552px"></i><b>46 h</b></div>
+        <div><span>2028</span><i style="width:528px"></i><b>44 h</b></div>
+        <div><span>2029</span><i style="width:504px"></i><b>42 h</b></div>
+        <div><span>2030</span><i style="width:480px"></i><b>40 h</b></div>
+      </div>
+      <div class="nota" style="margin-top:44px">Checador calcula jornada y tiempo extra con el límite de cada año.</div>
+      <div class="cita">LFT, art. 59; decreto DOF 01-05-2026, transitorio segundo</div>`) },
+];
+for (const p of publicaciones) Object.assign(p, { formato: "4x5", archivo: "redes-" + p.archivo, dir: REDES });
+piezas.push(...publicaciones);
+
 (async () => {
   const b = await chromium.launch();
   const solo = process.argv.slice(2);
@@ -158,7 +225,8 @@ const piezas = [
     const rotas = await pg.$$eval("img", (ims) => ims.filter((i) => !i.naturalWidth).map((i) => i.src));
     if (rotas.length) throw new Error(`${p.archivo}: imágenes que no cargan: ${rotas.join(", ")}`);
     await pg.evaluate(() => document.fonts.ready);
-    await pg.screenshot({ path: path.join(SALIDA, p.archivo) });
+    fs.mkdirSync(p.dir || SALIDA, { recursive: true });
+    await pg.screenshot({ path: path.join(p.dir || SALIDA, p.archivo) });
     console.log("✓", p.archivo);
     await pg.close();
   }
