@@ -237,6 +237,7 @@ summary { cursor: pointer; color: var(--marca); font-weight: 600; }
   .primeros-pasos ol > li { grid-template-columns: 1.6rem 1fr; row-gap: 0.35rem; }
   .primeros-pasos ol > li > a { grid-column: 2; justify-self: start; }
 }
+.primeros-pasos-guia { margin: 0.6rem 0 0; border-top: 1px solid var(--borde); padding-top: 0.7rem; }
 .primeros-pasos details { margin-top: 0.6rem; border-top: 1px solid var(--borde); padding-top: 0.7rem; }
 .primeros-pasos details summary { cursor: pointer; font-weight: 600; color: var(--marca); }
 .primeros-pasos details ul { margin: 0.6rem 0 0; padding-left: 1.2rem; display: grid; gap: 0.45rem; }

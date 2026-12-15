@@ -110,6 +110,10 @@ export function PrimerosPasos({ alta }: { alta: AltaGuiada }) {
           </li>
         ))}
       </ol>
+      <p className="ayuda primeros-pasos-guia">
+        Los pasos para la empresa y para tu personal, para tenerlos a la mano o imprimirlos:{" "}
+        <a href={MANUAL.guia} {...ABRIR_PDF}>Guía rápida (PDF)</a>
+      </p>
       <details>
         <summary>Cómo avisar a tu personal</summary>
         <ul className="ayuda">
