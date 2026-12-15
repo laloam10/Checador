@@ -44,6 +44,7 @@ type Paso =
     }
   | { tipo: "acuerdo"; nombre: string; acuerdo: AcuerdoPendiente }
   | { tipo: "acciones-sin-red" }
+  | { tipo: "ayuda" }
   | { tipo: "listo"; titulo: string; detalle: string; aviso?: boolean; nombre?: string; hora?: string };
 
 const ETIQUETA: Record<TipoCaptura, string> = {
@@ -72,6 +73,8 @@ interface AcuerdoPendiente {
 const INACTIVIDAD_MS = 20_000;
 const LECTURA_MS = 4 * 60_000; // acuerdo o semana: tiempo para leer con calma
 const CONFIRMACION_MS = 4_000;
+// Ayuda «¿Cómo checo?»: tiempo para leerla; luego vuelve sola al teclado.
+const AYUDA_MS = 60_000;
 // Con versión nueva, el kiosco se recarga tras este tiempo en reposo.
 const REPOSO_ACTUALIZAR_MS = 10_000;
 // Sin nadie frente al kiosco, pasa a la pantalla de reposo (reloj grande y nombre del negocio).
@@ -248,7 +251,7 @@ export function Kiosco({
   useEffect(() => {
     if (temporizador.current) clearTimeout(temporizador.current);
     if (paso.tipo === "numero" && !numero) return;
-    const espera = paso.tipo === "listo" ? CONFIRMACION_MS : paso.tipo === "acuerdo" || paso.tipo === "semana" ? LECTURA_MS : INACTIVIDAD_MS;
+    const espera = paso.tipo === "listo" ? CONFIRMACION_MS : paso.tipo === "acuerdo" || paso.tipo === "semana" ? LECTURA_MS : paso.tipo === "ayuda" ? AYUDA_MS : INACTIVIDAD_MS;
     temporizador.current = setTimeout(reiniciar, espera);
     return () => {
       if (temporizador.current) clearTimeout(temporizador.current);
@@ -475,6 +478,31 @@ export function Kiosco({
           <output className="pantalla-numero" aria-label="Número capturado">{numero || " "}</output>
           <Teclado valor={numero} max={10} min={1} onCambio={(v) => { setError(null); setNumero(v); }}
             onOk={() => setPaso({ tipo: "pin" })} />
+          <button className="enlace" onClick={() => { setNumero(""); setPaso({ tipo: "ayuda" }); }}>¿Cómo checo?</button>
+        </section>
+      )}
+
+      {/* La misma ayuda que la hoja impresa del kiosco (public/manual/hoja-kiosco.pdf), en pantalla:
+          un enlace al PDF sacaría a la tableta del kiosco y la siguiente persona lo encontraría abierto. */}
+      {paso.tipo === "ayuda" && (
+        <section className="kiosco-paso kiosco-ayuda">
+          <h1>Cómo checar aquí</h1>
+          <p className="ayuda">Necesitas tu número de empleado y tu PIN.</p>
+          <ol className="kiosco-ayuda-pasos">
+            <li><span><strong>Tu número de empleado.</strong> Tecléalo y toca OK.</span></li>
+            <li><span><strong>Tu PIN.</strong> Tecléalo y toca OK. Que nadie lo vea.</span></li>
+            <li><span><strong>Revisa tu nombre y elige</strong> entrada, pausa o salida: solo aparece lo que te toca. Abajo ves tus pendientes, si tienes.</span></li>
+            <li><span><strong>Listo.</strong> Espera la palomita ✓. La pantalla vuelve sola al inicio.</span></li>
+          </ol>
+          <ul className="kiosco-ayuda-dudas">
+            <li><strong>¿Aparece «Firmar mi acuerdo»?</strong> Tócalo, léelo con calma (tienes {LECTURA_MS / 60_000} minutos) y, si estás de acuerdo, fírmalo con tu PIN. Si tienes dudas, pregunta antes de firmar.</li>
+            <li><strong>¿Aparece «Revisar mis horas»?</strong> Revisa la tabla y elige «Mis horas son correctas» o «Algo no es correcto». Es voluntario.</li>
+            {/* 5 intentos y 15 minutos: supabase/migrations/20261106000001_kiosco_pin.sql */}
+            <li><strong>¿PIN incorrecto?</strong> Después de 5 intentos tu PIN se bloquea 15 minutos. Si lo olvidaste, pide uno nuevo a tu supervisor.</li>
+            <li><strong>¿Sin internet?</strong> Checa normal: tu registro se guarda con la hora y se envía cuando vuelva la conexión.</li>
+            <li><strong>¿Olvidaste checar?</strong> Avisa a tu supervisor para que lo registre. Nunca cheques por otra persona.</li>
+          </ul>
+          <button className="principal" onClick={reiniciar}>Volver a checar</button>
         </section>
       )}
 

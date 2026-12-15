@@ -311,6 +311,17 @@ a.indicador:hover { box-shadow: var(--sombra-alta); border-color: var(--borde-fu
 
 /* ---- Kiosco: revisión de semana ---- */
 .kiosco-semana { text-align: left; }
+/* «¿Cómo checo?»: la hoja del kiosco en pantalla. */
+.kiosco-ayuda { text-align: left; }
+.kiosco-ayuda h1, .kiosco-ayuda > .ayuda { text-align: center; }
+.kiosco-ayuda > .ayuda { margin: -0.5rem 0 0; }
+.kiosco-ayuda-pasos { list-style: none; counter-reset: paso; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
+.kiosco-ayuda-pasos li { counter-increment: paso; display: grid; grid-template-columns: 2rem 1fr; gap: 0.7rem; align-items: start; font-size: 1.05rem; line-height: 1.4; }
+.kiosco-ayuda-pasos li::before { content: counter(paso); display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--lima); color: var(--noche); font-family: var(--mono); font-weight: 700; }
+.kiosco-ayuda-dudas { margin: 0; padding: 0.9rem 0 0; list-style: none; display: grid; gap: 0.6rem; border-top: 1px solid var(--noche-linea); font-size: 0.95rem; line-height: 1.45; color: var(--noche-sub); }
+.kiosco-ayuda-dudas strong, .kiosco-ayuda-pasos strong { color: var(--noche-tinta); }
+.kiosco-ayuda-pasos li { color: var(--noche-sub); }
+.kiosco-ayuda-pasos li > span { padding-top: 0.2rem; }
 .kiosco-semana h1, .kiosco-semana > .ayuda { text-align: center; }
 .kiosco-semana .tabla { font-size: 0.95rem; }
 .kiosco-semana textarea { font-size: 1.05rem; }
