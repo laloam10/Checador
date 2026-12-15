@@ -20,7 +20,7 @@ ubicaciones Advantage+; MX$50 al día; inicio 16 de diciembre de 2026 a las 9:00
 
 ## En Meta (cuenta publicitaria Jemba)
 
-Borrador creado el 2026-12-15, sin errores de validación; no gasta hasta publicarse.
+Publicada el 2026-12-15 (inicio 2026-12-16 09:00) con los anuncios 1, 2, 4 y 5. El 3 se quedó en borrador sin publicar: repite el mensaje del 5 y el presupuesto (MX$50 al día) no alcanza para cinco anuncios. El 1 de enero hay que cambiar el texto del 4 («Si te registras en diciembre…»; recordatorio del 31 de diciembre).
 
 | Objeto | ID |
 |---|---|
