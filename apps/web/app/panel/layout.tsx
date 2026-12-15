@@ -46,7 +46,10 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
         {(situacion as SituacionCobro | null)?.motivo !== "cancelada" && <AvisoCambios avisos={(cambios ?? []) as AvisoCambio[]} />}
         {children}
         <footer className="panel-pie">
-          <a href={MANUAL.usuario} {...ABRIR_PDF}>Manual de usuario</a>
+          <span>
+            <a href={MANUAL.usuario} {...ABRIR_PDF}>Manual de usuario</a> ·{" "}
+            <a href={MANUAL.guia} {...ABRIR_PDF}>Guía rápida</a>
+          </span>
           <span>
             Hojas para imprimir: <a href={MANUAL.trabajador} {...ABRIR_PDF}>Checar con celular</a> ·{" "}
             <a href={MANUAL.kiosco} {...ABRIR_PDF}>Junto al kiosco</a>
