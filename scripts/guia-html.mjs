@@ -11,6 +11,8 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 
 const APP = process.argv[2] ?? "http://127.0.0.1:3000";
 const DOMINIO = "checador.jemba.mx";
+// Versión en PDF publicada junto a la guía en jemba.mx (se genera con scripts/guia-pdf.cjs).
+const PDF = "https://jemba.mx/checador/guia-rapida-checador.pdf";
 const SALIDA = fileURLToPath(new URL("../docs/publicar/guia-rapida-checador.html", import.meta.url));
 
 const b = await chromium.launch();
@@ -84,7 +86,10 @@ ${lista("android")}${lista("iphone")}`;
 let html = resultado.html
   .replace(/<div class="guia-pestanas"[\s\S]*?<\/p>/, pestanas) // pestañas, lista y nota de la app
   .replace(/href="\/(?!\/)/g, `href="https://${DOMINIO}/`)
-  .replace(/ (aria-controls|aria-labelledby|role)="(tab|tablist|tabpanel|pestana-[a-z]+|pasos-instalacion)"/g, "");
+  .replace(/ (aria-controls|aria-labelledby|role)="(tab|tablist|tabpanel|pestana-[a-z]+|pasos-instalacion)"/g, "")
+  // Botón de descarga, solo en la versión de jemba.mx: el PDF vive ahí (scripts/guia-pdf.cjs) y no en la app.
+  .replace(/(<nav class="guia-indice"[\s\S]*?<\/nav>)/, `$1\n<a class="guia-descargar" href="${PDF}" download>Descargar la guía en PDF</a>`);
+if (!html.includes("guia-descargar")) throw new Error("No se encontró el índice de la guía para poner el botón de descarga");
 
 const cssPestanas = `
 .guia-radio { position: absolute; opacity: 0; pointer-events: none; }
@@ -97,7 +102,15 @@ const cssPestanas = `
 #sistema-iphone:checked ~ .guia-lista-android, #sistema-iphone:checked ~ .guia-nota-android { display: none; }
 /* Sin scripts la calculadora no respondería: se oculta y quedan los tramos y los ejemplos. */
 .sin-js .calculadora { display: none; }
-.sin-js .guia-precios { grid-template-columns: 1fr; }`;
+.sin-js .guia-precios { grid-template-columns: 1fr; }
+.guia-descargar { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 1rem; padding: 0.7rem 1.1rem;
+  border-radius: var(--radio-chico); background: var(--noche); color: #fff; font-weight: 600; text-decoration: none; }
+.guia-descargar::before { content: ""; width: 1.1em; height: 1.1em; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14'/></svg>") center / contain no-repeat;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14'/></svg>") center / contain no-repeat; }
+.guia-descargar:hover { opacity: 0.9; }
+.guia-descargar:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+@media print { .guia-descargar { display: none; } }`;
 
 // Preselecciona iPhone en iPhone si el sitio permite scripts (si no, queda Android).
 // Calculadora de precios: lee los textos ya calculados (data-precios, de lib/precios.ts).
