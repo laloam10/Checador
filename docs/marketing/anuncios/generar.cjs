@@ -25,6 +25,9 @@ body { width: var(--w); height: var(--h); overflow: hidden; font-family: Inter, 
   background: linear-gradient(180deg, rgba(10,33,3,.94) 0%, rgba(10,33,3,.82) 30%, rgba(10,33,3,.25) 55%, rgba(10,33,3,.05) 68%, rgba(10,33,3,.7) 100%); }
 .pieza.con-foto > *:not(.foto) { position: relative; }
 .pieza.con-foto .visual { position: static; }
+body[style*="--w:1080px;--h:1080px"] .foto::after { background: linear-gradient(180deg, rgba(10,33,3,.95) 0%, rgba(10,33,3,.85) 34%, rgba(10,33,3,.35) 62%, rgba(10,33,3,.55) 100%); }
+.pieza.con-foto .tel, .pieza.con-foto .tab, .pieza.con-foto .precio, .pieza.con-foto .numero { position: absolute; }
+.pieza.abajo .foto::after { background: linear-gradient(180deg, rgba(10,33,3,.7) 0%, rgba(10,33,3,.05) 22%, rgba(10,33,3,.15) 45%, rgba(10,33,3,.9) 70%, rgba(10,33,3,.97) 100%) !important; }
 .marca { display: flex; align-items: center; gap: 18px; font-family: "Space Grotesk"; font-weight: 600; font-size: 40px; color: #fff; }
 .marca img { width: 64px; height: 64px; border-radius: 16px; }
 .marca small { display: block; font-size: 18px; letter-spacing: .14em; color: #9db08a; font-weight: 500; }
@@ -64,67 +67,51 @@ const FORMATOS = {
   "1x1": { w: 1080, h: 1080, pad: 72, h1: 72, sub: 30 },
 };
 
+// Todas las piezas llevan un fondo fotográfico de fondos/ (generado con nano banana pro en KIE AI; personas y
+// negocios ficticios, sin marcas). Encima van las capturas reales de la app y el texto, para que nada lo invente la IA.
+const pieza = (fondo, contenido, clase = "") => `<div class="pieza con-foto ${clase}">${foto(fondo)}${marca}${contenido}</div>`;
 const piezas = [
-  // Anuncio 1: la ley
-  ...["4x5", "9x16"].map((f) => ({ archivo: `1-ley-${f}.png`, formato: f, html: `
-    <div class="pieza${existe(`1-ley-${f}.jpg`) ? " con-foto" : ""}">${existe(`1-ley-${f}.jpg`) ? foto(`1-ley-${f}.jpg`) : ""}${marca}
+  // Anuncio 1: la ley (oficina contable)
+  ...["4x5", "9x16"].map((f) => ({ archivo: `1-ley-${f}.png`, formato: f, html: pieza(`1-ley-${f}.jpg`, `
       <div class="ceja">REGISTRO ELECTRÓNICO DE JORNADA</div>
       <h1>La ley ya pide registrar la jornada de <em>tu personal.</em></h1>
       <p class="sub">Art. 132, fr. XXXIV de la LFT. Con Checador tu equipo checa desde su celular o en una tableta, y tú ves horas y tiempo extra al momento.</p>
-      <div class="visual">
-        ${existe(`1-ley-${f}.jpg`)
-          ? tel("13-app-trabajando.png", f === "4x5" ? "right:64px;bottom:64px;width:280px;height:540px" : "right:72px;bottom:400px;width:340px;height:660px")
-            + precio(f === "4x5" ? "left:72px;bottom:72px" : "left:84px;bottom:420px")
-          : tel("13-app-trabajando.png", f === "4x5" ? "right:20px;top:-10px;width:360px;height:640px" : "right:50px;top:20px;width:470px;height:960px")
-            + precio(f === "4x5" ? "left:0;bottom:30px" : "left:0;bottom:420px")}
-      </div>
-    </div>` })),
-  // Anuncio 3: respaldo
-  ...["4x5", "9x16"].map((f) => ({ archivo: `3-respaldo-${f}.png`, formato: f, html: `
-    <div class="pieza">${marca}
+      ${tel("13-app-trabajando.png", f === "4x5" ? "right:64px;bottom:64px;width:280px;height:540px" : "right:72px;bottom:400px;width:340px;height:660px")}
+      ${precio(f === "4x5" ? "left:72px;bottom:72px" : "left:84px;bottom:420px")}`) })),
+  // Anuncio 3: respaldo (gasolinera)
+  ...["4x5", "9x16"].map((f) => ({ archivo: `3-respaldo-${f}.png`, formato: f, html: pieza(`3-respaldo-${f}.jpg`, `
       <div class="ceja">TU PERSONAL CONFIRMA SUS HORAS</div>
       <h1>Cada semana, <em>de acuerdo</em> las dos partes.</h1>
-      <ul class="vinetas" style="max-width:${f === "4x5" ? 560 : 900}px">
+      <ul class="vinetas" style="max-width:${f === "4x5" ? 620 : 900}px">
         <li>Registros que no se pueden alterar</li>
         <li>Acuerdo de registro firmado por ambos</li>
         <li>Objeciones atendidas a tiempo</li>
       </ul>
-      <div class="visual">
-        ${tel("14-app-registros.png", f === "4x5" ? "right:20px;top:-50px;width:350px;height:600px" : "right:60px;top:40px;width:440px;height:900px", "bottom")}
-        ${precio(f === "4x5" ? "left:0;bottom:30px" : "left:0;bottom:420px")}
-      </div>
-    </div>` })),
+      ${tel("14-app-registros.png", f === "4x5" ? "right:64px;bottom:64px;width:280px;height:500px" : "right:72px;bottom:400px;width:340px;height:640px", "bottom")}
+      ${precio(f === "4x5" ? "left:72px;bottom:72px" : "left:84px;bottom:420px")}`) })),
   // Anuncio 2: carrusel 1:1
-  { archivo: "2-carrusel-1.png", formato: "1x1", html: `
-    <div class="pieza">${marca}<div class="numero">1 / 4</div>
-      <div style="margin:auto 0">
+  { archivo: "2-carrusel-1.png", formato: "1x1", html: pieza("2-carrusel-1.jpg", `<div class="numero">1 / 4</div>
+      <div style="margin:auto 0 0">
         <div class="ceja" style="margin-top:0">¿TODAVÍA ASÍ?</div>
-        <h1 class="grande" style="font-size:112px">¿Lista en papel o reloj checador?</h1>
-        <p class="sub" style="font-size:34px;margin-top:30px">Firmas que se olvidan, horas que nadie suma y un aparato que se descompone.</p>
-      </div>
-      <div class="pie" style="margin-top:0;font-size:24px;color:#c8e600">Desliza →</div>
-    </div>` },
-  { archivo: "2-carrusel-2.png", formato: "1x1", html: `
-    <div class="pieza">${marca}<div class="numero">2 / 4</div>
-      <h1 style="margin-top:60px;max-width:540px">Tu personal checa desde <em>su celular.</em></h1>
-      <p class="sub" style="max-width:520px">Entrada, pausa y salida en un toque. La hora la pone el sistema, no el teléfono.</p>
-      <div class="visual">${tel("13-app-trabajando.png", "right:-10px;top:-260px;width:340px;height:700px")}</div>
-    </div>` },
-  { archivo: "2-carrusel-3.png", formato: "1x1", html: `
-    <div class="pieza">${marca}<div class="numero">3 / 4</div>
-      <h1 style="margin-top:50px;max-width:560px">¿Sin celular? Una <em>tableta</em> en tu negocio.</h1>
-      <p class="sub" style="max-width:500px">Cada quien checa con su número de empleado y su PIN.</p>
-      <div class="visual">${tab("18-kiosco-acciones.png", "right:-30px;top:-280px;width:460px;height:620px")}</div>
-    </div>` },
-  { archivo: "2-carrusel-4.png", formato: "1x1", html: `
-    <div class="pieza">${marca}<div class="numero">4 / 4</div>
-      <h1 style="margin-top:60px">Nada que comprar <em>ni instalar.</em></h1>
-      <ul class="vinetas" style="margin-top:28px">
+        <h1 style="font-size:96px">¿Lista en papel o reloj checador?</h1>
+        <p class="sub" style="font-size:32px;margin-top:24px">Firmas que se olvidan, horas que nadie suma y un aparato que se descompone.</p>
+        <div class="pie" style="margin-top:22px;padding-top:0;font-size:24px;color:#c8e600">Desliza →</div>
+      </div>`, "abajo") },
+  { archivo: "2-carrusel-2.png", formato: "1x1", html: pieza("2-carrusel-2.jpg", `<div class="numero">2 / 4</div>
+      <h1 style="margin-top:44px;max-width:600px">Tu personal checa desde <em>su celular.</em></h1>
+      <p class="sub" style="max-width:560px">Entrada, pausa y salida en un toque. La hora la pone el sistema, no el teléfono.</p>
+      ${tel("13-app-trabajando.png", "right:64px;bottom:-120px;width:300px;height:620px")}`) },
+  { archivo: "2-carrusel-3.png", formato: "1x1", html: pieza("2-carrusel-3.jpg", `<div class="numero">3 / 4</div>
+      <h1 style="margin-top:44px;max-width:600px">¿Sin celular? Una <em>tableta</em> en tu negocio.</h1>
+      <p class="sub" style="max-width:540px">Cada quien checa con su número de empleado y su PIN.</p>
+      ${tab("18-kiosco-acciones.png", "right:56px;bottom:56px;width:380px;height:500px")}`) },
+  { archivo: "2-carrusel-4.png", formato: "1x1", html: pieza("2-carrusel-4.jpg", `<div class="numero">4 / 4</div>
+      <h1 style="margin-top:44px">Nada que comprar <em>ni instalar.</em></h1>
+      <ul class="vinetas" style="margin-top:24px">
         <li>Horas y tiempo extra calculados</li>
         <li>Exporta tus registros para una inspección</li>
       </ul>
-      <div class="visual">${precio("left:0;bottom:0")}</div>
-    </div>` },
+      ${precio("right:72px;bottom:72px")}`) },
 ];
 
 (async () => {
