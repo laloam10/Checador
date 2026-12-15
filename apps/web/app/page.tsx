@@ -9,6 +9,7 @@ import { cargarEventos, misTrabajadores } from "@/lib/datos";
 import { horarioEfectivo } from "@/lib/horarios";
 import { horariosDeEmpresa } from "@/lib/horariosDatos";
 import { miKiosco } from "@/lib/kiosco";
+import { ABRIR_PDF, MANUAL } from "@/lib/manual";
 import { membresiaPanel } from "@/lib/panel";
 import { crearClienteServidor, usuarioActual } from "@/lib/supabase/server";
 
@@ -74,6 +75,10 @@ export default async function Inicio() {
         }
       />
       <AvisoPrivacidadEmpresa empresa={trabajador.empresa} url={trabajador.avisoPrivacidad} />
+      {/* La hoja del trabajador, no la guía rápida: esa es para la empresa (alta, acuerdos y precios). */}
+      <p className="ayuda-trabajador">
+        ¿Dudas? <a href={MANUAL.trabajador} {...ABRIR_PDF}>Cómo checar con tu celular</a> (PDF)
+      </p>
     </main>
   );
 }

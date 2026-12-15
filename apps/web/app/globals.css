@@ -1262,6 +1262,8 @@ main.esqueleto-kiosco { min-height: 100vh; }
 .legal-tabla th { background: var(--marca-claro); color: var(--noche); }
 .legal-pie { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--borde); font-size: 0.85rem; color: var(--gris); }
 .aviso-privacidad-empresa { margin: 1.6rem 0 0.4rem; text-align: center; font-size: 0.82rem; color: var(--gris); }
+.ayuda-trabajador { margin: 1.6rem 0 0.4rem; text-align: center; font-size: 0.82rem; color: var(--gris); }
+.aviso-privacidad-empresa + .ayuda-trabajador { margin-top: 0.4rem; }
 .alta-acepto { margin: 0.4rem 0 0.8rem; font-size: 0.9rem; }
 .aviso-legal { background: var(--marca-claro); border-color: var(--borde-fuerte); border-left-color: var(--marca); }
 .aviso-legal-form { margin: 0; }
