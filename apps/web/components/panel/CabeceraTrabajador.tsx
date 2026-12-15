@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { fecha, iniciales, telefonoLegible } from "@/lib/formato";
+import { whatsappDisponible } from "@/lib/disponibilidad";
 
 type Tono = "ok" | "aviso" | "error" | "neutro";
 
@@ -91,10 +92,16 @@ export function CabeceraTrabajador({ t, centro, horario, tienePin, acuerdo }: {
             tono={kioscoOk ? "ok" : t.numero_empleado ? "aviso" : "neutro"}
             valor={kioscoOk ? "PIN asignado" : t.numero_empleado ? "Sin PIN" : "Sin número"}
             detalle={kioscoOk ? `N.º ${t.numero_empleado}` : t.numero_empleado ? "Asígnale un PIN" : "Agrega su número en Datos"} />
-          <Estado href="#kiosco" icono="whatsapp" titulo="WhatsApp"
-            tono={t.telefono_verificado_en && t.telefono ? "ok" : t.telefono ? "aviso" : "neutro"}
-            valor={t.telefono ? (t.telefono_verificado_en ? "Activado" : "Pendiente de activar") : "Sin celular"}
-            detalle={t.telefono ? telefonoLegible(t.telefono) : "Opcional"} />
+          {whatsappDisponible() ? (
+            <Estado href="#kiosco" icono="whatsapp" titulo="WhatsApp"
+              tono={t.telefono_verificado_en && t.telefono ? "ok" : t.telefono ? "aviso" : "neutro"}
+              valor={t.telefono ? (t.telefono_verificado_en ? "Activado" : "Pendiente de activar") : "Sin celular"}
+              detalle={t.telefono ? telefonoLegible(t.telefono) : "Opcional"} />
+          ) : t.telefono ? (
+            // Aún no activo (lib/disponibilidad.ts): solo lo ve quien ya tenía celular capturado.
+            <Estado href="#kiosco" icono="whatsapp" titulo="WhatsApp" tono="neutro" valor="Próximamente"
+              detalle={telefonoLegible(t.telefono)} />
+          ) : null}
           {acuerdo && (
             <Estado href="#acuerdo" icono="acuerdo" titulo="Acuerdo"
               tono={acuerdo.clave === "vigente" ? "ok" : acuerdo.clave === "sin_acuerdo" ? "error" : "aviso"}

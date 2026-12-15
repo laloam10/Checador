@@ -13,6 +13,7 @@ import { trabajadorPorId } from "@/lib/datos";
 import { horarioDesdeFormulario } from "@/lib/horarios";
 import { decodificar, MAX_BYTES, validarImportacion } from "@/lib/importacion";
 import { esGestor, requierePanel, ZONAS_MX } from "@/lib/panel";
+import { whatsappDisponible } from "@/lib/disponibilidad";
 import { crearClienteServidor, usuarioActual } from "@/lib/supabase/server";
 
 /**
@@ -366,6 +367,8 @@ export async function asignarPin(_: Estado, fd: FormData): Promise<Estado> {
 }
 
 export async function generarCodigoWhatsApp(_: Estado, fd: FormData): Promise<Estado> {
+  // Aún no activo (lib/disponibilidad.ts): un código que no sirve solo confundiría a la persona.
+  if (!whatsappDisponible()) return fallo("La checada por WhatsApp estará disponible próximamente.");
   const ctx = await requierePanel();
   const { data, error } = await ctx.supabase.rpc("generar_codigo_whatsapp", { p_trabajador: texto(fd, "trabajador_id") });
   if (error) return fallo(traducir(error));

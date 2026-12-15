@@ -11,6 +11,7 @@ import { horariosDeEmpresa } from "@/lib/horariosDatos";
 import { esGestor, requierePanel } from "@/lib/panel";
 import { asignarPin, darDeBaja, generarCodigoWhatsApp, guardarTrabajador, revertirBaja } from "../../acciones";
 import { ABRIR_PDF, MANUAL } from "@/lib/manual";
+import { whatsappDisponible } from "@/lib/disponibilidad";
 
 export default async function FichaTrabajador({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -33,6 +34,7 @@ export default async function FichaTrabajador({ params }: { params: Promise<{ id
   ]);
   if (!t) notFound();
   const gestor = esGestor(ctx.rol);
+  const whatsapp = whatsappDisponible();
   const tienePin = ((conPin ?? []) as string[]).includes(t.id);
 
   // Estado del acuerdo: una sola consulta para la cabecera y la sección.
@@ -105,7 +107,7 @@ export default async function FichaTrabajador({ params }: { params: Promise<{ id
             <CamposTrabajador centros={centros ?? []} horarios={horarios} predeterminado={predeterminado} t={{ ...t, jornada_pactada_min: t.jornada_pactada_min as Record<string, number> | null }} />
           </FormAccion>
 
-          <h2 id="kiosco">Kiosco y WhatsApp</h2>
+          <h2 id="kiosco">{whatsapp ? "Kiosco y WhatsApp" : "Kiosco"}</h2>
           <div className="form-panel panel-grupos">
             <section className="grupo-campos" aria-labelledby="titulo-pin">
               <div className="grupo-titulo">
@@ -135,17 +137,26 @@ export default async function FichaTrabajador({ params }: { params: Promise<{ id
               </div>
             </section>
 
+            {/* WhatsApp aún no está activo (lib/disponibilidad.ts): solo se muestra a quien ya tenía celular. */}
+            {(whatsapp || t.telefono) && (
             <section className="grupo-campos" aria-labelledby="titulo-whatsapp">
               <div className="grupo-titulo">
                 <h3 id="titulo-whatsapp">WhatsApp</h3>
+                {whatsapp ? (
                 <p>
                   La persona escanea el QR con su celular (o escribe el código al número de WhatsApp de Checador) y queda
                   activado. El código sirve una vez, vence en 24 horas y se anula al quinto intento fallido. Entrégale también la hoja{" "}
                   <a href={MANUAL.whatsapp} {...ABRIR_PDF}>Cómo checar por WhatsApp</a> (PDF).
                 </p>
+                ) : (
+                <p>
+                  La checada por WhatsApp estará disponible próximamente. Este celular quedó capturado, pero todavía no
+                  sirve para checar; si prefieres, bórralo en Datos.
+                </p>
+                )}
               </div>
               <div className="grupo-cuerpo">
-                {t.telefono ? (
+                {!whatsapp ? null : t.telefono ? (
                   <>
                     <p className="estado-grupo">
                       <span className={`insignia-estado ${t.telefono_verificado_en ? "insignia-ok" : "insignia-aviso"}`}>
@@ -166,6 +177,7 @@ export default async function FichaTrabajador({ params }: { params: Promise<{ id
                 )}
               </div>
             </section>
+            )}
           </div>
 
           <h2>Baja</h2>

@@ -113,10 +113,18 @@ try {
   await dueno.getByLabel("Nombre completo").fill("Carla Ruiz");
   await dueno.getByLabel("Número de empleado").fill(NUMERO);
   await dueno.getByLabel("Fecha de ingreso").fill("2026-01-10");
+  // WhatsApp solo se ofrece con WHATSAPP_DISPONIBLE=1 (lib/disponibilidad.ts); corre la app con el mismo valor.
+  const conWhatsApp = process.env.WHATSAPP_DISPONIBLE === "1";
   await abrirMasDatos(dueno);
-  await dueno.getByLabel("Celular para WhatsApp (opcional)").fill(`55 ${String(Date.now()).slice(-8)}`);
+  if (conWhatsApp) await dueno.getByLabel("Celular para WhatsApp (opcional)").fill(`55 ${String(Date.now()).slice(-8)}`);
+  else if (await dueno.getByLabel("Celular para WhatsApp (opcional)").count()) throw new Error("El alta pide el celular aunque WhatsApp no está disponible");
   await dueno.getByRole("button", { name: "Dar de alta" }).click();
   await dueno.getByRole("heading", { name: "Carla Ruiz" }).waitFor();
+  if (!conWhatsApp) {
+    if (await dueno.locator(".estado-tile", { hasText: "WhatsApp" }).count()) throw new Error("La ficha muestra WhatsApp aunque no está disponible");
+    if (await dueno.getByRole("button", { name: "Generar código de activación" }).count()) throw new Error("Se ofrece generar código de WhatsApp");
+    paso("sin WhatsApp disponible: ni el alta ni la ficha lo ofrecen");
+  } else {
   await dueno.locator(".estado-tile", { hasText: "WhatsApp" }).getByText("Pendiente de activar").waitFor();
   await dueno.getByRole("button", { name: "Generar código de activación" }).click();
   await mensaje(dueno, /Código de activación: \d{3} \d{3}\. Sirve una sola vez/);
@@ -131,6 +139,7 @@ try {
     paso("la ficha muestra el QR y el enlace de wa.me con el código prellenado");
   }
   paso("celular capturado; el código de activación de WhatsApp se muestra una sola vez");
+  }
   await dueno.getByLabel("Nuevo PIN (4 a 6 dígitos)").fill("0000");
   await dueno.getByRole("button", { name: "Asignar PIN" }).click();
   await mensaje(dueno, "no ser obvio");

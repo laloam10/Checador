@@ -1,4 +1,5 @@
 // Genera la imagen que aparece al compartir un enlace de Checador (WhatsApp, Facebook, correo):
+// 15-dic-2026: sin la etiqueta "WhatsApp" mientras esa checada no esté activa (apps/web/lib/disponibilidad.ts).
 // apps/web/app/opengraph-image.png (1200 × 630). Usa las fuentes de la app, así que necesita la
 // app corriendo (npm run dev o next start).
 // Uso: node scripts/imagen-compartir.mjs [http://127.0.0.1:3000]   (requiere Playwright con Chromium)
@@ -44,7 +45,7 @@ const html = `
   <div class="marca">${isotipo}<b>checador</b><span>por Jemba</span></div>
   <h1>El registro de jornada de tu negocio, <em>sin&nbsp;papel.</em></h1>
   <p class="sub">Entradas, salidas y horas extra para la obligación del artículo 132, fracción XXXIV, de la LFT.</p>
-  <div class="canales"><span>Celular</span><span>Kiosco</span><span>WhatsApp</span></div>
+  <div class="canales"><span>Celular</span><span>Kiosco</span></div>
   <div class="tarjeta">
     <div class="reloj">08:02</div>
     <div class="fecha">Lunes 7 de diciembre</div>

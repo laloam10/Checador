@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import type { EstadoTrabajador } from "@/lib/acuerdosDatos";
 import type { ContextoPanel } from "@/lib/panel";
 import { ABRIR_PDF, MANUAL } from "@/lib/manual";
+import { whatsappDisponible } from "@/lib/disponibilidad";
 
 export interface Paso {
   hecho: boolean;
@@ -116,8 +117,10 @@ export function PrimerosPasos({ alta }: { alta: AltaGuiada }) {
           <li>Sin celular: que chequen en el kiosco con su número de empleado y el PIN que les entregues en persona.</li>
           <li>Todos: que revisen y firmen su acuerdo de registro, y cada semana den su conformidad con sus horarios.</li>
           <li>
-            Hojas de una página para entregar o imprimir: <a href={MANUAL.trabajador} {...ABRIR_PDF}>con celular</a>,{" "}
-            <a href={MANUAL.kiosco} {...ABRIR_PDF}>para pegar junto al kiosco</a> y <a href={MANUAL.whatsapp} {...ABRIR_PDF}>por WhatsApp</a> (PDF).
+            Hojas de una página para entregar o imprimir: <a href={MANUAL.trabajador} {...ABRIR_PDF}>con celular</a>
+            {whatsappDisponible() ? ", " : " y "}
+            <a href={MANUAL.kiosco} {...ABRIR_PDF}>para pegar junto al kiosco</a>
+            {whatsappDisponible() && <> y <a href={MANUAL.whatsapp} {...ABRIR_PDF}>por WhatsApp</a></>} (PDF).
           </li>
         </ul>
       </details>

@@ -6,6 +6,7 @@ import { aHoraLocal } from "@checador/jornada";
 import { legalPublicado, versionesLegales } from "@/lib/legal";
 import { esGestor, objecionesPendientes, requierePanel } from "@/lib/panel";
 import { ABRIR_PDF, MANUAL } from "@/lib/manual";
+import { whatsappDisponible } from "@/lib/disponibilidad";
 
 export const metadata = { title: "Checador · Panel" };
 
@@ -48,7 +49,8 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
           <a href={MANUAL.usuario} {...ABRIR_PDF}>Manual de usuario</a>
           <span>
             Hojas para imprimir: <a href={MANUAL.trabajador} {...ABRIR_PDF}>Checar con celular</a> ·{" "}
-            <a href={MANUAL.kiosco} {...ABRIR_PDF}>Junto al kiosco</a> · <a href={MANUAL.whatsapp} {...ABRIR_PDF}>Checar por WhatsApp</a>
+            <a href={MANUAL.kiosco} {...ABRIR_PDF}>Junto al kiosco</a>
+            {whatsappDisponible() && <> · <a href={MANUAL.whatsapp} {...ABRIR_PDF}>Checar por WhatsApp</a></>}
           </span>
         </footer>
       </main>

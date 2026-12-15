@@ -106,7 +106,7 @@ export default function Entrar() {
         <div className="entrar-lema">
           <h2>Tu jornada, registrada con claridad.</h2>
           <ul>
-            <li>Checa en segundos desde tu celular, el kiosco o WhatsApp.</li>
+            <li>Checa en segundos desde tu celular o el kiosco.</li>
             <li>Consulta tus horas y tu tiempo extra cuando quieras.</li>
             <li>Nada se borra: cada registro queda protegido y se puede verificar.</li>
           </ul>

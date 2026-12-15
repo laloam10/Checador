@@ -4,6 +4,7 @@ import { CalculadoraPrecio, type PrecioCalculado } from "@/components/guia/Calcu
 import { PestanasInstalacion } from "@/components/guia/PestanasInstalacion";
 import { Marca } from "@/components/Marca";
 import { BASE_CENTAVOS, MAXIMO_SIN_COTIZAR, PERSONAS_EN_BASE, TRAMOS, pesos, precioMensual } from "@/lib/precios";
+import { whatsappDisponible } from "@/lib/disponibilidad";
 
 export const metadata: Metadata = {
   title: "Guía rápida · Checador",
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
  * Sin promesas de "cumplimiento garantizado" (CLAUDE.md).
  */
 export default async function Guia() {
+  const whatsapp = whatsappDisponible();
   const h = await headers();
   const dominio = h.get("x-forwarded-host") ?? h.get("host") ?? "checador.jemba.mx";
   const iphone = /iPhone|iPad|iPod/.test(h.get("user-agent") ?? "");
@@ -34,7 +36,7 @@ export default async function Guia() {
       <a href="/entrar" className="guia-marca" aria-label="Entrar a Checador"><Marca tamano={30} /></a>
       <h1>Guía rápida</h1>
       <p className="guia-intro">
-        Registra la jornada de tu negocio desde el celular, un kiosco o WhatsApp. Esto es lo básico para empezar.
+        Registra la jornada de tu negocio desde el celular{whatsapp ? ", un kiosco o WhatsApp" : " o un kiosco"}. Esto es lo básico para empezar.
       </p>
       <nav className="guia-indice" aria-label="Secciones de la guía">
         <a href="#instalar">Instalar</a>
@@ -64,7 +66,7 @@ export default async function Guia() {
             <ul>
               <li><strong>Celular:</strong> entra con su correo.</li>
               <li><strong>Kiosco:</strong> con su número de empleado y un PIN, sin correo.</li>
-              <li><strong>WhatsApp:</strong> escanea desde su celular el QR de su ficha.</li>
+              <li><strong>WhatsApp:</strong> {whatsapp ? "escanea desde su celular el QR de su ficha." : "próximamente."}</li>
             </ul>
           </Paso>
           <Paso n={4} titulo="Firma los acuerdos de registro" resumen="Desde el primer día: sin acuerdo, los registros no hacen prueba plena">
@@ -84,7 +86,7 @@ export default async function Guia() {
         <h2 id="personal" className="guia-seccion">3 · Para tu personal</h2>
         <ol className="guia-pasos">
           <Paso n={1} titulo="Entra" resumen="Con el código que le llega a su correo">
-            <p>Con el correo que le dio a la empresa: le llega un código. Si no tiene correo, checa en el kiosco o por WhatsApp.</p>
+            <p>Con el correo que le dio a la empresa: le llega un código. Si no tiene correo, checa en el kiosco{whatsapp && " o por WhatsApp"}.</p>
           </Paso>
           <Paso n={2} titulo="Checa con un toque" resumen="Entrada, pausa y salida, aun sin internet">
             <p><strong>Entrada</strong>, <strong>pausa</strong> y <strong>salida</strong>. Sin internet, la checada se guarda con su hora y se envía sola al volver la señal.</p>

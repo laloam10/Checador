@@ -1,4 +1,5 @@
 import type { HorarioFila } from "@/lib/horarios";
+import { whatsappDisponible } from "@/lib/disponibilidad";
 
 const DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 
@@ -29,6 +30,7 @@ export function CamposTrabajador({
   horarios?: HorarioFila[];
   predeterminado?: string | null;
 }) {
+  const whatsapp = whatsappDisponible();
   const deEmpresa = horarios.find((h) => h.id === predeterminado);
   // "(opcional)" en gris, sin cambiar el texto de la etiqueta (las pruebas y los lectores de pantalla lo usan).
   const opcional = <span className="opcional"> (opcional)</span>;
@@ -155,14 +157,16 @@ export function CamposTrabajador({
         </section>
 
         <details className="mas-datos">
-          <summary>Más datos (opcional): CURP, WhatsApp y descansos adicionales</summary>
+          <summary>{whatsapp ? "Más datos (opcional): CURP, WhatsApp y descansos adicionales" : "Más datos (opcional): CURP y descansos adicionales"}</summary>
           <div className="campos campos-2">
             <label>{titulo("CURP", true)}<input name="curp" maxLength={18} autoCapitalize="characters" /></label>
+            {whatsapp && (
             <label>
               {titulo("Celular para WhatsApp", true)}
               <input name="telefono" type="tel" inputMode="tel" autoComplete="off" placeholder="10 dígitos" />
               <span className="ayuda">Para checar por WhatsApp; se activa con un código de su ficha.</span>
             </label>
+            )}
           </div>
           {diasAdicionales}
         </details>
@@ -193,8 +197,14 @@ export function CamposTrabajador({
         <div className="grupo-titulo">
           <h3>Formas de checar</h3>
           <p>
-            Necesita al menos una: <b>correo</b> para la app del celular, <b>número de empleado</b> con PIN para el kiosco o
-            <b> celular</b> para WhatsApp (se activa con un código que generas {t?.id ? "abajo, en esta ficha" : "en su ficha, después del alta"}).
+            {whatsapp ? (
+              <>
+                Necesita al menos una: <b>correo</b> para la app del celular, <b>número de empleado</b> con PIN para el kiosco o
+                <b> celular</b> para WhatsApp (se activa con un código que generas {t?.id ? "abajo, en esta ficha" : "en su ficha, después del alta"}).
+              </>
+            ) : (
+              <>Necesita al menos una: <b>correo</b> para la app del celular o <b>número de empleado</b> con PIN para el kiosco.</>
+            )}
           </p>
         </div>
         <div className="campos campos-2">
@@ -205,14 +215,20 @@ export function CamposTrabajador({
               {t?.id ? "Si lo cambias, el correo anterior pierde el acceso." : "Entra a la app con un código que llega a este correo."}
             </span>
           </label>
+          {/* Sin WhatsApp activo no se pide el celular; a quien ya lo tenía se le muestra para conservarlo o borrarlo
+              (si el campo faltara, guardar la ficha lo borraría sin avisar). */}
+          {(whatsapp || t?.telefono) && (
           <label>
             {titulo("Celular para WhatsApp", true)}
             <input name="telefono" type="tel" inputMode="tel" autoComplete="off" placeholder="10 dígitos"
               defaultValue={t?.telefono ? t.telefono.replace(/^52(?=\d{10}$)/, "") : ""} />
             <span className="ayuda">
-              {t?.id ? "Si lo cambias o lo borras, el número anterior deja de poder checar." : "10 dígitos. La persona lo activa con un código de su ficha."}
+              {!whatsapp
+                ? "La checada por WhatsApp estará disponible próximamente; este número todavía no sirve para checar."
+                : t?.id ? "Si lo cambias o lo borras, el número anterior deja de poder checar." : "10 dígitos. La persona lo activa con un código de su ficha."}
             </span>
           </label>
+          )}
         </div>
       </section>
 

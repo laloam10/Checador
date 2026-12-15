@@ -75,6 +75,10 @@ Actualizado el 2026-12-02. El código de producción (`main`) está al día con 
       `whatsapp`, variables `WHATSAPP_*` en Vercel (Preview, rama `pruebas`) y webhook con
       `?x-vercel-protection-bypass=<secreto>` al final de la URL. Después Claude hace la primera prueba real y confirma
       la versión de la API de Meta (hoy `v24.0`, supuesta).
+      **Oculto a los clientes desde el 2026-12-15** (`apps/web/lib/disponibilidad.ts`): para ofrecerlo, poner
+      `WHATSAPP_DISPONIBLE=1` en Vercel; volver a mencionarlo en `app/entrar/page.tsx`, la descripción de
+      `app/layout.tsx` y `scripts/imagen-compartir.mjs`; quitar el aviso «Próximamente» del manual (3.17 y cap. 6) y
+      regenerar manual, guía (`scripts/guia-html.mjs`) e imagen; en jemba.mx, quitar el «próximamente» de la landing.
 - [ ] **Forja**: instalar el bot desde una sesión de Claude Code en la computadora del usuario siguiendo
       `forja/README.md` (Remote Control no ofrece la carpeta a sesiones en la nube). Pasar a Claude la URL del bot para
       verificar el reenvío. No registrar el webhook de Forja en Meta ni guardar `WHATSAPP_VERIFY_TOKEN` en Forja.

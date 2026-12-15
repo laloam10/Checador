@@ -1,1 +1,1 @@
-Checador: registro de jornada por celular, kiosco o WhatsApp
+Checador: registro de jornada por celular o kiosco

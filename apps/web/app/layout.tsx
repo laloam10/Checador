@@ -13,7 +13,7 @@ const titulos = Space_Grotesk({ subsets: ["latin"], display: "swap", variable: "
 // Horas, folios y etiquetas: cifras de ancho fijo para que las columnas no "bailen".
 const mono = JetBrains_Mono({ subsets: ["latin"], display: "swap", variable: "--fuente-mono" });
 
-const DESCRIPCION = "Registro electrónico de jornada para tu negocio: entradas, salidas y horas extra desde el celular, un kiosco o WhatsApp.";
+const DESCRIPCION = "Registro electrónico de jornada para tu negocio: entradas, salidas y horas extra desde el celular o un kiosco.";
 
 // La vista previa al compartir un enlace (WhatsApp, Facebook, correo) usa app/opengraph-image.png
 // (se regenera con scripts/imagen-compartir.mjs). Su dirección debe ser absoluta: se arma con el
