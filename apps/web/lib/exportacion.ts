@@ -4,12 +4,15 @@ import { createHash } from "node:crypto";
 import {
   aHoraLocal,
   calcularSemana,
+  esDiaLaborable,
   reconstruirTurnos,
   type Incidencia,
   type ResultadoSemana,
   type TurnoReconstruido,
 } from "@checador/jornada";
 import { folio } from "./acuerdo";
+import { CODIGO_AUSENCIA, diasConAusencia, diasPorTipo, estadoVacaciones, TIPOS_AUSENCIA, type Ausencia } from "./ausencias";
+import { ausenciasDe, datosLaborablesDe } from "./ausenciasDatos";
 import { acuerdosDe, firmaDe, MODALIDAD } from "./acuerdosDatos";
 import { cargarFilasEventos, filaAEvento, trabajadorPorId, type FilaEvento, type Trabajador } from "./datos";
 import { sumarDias } from "./fechas";
@@ -30,6 +33,8 @@ export interface SemanaExport {
   turnos: TurnoReconstruido[];
   conformidad: { respuesta: string; comentario: string | null; respondido_en: string; cadena_secuencia: number } | null;
   acuerdo: string | null; // "v2 (folio …)" vigente al cierre de la semana
+  /** Días de la semana con una ausencia vigente (laborables, o trabajados aunque no lo fueran). */
+  ausencias: { fecha: string; ausencia: Ausencia }[];
 }
 
 export interface DatosTrabajadorExport {
@@ -44,6 +49,10 @@ export interface DatosTrabajadorExport {
   semanas: SemanaExport[];
   bitacora: FilaEventoExport[];
   incidencias: Incidencia[];
+  /** Ausencias que tocan el periodo, también las anuladas (el PDF las muestra tachadas). */
+  ausencias: Ausencia[];
+  /** Fecha local de emisión, para el estado de las vacaciones. */
+  hoy: string;
 }
 
 export const sha256 = (datos: string | Uint8Array) => createHash("sha256").update(datos).digest("hex");
@@ -64,7 +73,7 @@ export async function datosTrabajador(
   const hasta = new Date(`${domingoFin}T00:00:00Z`);
   hasta.setUTCDate(hasta.getUTCDate() + 3);
 
-  const [filas, { data: ficha }, { data: conformidades }, acuerdos] = await Promise.all([
+  const [filas, { data: ficha }, { data: conformidades }, acuerdos, todasAusencias, laborables] = await Promise.all([
     cargarFilasEventos<FilaEventoExport>(supabase, trabajadorId, desde, hasta, "secuencia, hash, hora_dispositivo"),
     supabase.from("trabajadores").select("numero_empleado, curp, fecha_ingreso, fecha_baja").eq("id", trabajadorId).single(),
     supabase
@@ -75,7 +84,13 @@ export async function datosTrabajador(
       .lte("periodo_inicio", domingoFin)
       .order("respondido_en", { ascending: false }),
     acuerdosDe(supabase, trabajadorId),
+    ausenciasDe(supabase, trabajadorId),
+    datosLaborablesDe(supabase, trabajadorId),
   ]);
+  const ausencias = todasAusencias
+    .filter((a) => a.desde <= domingoFin && a.hasta >= lunesInicio)
+    .sort((a, b) => a.desde.localeCompare(b.desde));
+  const laborable = (f: string) => (laborables ? esDiaLaborable(f, laborables) : true);
 
   const r = reconstruirTurnos(filas.map(filaAEvento), zona);
   const enPeriodo = (local: string) => local >= lunesInicio && local <= domingoFin;
@@ -103,12 +118,14 @@ export async function datosTrabajador(
     const turnos = r.turnos.filter((t) => t.inicio.slice(0, 10) >= lunes && t.inicio.slice(0, 10) <= domingo);
     const c = (conformidades ?? []).find((x) => x.periodo_inicio === lunes) ?? null;
     const acuerdo = [...versiones].reverse().find((v) => v.vigenteDesde && v.vigenteDesde <= domingo) ?? null;
+    const resultado = calcularSemana(lunes, turnos, trabajador.config);
     semanas.push({
       lunes,
-      resultado: calcularSemana(lunes, turnos, trabajador.config),
+      resultado,
       turnos,
       conformidad: c,
       acuerdo: acuerdo ? `versión ${acuerdo.version} (folio ${acuerdo.folio})` : null,
+      ausencias: diasConAusencia(ausencias, lunes, domingo, laborable, new Set(resultado.dias.map((d) => d.fecha))),
     });
   }
 
@@ -139,6 +156,8 @@ export async function datosTrabajador(
     semanas,
     bitacora,
     incidencias: r.incidencias.filter((i) => capturas.has(Number(i.eventoId))),
+    ausencias,
+    hoy: aHoraLocal(new Date(), zona).slice(0, 10),
   };
 }
 
@@ -192,21 +211,40 @@ const ENCABEZADO_RESUMEN = [
   "trabajado_min", "ordinaria_min", "extra_doble_min", "extra_triple_min",
   "trabajado_hm", "ordinaria_hm", "extra_doble_hm", "extra_triple_hm",
   "maximo_legal_semanal_min", "alertas", "acuerdo_vigente", "conformidad",
+  // Ausencias (al final, para no mover las columnas anteriores). No cambian las horas.
+  "ausencia", "vacaciones_confirmadas",
+  ...TIPOS_AUSENCIA.map((t) => `dias_${CODIGO_AUSENCIA[t]}`),
 ];
 
-/** Resumen calculado: una fila por día trabajado y una de total por semana. */
+const ESTADO_CSV: Record<string, string> = {
+  confirmadas: "si", objetadas: "objetadas", por_confirmar: "pendiente", en_curso: "pendiente", programadas: "pendiente",
+};
+
+/**
+ * Resumen calculado: una fila por día trabajado o con ausencia y una de total por semana.
+ * Un día de ausencia sin checadas va con horas en cero: Checador no decide cómo se paga.
+ */
 export function csvResumen(lista: DatosTrabajadorExport[]): string {
   const filas = [linea(ENCABEZADO_RESUMEN)];
+  const sinTotales = TIPOS_AUSENCIA.map(() => "");
   for (const d of lista) {
     for (const s of d.semanas) {
-      for (const dia of s.resultado.dias) {
+      const ausenciaDe = new Map(s.ausencias.map((x) => [x.fecha, x.ausencia]));
+      const trabajados = new Map(s.resultado.dias.map((dia) => [dia.fecha, dia]));
+      const fechas = [...new Set([...trabajados.keys(), ...ausenciaDe.keys()])].sort();
+      for (const f of fechas) {
+        const dia = trabajados.get(f);
+        const a = ausenciaDe.get(f);
+        const estado = a ? estadoVacaciones(a, d.hoy) : null;
         filas.push(linea([
-          d.ficha.numero, d.trabajador.nombre, s.lunes, "dia", dia.fecha, dia.tipo,
-          dia.trabajadoMin, dia.ordinariaMin, dia.extraDobleMin, dia.extraTripleMin,
-          hm(dia.trabajadoMin), hm(dia.ordinariaMin), hm(dia.extraDobleMin), hm(dia.extraTripleMin),
+          d.ficha.numero, d.trabajador.nombre, s.lunes, "dia", f, dia?.tipo ?? "",
+          dia?.trabajadoMin ?? 0, dia?.ordinariaMin ?? 0, dia?.extraDobleMin ?? 0, dia?.extraTripleMin ?? 0,
+          hm(dia?.trabajadoMin ?? 0), hm(dia?.ordinariaMin ?? 0), hm(dia?.extraDobleMin ?? 0), hm(dia?.extraTripleMin ?? 0),
           "", "", "", "",
+          a ? CODIGO_AUSENCIA[a.tipo] : "", estado ? ESTADO_CSV[estado] : "", ...sinTotales,
         ]));
       }
+      const porTipo = diasPorTipo(s.ausencias);
       const t = s.resultado.totales;
       filas.push(linea([
         d.ficha.numero, d.trabajador.nombre, s.lunes, "total_semana", "", "",
@@ -216,6 +254,7 @@ export function csvResumen(lista: DatosTrabajadorExport[]): string {
         s.resultado.alertas.map((a) => a.codigo).join(" "),
         s.acuerdo ?? "sin acuerdo firmado",
         s.conformidad ? `${s.conformidad.respuesta} ${s.conformidad.respondido_en}` : "sin respuesta",
+        "", "", ...TIPOS_AUSENCIA.map((x) => porTipo[x]),
       ]));
     }
   }

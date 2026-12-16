@@ -399,7 +399,10 @@ el propietario o un administrador registra vacaciones, incapacidades, permisos y
 - Al terminar unas vacaciones, la persona ve «Confirma tus vacaciones» en la app y en el kiosco. El texto confirmado lo
   arma la base de datos; su respuesta (confirma u objeta, una sola vez) es la prueba del disfrute (art. 784 fr. X).
 - Una ausencia quita a la persona del aviso «no ha checado», del tablero de hoy y de «sin checadas» en el reporte por
-  correo. **No cambia el cálculo de horas** ni la exportación: los días ausentes siguen sin checadas.
+  correo. **No cambia el cálculo de horas.** En la exportación, el CSV resumen trae una fila por día de ausencia
+  (columnas `ausencia` y `vacaciones_confirmadas`, en cero horas) y en el total de cada semana los días por tipo
+  (`dias_vacaciones`, `dias_incapacidad`...); las columnas nuevas van al final. El PDF las marca en cada semana y las
+  lista con su confirmación o anulación.
 - Checador no calcula el pago de vacaciones ni la prima vacacional (art. 80), ni registra faltas injustificadas.
 
 Para revisar vacaciones terminadas sin respuesta:

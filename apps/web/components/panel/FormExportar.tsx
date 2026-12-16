@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 const FORMATOS = [
   { valor: "pdf", etiqueta: "PDF: constancia para inspección o juicio (por trabajador)" },
   { valor: "csv_bitacora", etiqueta: "CSV: bitácora completa (cada registro)" },
-  { valor: "csv_resumen", etiqueta: "CSV: resumen por día y semana (horas y extras)" },
+  { valor: "csv_resumen", etiqueta: "CSV: resumen por día y semana (horas, extras y ausencias)" },
 ];
 
 export function FormExportar({

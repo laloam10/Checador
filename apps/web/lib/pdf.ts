@@ -1,6 +1,7 @@
 import "server-only";
 
 import { PDFDocument, PDFFont, PDFPage, StandardFonts, rgb, type RGB } from "pdf-lib";
+import { diasLaborablesTexto, ETIQUETA_AUSENCIA, estadoVacaciones, type Ausencia } from "./ausencias";
 import { ETIQUETA_ORIGEN, ETIQUETA_TIPO, type DatosTrabajadorExport } from "./exportacion";
 import { sumarDias } from "./fechas";
 import { fechaHoraNumerica, fechaLarga, fechaNumerica } from "./formato";
@@ -256,6 +257,27 @@ export interface MetaExportacion {
   hashDatos: string;
 }
 
+/** Estado de una ausencia para la constancia: anulación, confirmación y nota de la empresa. */
+function estadoAusenciaPdf(a: Ausencia, hoy: string, num: (iso: string) => string): string {
+  if (a.anulada) return `ANULADA el ${num(a.anulada.en)}: ${a.anulada.motivo}`;
+  const nota = a.nota ? ` · nota de la empresa: ${a.nota}` : "";
+  const via = a.confirmacion?.kiosco ? "en el kiosco con su PIN" : "desde su app";
+  switch (estadoVacaciones(a, hoy)) {
+    case "confirmadas":
+      return `Disfrute CONFIRMADO por la persona el ${num(a.confirmacion!.en)} ${via}${nota}`;
+    case "objetadas":
+      return `OBJETADAS por la persona el ${num(a.confirmacion!.en)} ${via}: "${a.confirmacion!.comentario ?? ""}"${nota}`;
+    case "por_confirmar":
+      return `La persona no ha confirmado el disfrute${nota}`;
+    case "en_curso":
+      return `En curso${nota}`;
+    case "programadas":
+      return `Programadas${nota}`;
+    default:
+      return a.nota ? `Nota de la empresa: ${a.nota}` : "—";
+  }
+}
+
 /** Constancia en PDF de los registros de un trabajador en un periodo. */
 export async function generarPdf(d: DatosTrabajadorExport, meta: MetaExportacion): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
@@ -340,7 +362,8 @@ export async function generarPdf(d: DatosTrabajadorExport, meta: MetaExportacion
       `Semana del ${fechaNumerica(s.lunes)} al ${fechaNumerica(sumarDias(s.lunes, 6))}`,
       `máximo legal ${hm(r.jornadaSemanalMaxMin)} · acuerdo: ${s.acuerdo ?? "sin acuerdo firmado"}`,
     );
-    if (!s.turnos.length && r.totales.trabajadoMin === 0) {
+    const ausenciaDe = new Map(s.ausencias.map((x) => [x.fecha, x.ausencia]));
+    if (!s.turnos.length && r.totales.trabajadoMin === 0 && !s.ausencias.length) {
       doc.tabla([{ titulo: "Sin registros en la semana", ancho: 1 }, { titulo: "0:00", ancho: 1, derecha: true }], [], { tam: 7.5 });
     } else {
       const turnosDe = (fecha: string) =>
@@ -357,10 +380,17 @@ export async function generarPdf(d: DatosTrabajadorExport, meta: MetaExportacion
           { titulo: "Ordinaria", ancho: 1, derecha: true }, { titulo: "Extra doble", ancho: 1, derecha: true }, { titulo: "Extra triple", ancho: 1, derecha: true },
         ],
         [
-          ...r.dias.map((dia) => [
-            `${DIAS[dia.diaSemana]} ${fechaNumerica(dia.fecha).slice(0, 5)}`, turnosDe(dia.fecha) || "—", hm(dia.trabajadoMin),
-            hm(dia.ordinariaMin), hm(dia.extraDobleMin), hm(dia.extraTripleMin),
-          ]),
+          // Días trabajados y días de ausencia sin checadas (en cero: la ausencia no suma horas).
+          ...[...new Set([...r.dias.map((dia) => dia.fecha), ...ausenciaDe.keys()])].sort().map((f) => {
+            const dia = r.dias.find((x) => x.fecha === f);
+            const a = ausenciaDe.get(f);
+            const turnos = turnosDe(f);
+            const nota = a ? (turnos ? ` [checó durante: ${ETIQUETA_AUSENCIA[a.tipo].toLowerCase()}]` : ETIQUETA_AUSENCIA[a.tipo]) : "";
+            return [
+              `${DIAS[new Date(`${f}T12:00:00Z`).getUTCDay()]} ${fechaNumerica(f).slice(0, 5)}`, `${turnos}${nota}` || "—",
+              hm(dia?.trabajadoMin ?? 0), hm(dia?.ordinariaMin ?? 0), hm(dia?.extraDobleMin ?? 0), hm(dia?.extraTripleMin ?? 0),
+            ];
+          }),
           ["Total", "", hm(r.totales.trabajadoMin), hm(r.totales.ordinariaMin), hm(r.totales.extraDobleMin), hm(r.totales.extraTripleMin)],
         ],
         { total: true },
@@ -380,6 +410,25 @@ export async function generarPdf(d: DatosTrabajadorExport, meta: MetaExportacion
     `Total del periodo: trabajado ${hm(total.t)} · ordinaria ${hm(total.o)} · extra al doble ${hm(total.d)} · extra al triple ${hm(total.x)}`,
     { negrita: true },
   );
+  if (d.ausencias.length) {
+    doc.titulo("Vacaciones y ausencias registradas por la empresa");
+    doc.texto(
+      "Las registra la empresa y no cambian las horas calculadas. En las vacaciones, la persona trabajadora confirma u objeta el disfrute al terminar (art. 784 fr. X). Los registros no se borran: un error se anula con motivo.",
+      { tam: 7.5, color: GRIS },
+    );
+    doc.separar(4);
+    doc.tabla(
+      [
+        { titulo: "Tipo", ancho: 1.6 }, { titulo: "Del", ancho: 1 }, { titulo: "Al", ancho: 1 },
+        { titulo: "Días", ancho: 1.1 }, { titulo: "Estado", ancho: 4.3 },
+      ],
+      d.ausencias.map((a) => [
+        ETIQUETA_AUSENCIA[a.tipo], fechaNumerica(a.desde), fechaNumerica(a.hasta), diasLaborablesTexto(a.diasLaborables),
+        estadoAusenciaPdf(a, d.hoy, num),
+      ]),
+      { tam: 7.5 },
+    );
+  }
   if (d.incidencias.length) {
     doc.titulo("Registros incompletos");
     for (const i of d.incidencias) doc.texto(`• ${i.mensaje}`, { tam: 8 });

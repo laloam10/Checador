@@ -11,14 +11,14 @@ const uno = <T,>(x: T | T[] | null | undefined): T | null => (Array.isArray(x) ?
 export async function ausenciasDe(supabase: Cliente, trabajadorId: string): Promise<Ausencia[]> {
   const { data, error } = await supabase
     .from("ausencias")
-    .select("id, tipo, desde, hasta, dias_laborables, nota, creado_en, ausencias_anuladas(motivo, anulado_en), confirmaciones_vacaciones(respuesta, comentario, respondido_en)")
+    .select("id, tipo, desde, hasta, dias_laborables, nota, creado_en, ausencias_anuladas(motivo, anulado_en), confirmaciones_vacaciones(respuesta, comentario, respondido_en, evidencia)")
     .eq("trabajador_id", trabajadorId)
     .order("desde", { ascending: false });
   if (error) throw error;
   return (data ?? []).filter((a) => esTipoAusencia(a.tipo)).map((a) => {
     const an = uno(a.ausencias_anuladas as { motivo: string; anulado_en: string } | { motivo: string; anulado_en: string }[] | null);
     const confirmaciones = (Array.isArray(a.confirmaciones_vacaciones) ? a.confirmaciones_vacaciones : a.confirmaciones_vacaciones ? [a.confirmaciones_vacaciones] : []) as
-      { respuesta: "confirma" | "objeta"; comentario: string | null; respondido_en: string }[];
+      { respuesta: "confirma" | "objeta"; comentario: string | null; respondido_en: string; evidencia: { modalidad?: string } | null }[];
     const c = confirmaciones.sort((x, y) => y.respondido_en.localeCompare(x.respondido_en))[0];
     return {
       id: a.id,
@@ -29,7 +29,9 @@ export async function ausenciasDe(supabase: Cliente, trabajadorId: string): Prom
       nota: a.nota,
       creadoEn: a.creado_en,
       anulada: an ? { motivo: an.motivo, en: an.anulado_en } : null,
-      confirmacion: c ? { respuesta: c.respuesta, comentario: c.comentario, en: c.respondido_en } : null,
+      confirmacion: c
+        ? { respuesta: c.respuesta, comentario: c.comentario, en: c.respondido_en, kiosco: c.evidencia?.modalidad === "pin_kiosco" }
+        : null,
     };
   });
 }
