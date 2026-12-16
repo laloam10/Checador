@@ -9,9 +9,14 @@ import { fechaHora, rangoFechas } from "@/lib/formato";
 
 const FORMATO: Record<string, string> = { pdf: "PDF", csv_bitacora: "CSV bitácora", csv_resumen: "CSV resumen" };
 
-export default async function Exportar({ searchParams }: { searchParams: Promise<{ trabajador?: string }> }) {
+export default async function Exportar({ searchParams }: { searchParams: Promise<{ trabajador?: string; desde?: string; hasta?: string }> }) {
   const ctx = await requierePanel();
-  const { trabajador } = await searchParams;
+  const { trabajador, desde, hasta } = await searchParams;
+  // El reporte por correo enlaza aquí con el periodo ya elegido.
+  const fechaValida = (f?: string) => (f && /^\d{4}-\d{2}-\d{2}$/.test(f) && !Number.isNaN(Date.parse(f)) ? f : null);
+  const desdeUrl = fechaValida(desde);
+  const hastaUrl = fechaValida(hasta);
+  const periodoUrl = desdeUrl && hastaUrl && desdeUrl <= hastaUrl ? { desde: desdeUrl, hasta: hastaUrl } : null;
   const [{ data: trabajadores }, { data: exportaciones }] = await Promise.all([
     ctx.supabase.from("trabajadores").select("id, nombre, fecha_baja").eq("empresa_id", ctx.empresa.id).order("nombre"),
     ctx.supabase
@@ -23,7 +28,7 @@ export default async function Exportar({ searchParams }: { searchParams: Promise
   ]);
   const hoy = aHoraLocal(new Date(), ctx.empresa.zonaHoraria).slice(0, 10);
   const lista = (trabajadores ?? []).map((t) => ({ id: t.id, nombre: t.nombre, baja: Boolean(t.fecha_baja) }));
-  const inicial = lista.some((t) => t.id === trabajador) ? trabajador! : (lista[0]?.id ?? "todos");
+  const inicial = trabajador === "todos" || lista.some((t) => t.id === trabajador) ? trabajador! : (lista[0]?.id ?? "todos");
 
   const recientes = exportaciones ?? [];
   const renglon = (x: (typeof recientes)[number]) => (
@@ -47,7 +52,8 @@ export default async function Exportar({ searchParams }: { searchParams: Promise
       </p>
       <section className="form-exportar-seccion">
         <h2>Generar archivo</h2>
-        <FormExportar trabajadores={lista} inicial={inicial} desde={sumarDias(lunesDe(hoy), -28)} hasta={sumarDias(lunesDe(hoy), -1)} />
+        <FormExportar trabajadores={lista} inicial={inicial}
+          desde={periodoUrl?.desde ?? sumarDias(lunesDe(hoy), -28)} hasta={periodoUrl?.hasta ?? sumarDias(lunesDe(hoy), -1)} />
       </section>
 
       <Plegable className="ajuste ajuste-suelto" id="verificar" abierto={false} resumen={

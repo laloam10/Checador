@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { cambiarHorarioPredeterminado, eliminarHorario, guardarEmpresa } from "@/app/panel/acciones";
+import { cambiarHorarioPredeterminado, eliminarHorario, enviarReportePrueba, guardarEmpresa, guardarReporteCorreo } from "@/app/panel/acciones";
 import { FormHorario } from "@/components/panel/FormHorario";
 import { resumenHorario } from "@/lib/horarios";
 import { horariosDeEmpresa } from "@/lib/horariosDatos";
@@ -20,11 +20,13 @@ export default async function Configuracion({ searchParams }: { searchParams: Pr
   const gestor = esGestor(ctx.rol);
   const { data: empresa } = await ctx.supabase
     .from("empresas")
-    .select("razon_social, rfc, zona_horaria, recordatorios_conformidad, aviso_sin_entrada, aviso_privacidad_url")
+    .select("razon_social, rfc, zona_horaria, recordatorios_conformidad, aviso_sin_entrada, reporte_correo, aviso_privacidad_url")
     .eq("id", ctx.empresa.id)
     .single();
   const recordatorios = empresa?.recordatorios_conformidad ?? true;
   const avisoSinEntrada = empresa?.aviso_sin_entrada ?? false;
+  const reporteCorreo = (empresa?.reporte_correo ?? "ninguno") as "ninguno" | "semanal" | "mensual";
+  const activosAvisos = [avisoSinEntrada && "entradas sin checar", reporteCorreo !== "ninguno" && `reporte ${reporteCorreo}`].filter(Boolean);
   const [{ horarios, predeterminado }, { data: personal }, { data: suscripcion }, { data: situacion }] = await Promise.all([
     horariosDeEmpresa(ctx.supabase, ctx.empresa.id),
     ctx.supabase.from("trabajadores").select("horario_id, sin_horario_fijo").eq("empresa_id", ctx.empresa.id).is("fecha_baja", null),
@@ -257,8 +259,10 @@ export default async function Configuracion({ searchParams }: { searchParams: Pr
         <li>
           <Plegable className="ajuste" id="avisos" abierto={false} resumen={
             <ResumenAjuste icono="⏰" titulo="Avisos"
-              detalle="Correo cuando alguien no ha checado su entrada"
-              etiqueta={avisoSinEntrada ? { texto: "Activado", clase: "insignia-ok" } : { texto: "Desactivado", clase: "insignia-gris" }} />
+              detalle="Correo cuando alguien no ha checado su entrada y reporte semanal o mensual"
+              etiqueta={activosAvisos.length
+                ? { texto: `Activado: ${activosAvisos.join(" y ")}`, clase: "insignia-ok" }
+                : { texto: "Desactivado", clase: "insignia-gris" }} />
           }>
             <div className="ajuste-cuerpo">
               <div className="form-panel panel-grupos">
@@ -282,6 +286,42 @@ export default async function Configuracion({ searchParams }: { searchParams: Pr
                       Es informativo: puede ser una falta, un permiso, una checada olvidada o una checada sin conexión que aún no se
                       sincroniza. No se manda en días de descanso obligatorio (art. 74 LFT), en el día de descanso de la persona ni a
                       quien no tiene horario fijo. Checador no descuenta nada.
+                    </p>
+                  </div>
+                </section>
+                <section className="grupo-campos">
+                  <div className="grupo-titulo">
+                    <h3>Reporte por correo</h3>
+                    <p>
+                      Un resumen para los propietarios y administradores: checadas, quién no checó, festivos trabajados, semanas
+                      revisadas por el personal, objeciones y acuerdos pendientes, con un botón a la exportación de horas del periodo.
+                    </p>
+                  </div>
+                  <div className="grupo-cuerpo">
+                    {gestor ? (
+                      <>
+                        <FormAccion accion={guardarReporteCorreo} boton="Guardar">
+                          <label>
+                            Recibir el reporte
+                            <select name="reporte_correo" defaultValue={reporteCorreo}>
+                              <option value="ninguno">No recibirlo</option>
+                              <option value="semanal">Cada lunes, con la semana anterior (lunes a domingo)</option>
+                              <option value="mensual">El día 1 de cada mes, con el mes anterior</option>
+                            </select>
+                          </label>
+                        </FormAccion>
+                        <FormAccion accion={enviarReportePrueba} boton="Enviarme uno de prueba">
+                          <p className="ayuda">Llega solo a tu correo, con el último periodo cerrado. No cuenta como el reporte del periodo.</p>
+                        </FormAccion>
+                      </>
+                    ) : (
+                      <p>
+                        El reporte está <strong>{reporteCorreo === "ninguno" ? "desactivado" : reporteCorreo === "semanal" ? "activado cada semana" : "activado cada mes"}</strong>.
+                      </p>
+                    )}
+                    <p className="ayuda">
+                      Llega a partir de las 8:00 (hora de la empresa). Las horas y horas extra no van en el correo: las calcula la
+                      exportación al momento, para que coincidan con la bitácora. Es informativo y no sustituye la revisión de la nómina.
                     </p>
                   </div>
                 </section>

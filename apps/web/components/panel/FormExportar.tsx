@@ -22,7 +22,7 @@ export function FormExportar({
 }) {
   const router = useRouter();
   const [trabajador, setTrabajador] = useState(inicial);
-  const [formato, setFormato] = useState("pdf");
+  const [formato, setFormato] = useState(inicial === "todos" ? "csv_resumen" : "pdf");
   const [estado, setEstado] = useState<{ ok: boolean; texto: string; archivo?: string; huella?: string } | null>(null);
   const [copiada, setCopiada] = useState(false);
 

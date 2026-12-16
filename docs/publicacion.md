@@ -164,6 +164,13 @@ select enviado_en, correo, estado, detalle from public.correos_clientes where ti
 select enviado_en, correo, estado, detalle from public.correos_clientes where tipo = 'sin_entrada' order by id desc limit 10;
 ```
 
+**Reporte por correo** (`20261218000001_reporte_correo.sql`): opcional, en *Configuración → Avisos* (apagado por omisión). Semanal (lunes desde las 8:00 de la empresa, con la semana anterior) o mensual (día 1 desde las 8:00, con el mes anterior); si el programador falla, se reintenta hasta el tercer día y después se omite. Lleva lo que la base cuenta sin el motor de jornada (checadas, ajustes del empleador, quién no checó, festivos trabajados, semanas revisadas, objeciones y acuerdos pendientes) y un botón a `/panel/exportar` con el periodo: **las horas y horas extra no van en el correo**, las calcula la exportación. Con los mismos tres secretos; corre cada hora (minuto 7). «Enviarme uno de prueba» lo manda solo a quien lo pide, como máximo uno cada 10 minutos. Queda en `correos_clientes` (tipo `reporte`) y en `reportes_correo` (uno por empresa y periodo):
+
+```sql
+select r.periodo, r.desde, r.hasta, r.enviado_en, e.razon_social from public.reportes_correo r
+  join public.empresas e on e.id = r.empresa_id order by r.id desc limit 10;
+```
+
 1. **Llave de Resend solo para esto:** *API Keys → Create API Key*, permiso **Sending access**, dominio `checador.jemba.mx`. Una por proyecto: `checador-recordatorios-pruebas` y `checador-recordatorios-produccion`. No reutilices las llaves SMTP: si una se filtra, la revocas sin cortar los códigos de entrada.
 2. **Secretos en cada proyecto:** *SQL Editor* → ejecuta con tus valores. La llave la escribes tú directamente ahí; no la pegues en chats ni en archivos.
 

@@ -198,6 +198,41 @@ export async function cambiarAvisoSinEntrada(activar: boolean): Promise<Estado> 
   return ok(activar ? "Aviso activado." : "Aviso desactivado.");
 }
 
+// --- Reporte por correo (migración 20261218000001_reporte_correo.sql) ----------------
+
+const PERIODOS_REPORTE = new Set(["ninguno", "semanal", "mensual"]);
+
+export async function guardarReporteCorreo(_: Estado, fd: FormData): Promise<Estado> {
+  const ctx = await requierePanel();
+  const periodo = texto(fd, "reporte_correo");
+  if (!PERIODOS_REPORTE.has(periodo)) return fallo("Elige cada cuándo recibir el reporte.");
+  // RLS: solo el propietario o un administrador pueden modificar la empresa.
+  const { data, error } = await ctx.supabase.from("empresas").update({ reporte_correo: periodo }).eq("id", ctx.empresa.id).select("id");
+  if (error) return fallo(traducir(error));
+  if (!data?.length) return fallo("No tienes permiso para hacer esto.");
+  refrescar();
+  return ok(
+    periodo === "semanal" ? "Listo: recibirás el reporte cada lunes con la semana anterior."
+      : periodo === "mensual" ? "Listo: recibirás el reporte el día 1 de cada mes con el mes anterior."
+        : "Reporte por correo desactivado.",
+  );
+}
+
+export async function enviarReportePrueba(_: Estado, _fd: FormData): Promise<Estado> {
+  const ctx = await requierePanel();
+  const { data, error } = await ctx.supabase.rpc("enviar_reporte_correo_prueba", { p_empresa: ctx.empresa.id });
+  if (error) return fallo(error.code === "42501" ? "Solo el propietario o un administrador pueden pedirlo." : traducir(error));
+  const r = data as { ok: boolean; codigo?: string; correo?: string };
+  if (!r.ok) {
+    return fallo(
+      r.codigo === "ESPERA" ? "Ya se mandó un reporte a tu correo hace unos minutos. Espera 10 minutos para pedir otro."
+        : r.codigo === "SIN_CORREO" ? "Tu cuenta no tiene correo."
+          : "El servicio de correo no está disponible en este momento.",
+    );
+  }
+  return ok(`Te mandamos el reporte del último periodo cerrado a ${r.correo}. Puede tardar un par de minutos.`);
+}
+
 // --- Horarios ------------------------------------------------------------------
 
 /** Personas activas a las que les aplica un horario (el suyo o, si no tienen, el de la empresa). */
