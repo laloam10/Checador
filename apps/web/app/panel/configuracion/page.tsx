@@ -4,7 +4,7 @@ import { FormHorario } from "@/components/panel/FormHorario";
 import { resumenHorario } from "@/lib/horarios";
 import { horariosDeEmpresa } from "@/lib/horariosDatos";
 import { FormAccion } from "@/components/panel/FormAccion";
-import { InterruptorRecordatorios } from "@/components/panel/InterruptorRecordatorios";
+import { InterruptorAjuste } from "@/components/panel/InterruptorAjuste";
 import { SeccionSuscripcion, type DatosSuscripcion } from "@/components/panel/SeccionSuscripcion";
 import { configCobro } from "@/lib/cobro";
 import { NuevoHorario } from "@/components/panel/NuevoHorario";
@@ -20,10 +20,11 @@ export default async function Configuracion({ searchParams }: { searchParams: Pr
   const gestor = esGestor(ctx.rol);
   const { data: empresa } = await ctx.supabase
     .from("empresas")
-    .select("razon_social, rfc, zona_horaria, recordatorios_conformidad, aviso_privacidad_url")
+    .select("razon_social, rfc, zona_horaria, recordatorios_conformidad, aviso_sin_entrada, aviso_privacidad_url")
     .eq("id", ctx.empresa.id)
     .single();
   const recordatorios = empresa?.recordatorios_conformidad ?? true;
+  const avisoSinEntrada = empresa?.aviso_sin_entrada ?? false;
   const [{ horarios, predeterminado }, { data: personal }, { data: suscripcion }, { data: situacion }] = await Promise.all([
     horariosDeEmpresa(ctx.supabase, ctx.empresa.id),
     ctx.supabase.from("trabajadores").select("horario_id, sin_horario_fijo").eq("empresa_id", ctx.empresa.id).is("fecha_baja", null),
@@ -236,7 +237,7 @@ export default async function Configuracion({ searchParams }: { searchParams: Pr
                   </div>
                   <div className="grupo-cuerpo">
                     {gestor ? (
-                      <InterruptorRecordatorios inicial={recordatorios} />
+                      <InterruptorAjuste ajuste="recordatorios" inicial={recordatorios} />
                     ) : (
                       <p>
                         Los recordatorios están <strong>{recordatorios ? "activados" : "desactivados"}</strong>.
@@ -246,6 +247,41 @@ export default async function Configuracion({ searchParams }: { searchParams: Pr
                       Revisa las últimas 8 semanas. Solo lo recibe quien tiene correo; quien checa en el kiosco ve sus semanas
                       pendientes ahí, al identificarse con su PIN. Este interruptor también controla el aviso «semana por revisar» en
                       el teléfono. El resultado de cada envío está en <Link href="/panel/objeciones#recordatorios">Objeciones</Link>.
+                    </p>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </Plegable>
+        </li>
+        <li>
+          <Plegable className="ajuste" id="avisos" abierto={false} resumen={
+            <ResumenAjuste icono="⏰" titulo="Avisos"
+              detalle="Correo cuando alguien no ha checado su entrada"
+              etiqueta={avisoSinEntrada ? { texto: "Activado", clase: "insignia-ok" } : { texto: "Desactivado", clase: "insignia-gris" }} />
+          }>
+            <div className="ajuste-cuerpo">
+              <div className="form-panel panel-grupos">
+                <section className="grupo-campos">
+                  <div className="grupo-titulo">
+                    <h3>Entradas sin checar</h3>
+                    <p>
+                      Un correo a los propietarios y administradores cuando alguien con horario no ha checado su entrada 15 minutos
+                      después de su hora (o al terminar la tolerancia de su horario, si es mayor). Una vez por persona al día.
+                    </p>
+                  </div>
+                  <div className="grupo-cuerpo">
+                    {gestor ? (
+                      <InterruptorAjuste ajuste="sin_entrada" inicial={avisoSinEntrada} />
+                    ) : (
+                      <p>
+                        El aviso está <strong>{avisoSinEntrada ? "activado" : "desactivado"}</strong>.
+                      </p>
+                    )}
+                    <p className="ayuda">
+                      Es informativo: puede ser una falta, un permiso, una checada olvidada o una checada sin conexión que aún no se
+                      sincroniza. No se manda en días de descanso obligatorio (art. 74 LFT), en el día de descanso de la persona ni a
+                      quien no tiene horario fijo. Checador no descuenta nada.
                     </p>
                   </div>
                 </section>

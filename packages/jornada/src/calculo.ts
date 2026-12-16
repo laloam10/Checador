@@ -7,6 +7,7 @@ import {
   jornadaSemanalMaxMin,
   topeExtraSemanalMin,
 } from "./limites";
+import { descansoObligatorioDe } from "./festivos";
 import {
   aMinutos,
   anioDe,
@@ -197,6 +198,19 @@ function generarAlertas(
         mensaje:
           "Se trabajó en un día de descanso adicional pactado: las horas cuentan para el máximo semanal; " +
           "revisa el pago conforme a lo pactado con la persona trabajadora.",
+        fecha: d.fecha,
+        minutos: d.trabajadoMin,
+      });
+    }
+    // Independiente del descanso semanal: un festivo puede caer en cualquier día.
+    const festivo = descansoObligatorioDe(d.fecha);
+    if (festivo) {
+      alertas.push({
+        codigo: "TRABAJO_EN_FESTIVO",
+        fundamento: `${festivo.fundamento}; art. 75`,
+        mensaje:
+          `Se trabajó en un día de descanso obligatorio (${festivo.motivo}): corresponde salario doble ` +
+          "por el servicio prestado, además del salario del día.",
         fecha: d.fecha,
         minutos: d.trabajadoMin,
       });

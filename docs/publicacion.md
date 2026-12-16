@@ -158,6 +158,12 @@ Qué se envía: un correo por persona con correo registrado que tenga semanas te
 select enviado_en, correo, estado, detalle from public.correos_clientes where tipo = 'bienvenida' order by id desc limit 10;
 ```
 
+**Aviso de entradas sin checar** (`20261216000001_festivos_y_aviso_sin_entrada.sql`): opcional, lo activa cada empresa en *Configuración → Avisos* (apagado por omisión). Con los mismos tres secretos, cada 5 minutos se manda a los propietarios y administradores un correo con quien tiene horario y no ha checado entrada 15 minutos después de su hora (o al terminar la tolerancia). Una vez por persona y día; no sale en días de descanso obligatorio (art. 74 LFT), en el descanso de la persona, a quien no tiene horario fijo ni a empresas en solo lectura o suspendidas. Queda en `correos_clientes` (tipo `sin_entrada`) y en `avisos_sin_entrada`, que se borra a los 90 días:
+
+```sql
+select enviado_en, correo, estado, detalle from public.correos_clientes where tipo = 'sin_entrada' order by id desc limit 10;
+```
+
 1. **Llave de Resend solo para esto:** *API Keys → Create API Key*, permiso **Sending access**, dominio `checador.jemba.mx`. Una por proyecto: `checador-recordatorios-pruebas` y `checador-recordatorios-produccion`. No reutilices las llaves SMTP: si una se filtra, la revocas sin cortar los códigos de entrada.
 2. **Secretos en cada proyecto:** *SQL Editor* → ejecuta con tus valores. La llave la escribes tú directamente ahí; no la pegues en chats ni en archivos.
 

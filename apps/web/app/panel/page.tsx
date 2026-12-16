@@ -219,8 +219,16 @@ export default async function Tablero({ searchParams }: { searchParams: Promise<
             <h2>Frente al horario de hoy</h2>
             <Link href="/panel/configuracion#horarios">Horarios</Link>
           </div>
+          {hoyHorario.festivo && (
+            <p className="vacio">
+              Hoy es día de descanso obligatorio ({hoyHorario.festivo}, art. 74 LFT): no se marca a nadie sin entrada. Si
+              alguien trabaja, le corresponde salario doble además del de ese día (art. 75).
+            </p>
+          )}
           {hoyHorario.tarde.length === 0 && hoyHorario.sinEntrada.length === 0 ? (
-            <p className="vacio">Nadie ha llegado tarde y todos los turnos que ya empezaron tienen entrada.</p>
+            !hoyHorario.festivo && (
+              <p className="vacio">Nadie ha llegado tarde y todos los turnos que ya empezaron tienen entrada.</p>
+            )
           ) : (
             <ul className="en-turno horario-hoy">
               {hoyHorario.sinEntrada.map((p) => (
@@ -247,7 +255,8 @@ export default async function Tablero({ searchParams }: { searchParams: Promise<
           )}
           <p className="ayuda">
             Es informativo: una entrada sin checar puede ser una falta, un permiso o una checada olvidada. Revísalo con la
-            persona antes de actuar; Checador no descuenta nada.
+            persona antes de actuar; Checador no descuenta nada. Para recibirlo por correo, activa el aviso en{" "}
+            <Link href="/panel/configuracion#avisos">Configuración → Avisos</Link>.
           </p>
         </>
       )}

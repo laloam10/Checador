@@ -174,6 +174,25 @@ export async function cambiarRecordatorios(activar: boolean): Promise<Estado> {
   return ok(activar ? "Recordatorios activados." : "Recordatorios desactivados.");
 }
 
+/**
+ * Aviso por correo de entradas sin checar (Configuración). Lo envía la base de datos
+ * (migración 20261216000001); es informativo y no se manda en días de descanso obligatorio
+ * (art. 74 LFT).
+ */
+export async function cambiarAvisoSinEntrada(activar: boolean): Promise<Estado> {
+  const ctx = await requierePanel();
+  // RLS: solo el propietario o un administrador pueden modificar la empresa.
+  const { data, error } = await ctx.supabase
+    .from("empresas")
+    .update({ aviso_sin_entrada: activar })
+    .eq("id", ctx.empresa.id)
+    .select("id");
+  if (error) return fallo(traducir(error));
+  if (!data?.length) return fallo("No tienes permiso para hacer esto.");
+  refrescar();
+  return ok(activar ? "Aviso activado." : "Aviso desactivado.");
+}
+
 // --- Horarios ------------------------------------------------------------------
 
 /** Personas activas a las que les aplica un horario (el suyo o, si no tienen, el de la empresa). */

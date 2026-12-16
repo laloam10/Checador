@@ -1,7 +1,7 @@
 import "server-only";
 
 import { redirect } from "next/navigation";
-import { aHoraLocal, programadoDe, reconstruirTurnos, retardoDe, type EstadoTrabajador } from "@checador/jornada";
+import { aHoraLocal, descansoObligatorioDe, programadoDe, reconstruirTurnos, retardoDe, type EstadoTrabajador } from "@checador/jornada";
 import { filaAEvento, type FilaEvento } from "./datos";
 import { aHorario, horarioEfectivo } from "./horarios";
 import { horariosDeEmpresa } from "./horariosDatos";
@@ -106,11 +106,14 @@ export interface HorarioDeHoy {
   conHorario: number;
   tarde: { trabajadorId: string; nombre: string; entrada: string; minutos: number }[];
   sinEntrada: { trabajadorId: string; nombre: string; programada: string }[];
+  /** Hoy es día de descanso obligatorio (art. 74 LFT) donde trabaja alguien con horario: su motivo. */
+  festivo: string | null;
 }
 
 /**
  * Frente al horario de hoy: quién entró tarde y quién aún no checa entrada aunque su turno ya
  * empezó (más la tolerancia). Informativo: puede ser una falta, un permiso o una checada olvidada.
+ * En un día de descanso obligatorio (art. 74 LFT) nadie tiene turno programado: no se marca a nadie.
  */
 export async function horarioDeHoy(ctx: ContextoPanel): Promise<HorarioDeHoy> {
   const desde = new Date(Date.now() - 36 * 3600_000).toISOString();
@@ -129,7 +132,7 @@ export async function horarioDeHoy(ctx: ContextoPanel): Promise<HorarioDeHoy> {
       .order("id"),
   ]);
   if (error) throw error;
-  const resultado: HorarioDeHoy = { conHorario: 0, tarde: [], sinEntrada: [] };
+  const resultado: HorarioDeHoy = { conHorario: 0, tarde: [], sinEntrada: [], festivo: null };
   if (!horarios.length) return resultado;
 
   const porTrabajador = new Map<string, FilaEvento[]>();
@@ -144,6 +147,11 @@ export async function horarioDeHoy(ctx: ContextoPanel): Promise<HorarioDeHoy> {
     const zona = centro?.zona_horaria ?? ctx.empresa.zonaHoraria;
     const ahora = aHoraLocal(new Date(), zona);
     const horario = aHorario(fila);
+    const festivo = descansoObligatorioDe(ahora.slice(0, 10));
+    if (festivo) {
+      resultado.festivo = festivo.motivo;
+      continue;
+    }
     const prog = programadoDe(horario, ahora.slice(0, 10));
     if (!prog) continue;
     const r = reconstruirTurnos((porTrabajador.get(t.id) ?? []).map(filaAEvento), zona);

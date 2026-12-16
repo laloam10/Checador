@@ -4,3 +4,4 @@ export { calcularSemana, clasificarJornada, minutosEfectivos, pagoTiempoExtraCen
 export { minutosNocturnos } from "./tiempo";
 export * from "./reconstruccion";
 export * from "./horario";
+export * from "./festivos";
