@@ -3,6 +3,7 @@ import { clienteApp } from "@/lib/appMovil";
 import { clienteDeSolicitud, usuarioActual } from "@/lib/supabase/server";
 import { evidenciaDe } from "@/lib/evidencia";
 import { parametrosUbicacion, ubicacionDeCuerpo } from "@/lib/ubicacion";
+import { esResultadoQr, leerCodigoQr, type ResultadoQr } from "@/lib/qr";
 
 const TIPOS = new Set(["entrada", "salida", "inicio_pausa", "fin_pausa"]);
 const RE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -15,6 +16,8 @@ interface Cuerpo {
   horaDispositivo?: unknown;
   /** Ubicación al checar, si el centro la activó (lib/ubicacion.ts). Opcional. */
   ubicacion?: unknown;
+  /** Código QR del centro que leyó la persona antes de checar (lib/qr.ts). Opcional. */
+  qr?: unknown;
 }
 
 /**
@@ -82,7 +85,16 @@ export async function POST(request: NextRequest) {
     if (errUbicacion) console.error("Ubicación no registrada", errUbicacion.message);
   }
 
-  return NextResponse.json({ ok: true, horaServidor: new Date().toISOString() });
+  // El QR del centro tampoco hace fallar la checada. Solo en línea: se valida con la hora del servidor.
+  let qr: ResultadoQr | null = null;
+  const codigoQr = leerCodigoQr(cuerpo.qr);
+  if (codigoQr && !esDiferido && insertado?.id) {
+    const { data: resultado, error: errQr } = await supabase.rpc("registrar_qr_checada", { p_evento: insertado.id, p_contenido: codigoQr });
+    if (errQr) console.error("QR no registrado", errQr.message);
+    else if (esResultadoQr(resultado)) qr = resultado;
+  }
+
+  return NextResponse.json({ ok: true, horaServidor: new Date().toISOString(), ...(qr ? { qr } : {}) });
 }
 
 function error(status: number, mensaje: string) {

@@ -13,6 +13,7 @@ interface Centro {
   pausa_puede_salir: boolean;
   ubicacion_celular: boolean;
   ubicacion_kiosco: boolean;
+  qr_kiosco: boolean;
   latitud: number | null;
   longitud: number | null;
   radio_m: number;
@@ -67,6 +68,24 @@ function CamposCentro({ c, zonaDefecto }: { c?: Centro; zonaDefecto: string }) {
           aviso de privacidad.
         </p>
       </details>
+      <details className="mas-datos ubicacion-centro" open={Boolean(c?.qr_kiosco)}>
+        <summary>QR en el kiosco (opcional)</summary>
+        <p className="ayuda">
+          El kiosco de este centro muestra un QR que cambia cada 30 segundos. Quien checa con su celular lo lee desde la
+          app Checador y su checada queda marcada como verificada en el lugar. Es opcional para la persona: sin leerlo,
+          la checada se registra igual. No usa GPS. Un compañero podría mandarle una foto del código en el momento, así
+          que tómalo como un indicio, no como prueba.
+        </p>
+        <label className="casilla-linea">
+          <input type="checkbox" name="qr_kiosco" defaultChecked={c?.qr_kiosco ?? false} />
+          Mostrar el QR en el kiosco de este centro
+        </label>
+        <p className="ayuda nota-aviso">
+          Necesitas un kiosco con sesión abierta en este centro (o un kiosco de toda la empresa, si solo tienes un centro).
+          Al activarlo o quitarlo, los acuerdos de las personas de este centro que checan con celular quedan
+          desactualizados: deben firmar una versión nueva.
+        </p>
+      </details>
     </>
   );
 }
@@ -76,7 +95,7 @@ export default async function Centros() {
   const [{ data: centros }, { data: personal }] = await Promise.all([
     ctx.supabase
       .from("centros_trabajo")
-      .select("id, nombre, direccion, zona_horaria, pausa_puede_salir, ubicacion_celular, ubicacion_kiosco, latitud, longitud, radio_m")
+      .select("id, nombre, direccion, zona_horaria, pausa_puede_salir, ubicacion_celular, ubicacion_kiosco, qr_kiosco, latitud, longitud, radio_m")
       .eq("empresa_id", ctx.empresa.id)
       .order("nombre"),
     ctx.supabase.from("trabajadores").select("centro_trabajo_id").eq("empresa_id", ctx.empresa.id).is("fecha_baja", null),
@@ -123,7 +142,9 @@ export default async function Centros() {
                       zonaCorta(c.zona_horaria),
                       c.direccion,
                     ].filter(Boolean).join(" · ")}
-                    etiqueta={ubicacion ? { texto: ubicacion, clase: "insignia-aviso" } : null} />
+                    etiqueta={ubicacion || c.qr_kiosco
+                      ? { texto: [ubicacion, c.qr_kiosco && "QR en el kiosco"].filter(Boolean).join(" · "), clase: "insignia-aviso" }
+                      : null} />
                 }>
                   <div className="ajuste-cuerpo">
                     {gestor ? (

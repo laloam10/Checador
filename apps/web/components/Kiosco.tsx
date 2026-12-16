@@ -2,6 +2,7 @@
 
 import { Isotipo } from "@/components/Marca";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { QrKiosco, useQrKiosco } from "@/components/QrKiosco";
 import { useVersionNueva } from "@/lib/useVersionNueva";
 import { obtenerUbicacion } from "@/lib/ubicacionCliente";
 import type { UbicacionCaptura } from "@/lib/ubicacion";
@@ -92,6 +93,7 @@ export function Kiosco({
   centro,
   zonaHoraria,
   ubicacion = false,
+  qr = false,
   avisoPrivacidad = null,
 }: {
   empresa: string;
@@ -99,6 +101,8 @@ export function Kiosco({
   zonaHoraria: string;
   /** Su centro registra la ubicación del kiosco al checar (nunca impide checar). */
   ubicacion?: boolean;
+  /** Su centro muestra un QR que el personal lee desde la app del celular (migración 20261217000001_qr_centro.sql). */
+  qr?: boolean;
   /** Aviso de privacidad de la empresa: se muestra como texto (un enlace sacaría a la tableta del kiosco). */
   avisoPrivacidad?: string | null;
 }) {
@@ -114,6 +118,7 @@ export function Kiosco({
   const [enviando, setEnviando] = useState(false);
   const [comentario, setComentario] = useState("");
   const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const qrVigente = useQrKiosco(qr && enLinea);
   const ultimaUbicacion = useRef<{ u: UbicacionCaptura; en: number } | null>(null);
 
   useEffect(() => {
@@ -440,12 +445,13 @@ export function Kiosco({
     <main className="kiosco">
       {dormido && (
         <div className="kiosco-reposo" onClick={() => setDormido(false)} aria-label="Toca la pantalla para checar" role="button" tabIndex={-1}>
-          <div className="reposo-contenido" style={{ transform: `translate(${deriva.x}px, ${deriva.y}px)` }}>
+          <div className={qrVigente ? "reposo-contenido con-qr" : "reposo-contenido"} style={{ transform: `translate(${deriva.x}px, ${deriva.y}px)` }}>
             <p className="reposo-empresa"><Isotipo tamano={30} />{empresa}</p>
             {centro && <p className="reposo-centro">{centro}</p>}
             <p className="reposo-reloj">{reloj.slice(0, 5) || "--:--"}</p>
             {hoy && <p className="reposo-fecha">{diaYFecha(hoy)}</p>}
             <p className="reposo-toca"><span className="reposo-punto" aria-hidden />Toca la pantalla para checar</p>
+            {qrVigente && <QrKiosco qr={qrVigente} />}
           </div>
           {(!enLinea || porEnviar > 0 || rechazados.length > 0) && (
             <p className="reposo-estado">
@@ -479,6 +485,7 @@ export function Kiosco({
           <Teclado valor={numero} max={10} min={1} onCambio={(v) => { setError(null); setNumero(v); }}
             onOk={() => setPaso({ tipo: "pin" })} />
           <button className="enlace" onClick={() => { setNumero(""); setPaso({ tipo: "ayuda" }); }}>¿Cómo checo?</button>
+          {qrVigente && !numero && <QrKiosco qr={qrVigente} compacto />}
         </section>
       )}
 

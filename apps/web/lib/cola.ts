@@ -2,6 +2,7 @@
 
 import { del, get, set } from "idb-keyval";
 import type { UbicacionCaptura } from "./ubicacion";
+import { esResultadoQr, type ResultadoQr } from "./qr";
 
 /**
  * Cola de checadas sin conexión (IndexedDB) y desfase del reloj del dispositivo.
@@ -20,6 +21,8 @@ export interface Pendiente {
   horaDispositivo: string;
   /** Ubicación tomada al checar, si el centro la pide (sin conexión también funciona el GPS). */
   ubicacion?: UbicacionCaptura;
+  /** Código QR del centro leído antes de checar; solo se manda en línea (lib/qr.ts). */
+  qr?: string;
   /** Mensaje del servidor si la rechazó de forma definitiva. */
   rechazo?: string;
 }
@@ -79,7 +82,7 @@ export async function sincronizarReloj() {
 // --- Envío -----------------------------------------------------------------------
 
 export type ResultadoEnvio =
-  | { tipo: "ok" }
+  | { tipo: "ok"; qr?: ResultadoQr }
   | { tipo: "sin-red" }
   | { tipo: "sesion" }
   | { tipo: "bloqueada" }
@@ -100,9 +103,9 @@ export async function enviar(
   } catch {
     return { tipo: "sin-red" };
   }
-  const cuerpo = (await r.json().catch(() => ({}))) as { horaServidor?: string; error?: string };
+  const cuerpo = (await r.json().catch(() => ({}))) as { horaServidor?: string; error?: string; qr?: unknown };
   if (cuerpo.horaServidor) registrarHoraServidor(cuerpo.horaServidor, inicio, Date.now());
-  if (r.ok) return { tipo: "ok" };
+  if (r.ok) return esResultadoQr(cuerpo.qr) ? { tipo: "ok", qr: cuerpo.qr } : { tipo: "ok" };
   if (r.status === 401) return { tipo: "sesion" };
   // Sesión bloqueada (lib/acceso.ts): la checada se conserva y se envía al desbloquear.
   if (r.status === 423) return { tipo: "bloqueada" };

@@ -28,6 +28,8 @@ export interface DatosAcuerdo {
     pausaPuedeSalir: boolean;
     /** Ubicación al checar; sin ella (o apagada), el texto es idéntico al de antes (no desactualiza acuerdos). */
     ubicacion?: { celular: boolean; kiosco: boolean };
+    /** QR del kiosco para verificar las checadas del celular; sin él (o apagado), el texto es idéntico al de antes. */
+    qr?: boolean;
   };
   trabajador: {
     nombre: string;
@@ -67,6 +69,14 @@ function textoUbicacion(d: DatosAcuerdo): string | null {
   return `Además, ${donde} se registra la ubicación aproximada del dispositivo, únicamente al momento de hacer cada registro, para verificar si se realiza en el centro de trabajo. La ubicación no se usa para seguir a la persona trabajadora en ningún otro momento, no impide hacer el registro cuando no está disponible o cuando la persona no otorga el permiso, y se elimina a los 90 días. No se recaban datos biométricos.`;
 }
 
+/**
+ * QR del centro (migración 20261217000001_qr_centro.sql; interpretación 14 de
+ * packages/jornada/README.md). Solo aplica a los registros desde el celular.
+ */
+function usaQr(d: DatosAcuerdo): boolean {
+  return Boolean(d.centro.qr && d.trabajador.email);
+}
+
 function horas(min: number) {
   const h = Math.floor(min / 60);
   const m = min % 60;
@@ -91,6 +101,9 @@ export function generarTextoAcuerdo(d: DatosAcuerdo): string {
     metodos.push(
       `a) Aplicación web en su teléfono celular, a la que accede con el correo electrónico ${t.email} y un código de un solo uso enviado a ese correo.`,
     );
+  }
+  if (t.email && usaQr(d)) {
+    metodos[0] += " Al registrar desde el teléfono, la persona trabajadora puede leer con la aplicación el código QR que muestra el kiosco del centro de trabajo, que cambia cada 30 segundos; el sistema guarda si el código leído era vigente y de su centro de trabajo, como verificación de que el registro se hizo en el lugar. Leer el código es opcional y no impide hacer el registro.";
   }
   if (t.numeroEmpleado) {
     metodos.push(
@@ -140,7 +153,7 @@ SÉPTIMA. Consulta y conformidad. La persona trabajadora puede consultar sus reg
 
 OCTAVA. Integridad y conservación. Los registros se almacenan de forma que cualquier alteración posterior sea detectable. Se conservarán al menos durante la relación de trabajo y un año después de su terminación, conforme al artículo 804 de la Ley Federal del Trabajo, y se proporcionarán a la autoridad cuando lo requiera.
 
-NOVENA. Datos personales. Para este registro se tratan: nombre, número de empleado, correo electrónico, ${t.telefono ? "número de teléfono celular, " : ""}horarios registrados y, por cada registro, la dirección IP y el tipo de dispositivo${t.telefono ? " o, en los registros por WhatsApp, el número de teléfono y el identificador del mensaje. Los mensajes de WhatsApp se transmiten por medio de ese servicio, operado por un tercero (Meta Platforms)" : ""}. ${textoUbicacion(d) ?? "No se recaban datos biométricos ni de ubicación."} La finalidad es cumplir las obligaciones laborales de la persona empleadora. El tratamiento se rige por el aviso de privacidad de la persona empleadora.
+NOVENA. Datos personales. Para este registro se tratan: nombre, número de empleado, correo electrónico, ${t.telefono ? "número de teléfono celular, " : ""}horarios registrados y, por cada registro, la dirección IP y el tipo de dispositivo${t.telefono ? " o, en los registros por WhatsApp, el número de teléfono y el identificador del mensaje. Los mensajes de WhatsApp se transmiten por medio de ese servicio, operado por un tercero (Meta Platforms)" : ""}. ${textoUbicacion(d) ?? (usaQr(d) ? "No se recaban datos biométricos ni la ubicación del dispositivo." : "No se recaban datos biométricos ni de ubicación.")}${usaQr(d) ? " En los registros verificados con el código QR del centro se guarda solo el resultado de la verificación; la cámara del teléfono se usa únicamente para leer el código y no se guardan imágenes." : ""} La finalidad es cumplir las obligaciones laborales de la persona empleadora. El tratamiento se rige por el aviso de privacidad de la persona empleadora.
 
 DÉCIMA. Derechos irrenunciables. Nada de lo previsto en este acuerdo implica renuncia de derechos de la persona trabajadora, en términos de los artículos 5 y 33 de la Ley Federal del Trabajo, ni limita las pruebas que pueda ofrecer.
 

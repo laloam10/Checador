@@ -37,3 +37,34 @@ describe("cláusula de ubicación (NOVENA)", () => {
     expect(generarTextoAcuerdo(base({ celular: false, kiosco: true }, { email: null }))).toContain("en los registros desde el kiosco se registra");
   });
 });
+
+describe("QR del centro (SEGUNDA y NOVENA)", () => {
+  const conQr = (qr: boolean, t: Partial<DatosAcuerdo["trabajador"]> = {}, ubicacion?: { celular: boolean; kiosco: boolean }) => {
+    const d = base(ubicacion, t);
+    return { ...d, centro: { ...d.centro, qr } };
+  };
+
+  it("apagado, el texto es idéntico al de antes: no desactualiza acuerdos firmados", () => {
+    expect(generarTextoAcuerdo(conQr(false))).toBe(generarTextoAcuerdo(base()));
+  });
+
+  it("encendido, explica la lectura opcional, qué se guarda y que no hay imágenes", () => {
+    const texto = generarTextoAcuerdo(conQr(true));
+    expect(texto).toContain("puede leer con la aplicación el código QR que muestra el kiosco");
+    expect(texto).toContain("Leer el código es opcional y no impide hacer el registro.");
+    expect(texto).toContain("No se recaban datos biométricos ni la ubicación del dispositivo.");
+    expect(texto).toContain("no se guardan imágenes");
+    expect(texto).not.toContain("ni de ubicación.");
+  });
+
+  it("con ubicación también activada, conserva la cláusula de ubicación y agrega la del QR", () => {
+    const texto = generarTextoAcuerdo(conQr(true, {}, { celular: true, kiosco: false }));
+    expect(texto).toContain("se registra la ubicación aproximada");
+    expect(texto).toContain("no se guardan imágenes");
+  });
+
+  it("sin correo (solo kiosco), el QR no aplica y el texto no cambia", () => {
+    const sinCorreo = { email: null };
+    expect(generarTextoAcuerdo(conQr(true, sinCorreo))).toBe(generarTextoAcuerdo(base(undefined, sinCorreo)));
+  });
+});

@@ -15,6 +15,8 @@ import {
   type TipoCaptura,
 } from "@/lib/cola";
 import { obtenerUbicacion } from "@/lib/ubicacionCliente";
+import { mensajeQr, VIGENCIA_LECTURA_MS } from "@/lib/qr";
+import { LectorQr } from "@/components/LectorQr";
 import { fechaHora } from "@/lib/formato";
 
 export interface TrabajadorCliente {
@@ -38,6 +40,7 @@ export function Checador({
   trabajador,
   eventos,
   pedirUbicacion = false,
+  qrCentro = false,
   horarioHoy,
   pendientes: tarjetaPendientes,
 }: {
@@ -45,6 +48,8 @@ export function Checador({
   eventos: EventoBitacora[];
   /** El centro registra la ubicación al checar (nunca impide checar). */
   pedirUbicacion?: boolean;
+  /** El kiosco del centro muestra un QR que se puede leer al checar (nunca impide checar). */
+  qrCentro?: boolean;
   /** "Tu horario de hoy…", dentro de la tarjeta del reloj. */
   horarioHoy?: React.ReactNode;
   /** Tarjeta de pendientes (acuerdo por firmar, sugerencias), debajo de los botones. */
@@ -56,6 +61,21 @@ export function Checador({
   const [mensaje, setMensaje] = useState<{ tipo: "ok" | "aviso" | "error"; texto: string } | null>(null);
   const [reloj, setReloj] = useState<string>("");
   const [enLinea, setEnLinea] = useState(true);
+  const [leyendoQr, setLeyendoQr] = useState(false);
+  const [qrLeido, setQrLeido] = useState<string | null>(null);
+
+  // Un código leído vale para la siguiente checada, durante un minuto.
+  useEffect(() => {
+    if (!qrLeido) return;
+    const t = setTimeout(() => setQrLeido(null), VIGENCIA_LECTURA_MS);
+    return () => clearTimeout(t);
+  }, [qrLeido]);
+
+  const alLeerQr = useCallback((codigo: string) => {
+    setQrLeido(codigo);
+    setLeyendoQr(false);
+    setMensaje(null);
+  }, []);
 
   const recargarCola = useCallback(async () => {
     setPendientes((await leerPendientes()).filter((p) => p.trabajadorId === trabajador.id));
@@ -136,10 +156,17 @@ export function Checador({
       tipo,
       ...(ubicacion ? { ubicacion } : {}),
     };
+    const qr = qrLeido;
+    setQrLeido(null);
     try {
-      const r = await enviar(datos);
+      // El QR solo viaja en línea: sin conexión no se puede validar con la hora del servidor.
+      const r = await enviar(qr ? { ...datos, qr } : datos);
       if (r.tipo === "ok") {
-        setMensaje({ tipo: "ok", texto: `${ETIQUETA[tipo]} registrada.` });
+        const verificacion = qr ? mensajeQr(r.qr ?? null) : null;
+        setMensaje({
+          tipo: r.qr && r.qr !== "valido" ? "aviso" : "ok",
+          texto: `${ETIQUETA[tipo]} registrada.${verificacion ? ` ${verificacion}` : ""}`,
+        });
         router.refresh();
       } else if (r.tipo === "sin-red") {
         await encolar({ ...datos, horaDispositivo: hora });
@@ -192,6 +219,20 @@ export function Checador({
 
       {!enLinea && <p className="aviso">Sin conexión: tus checadas se guardarán en este teléfono.</p>}
 
+      {qrCentro && enLinea && (
+        qrLeido ? (
+          <p className="qr-leido" role="status">
+            <span aria-hidden>✓</span> QR del centro leído. Registra tu checada en el próximo minuto.{" "}
+            <button type="button" className="enlace" onClick={() => setQrLeido(null)}>Quitar</button>
+          </p>
+        ) : (
+          <button type="button" className="secundario boton-qr" disabled={enviando} onClick={() => setLeyendoQr(true)}>
+            Leer QR del centro
+          </button>
+        )
+      )}
+      {leyendoQr && <LectorQr onLeido={alLeerQr} onCerrar={() => setLeyendoQr(false)} />}
+
       <div className="acciones">
         {estado === "fuera" && (
           <button className="principal" disabled={enviando} onClick={() => checar("entrada")}>
@@ -218,6 +259,13 @@ export function Checador({
       {mensaje && <p className={`mensaje mensaje-${mensaje.tipo}`}>{mensaje.texto}</p>}
 
       {tarjetaPendientes}
+
+      {qrCentro && (
+        <p className="ayuda nota-ubicacion">
+          Tu centro tiene un QR en el kiosco: léelo antes de checar para que tu checada quede verificada. Es opcional; sin
+          leerlo, tu checada se registra igual.
+        </p>
+      )}
 
       {pedirUbicacion && (
         <p className="ayuda nota-ubicacion">

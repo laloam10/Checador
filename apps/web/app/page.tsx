@@ -60,6 +60,7 @@ export default async function Inicio() {
         }}
         eventos={eventos}
         pedirUbicacion={trabajador.ubicacionCelular}
+        qrCentro={trabajador.qrCentro}
         horarioHoy={horario && (
           <p className="horario-trabajador">
             {tramoHoy

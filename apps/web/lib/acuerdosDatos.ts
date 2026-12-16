@@ -32,7 +32,7 @@ export const MODALIDAD: Record<Firma["modalidad"], string> = {
 };
 
 const SELECT_DATOS =
-  "id, empresa_id, nombre, numero_empleado, curp, email, telefono, dia_descanso, dias_descanso_adicionales, jornada_pactada_min, empresas(razon_social, rfc), centros_trabajo(nombre, direccion, pausa_puede_salir, zona_horaria, ubicacion_celular, ubicacion_kiosco)";
+  "id, empresa_id, nombre, numero_empleado, curp, email, telefono, dia_descanso, dias_descanso_adicionales, jornada_pactada_min, empresas(razon_social, rfc), centros_trabajo(nombre, direccion, pausa_puede_salir, zona_horaria, ubicacion_celular, ubicacion_kiosco, qr_kiosco)";
 
 type FilaDatos = {
   id: string;
@@ -59,6 +59,7 @@ function construirDatos(data: FilaDatos) {
     zona_horaria: string;
     ubicacion_celular: boolean;
     ubicacion_kiosco: boolean;
+    qr_kiosco: boolean;
   };
   return {
     trabajadorId: data.id,
@@ -79,6 +80,7 @@ function construirDatos(data: FilaDatos) {
         direccion: c.direccion,
         pausaPuedeSalir: c.pausa_puede_salir,
         ubicacion: { celular: c.ubicacion_celular, kiosco: c.ubicacion_kiosco },
+        qr: c.qr_kiosco,
       },
       trabajador: {
         nombre: data.nombre,

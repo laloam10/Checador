@@ -360,6 +360,25 @@ El mapa solo se carga al tocar "ver en mapa": hasta entonces no se manda nada a 
 coordenadas de esa checada y puede poner sus cookies en el navegador de quien lo abre. Menciónalo en el aviso de
 privacidad junto con la ubicación al checar.
 
+### 1.13 bis QR del centro en el kiosco (opcional)
+
+Si un centro activa **Centros → QR en el kiosco** (migración `20261217000001_qr_centro.sql`), su kiosco muestra un QR y
+un código de 6 dígitos que cambian cada 30 segundos. Quien checa con el celular toca **Leer QR del centro** en la app
+(o escribe el código) y luego checa en el siguiente minuto: la checada queda marcada en el panel como «✓ QR del centro»,
+«QR vencido» o «QR de otro centro». No configura nada externo: no usa GPS ni servicios de terceros, y la imagen de la
+cámara no sale del teléfono (la lectura se hace en el navegador con `jsqr`).
+
+- Necesita un kiosco con sesión abierta **de ese centro**, o uno de toda la empresa si solo hay un centro.
+- Nunca impide checar, no se manda con checadas sin conexión y solo se acepta en los 2 minutos siguientes a la
+  checada. Es un indicio: alguien puede mandar una foto del código en el momento.
+- Activarlo o quitarlo deja desactualizados los acuerdos de las personas del centro que checan con celular.
+
+Para revisar cuántas checadas se verificaron:
+
+```sql
+select resultado, count(*) from public.qr_evento group by resultado;
+```
+
 
 ### 1.14 Cobro con Stripe (suscripción)
 
@@ -488,7 +507,7 @@ No requiere configuración; aquí está para que sepas qué verificar:
 | Protección | Dónde | Cómo se comprobó |
 |---|---|---|
 | **Content Security Policy** con *nonce* por petición: solo se ejecutan scripts propios y solo se conecta al propio dominio y a Supabase | `apps/web/proxy.ts` | Un script inyectado en el HTML no se ejecuta; sin CSP, sí (control negativo). Prueba `e2e/csp.e2e.mjs` en 13 pantallas. |
-| HSTS, `X-Frame-Options: DENY`, `nosniff`, `Permissions-Policy` (sin cámara ni ubicación), sin `X-Powered-By` | `apps/web/next.config.ts` | `scripts/verificar-despliegue.sh` |
+| HSTS, `X-Frame-Options: DENY`, `nosniff`, `Permissions-Policy` (cámara y ubicación solo del propio sitio), sin `X-Powered-By` | `apps/web/next.config.ts` | `scripts/verificar-despliegue.sh` |
 | RLS en todas las tablas; el rol anónimo sin privilegios; sin `TRUNCATE` | migraciones | `supabase/verificar-seguridad.sql` (cero hallazgos) y el CI |
 | Bitácora encadenada con SHA-256, solo inserción | migraciones | 127 pruebas SQL; detección de alteraciones |
 | Vincular cuentas solo con sesión iniciada por código | `vincular_mi_cuenta()` | Ataque reproducido y bloqueado, con y sin "Confirm email" |

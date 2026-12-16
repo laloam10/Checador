@@ -13,20 +13,22 @@ export interface KioscoConfig {
   zonaHoraria: string;
   /** Su centro registra la ubicación del kiosco al checar (migración 20261129000001_ubicacion.sql). */
   ubicacion: boolean;
+  /** Muestra el QR del centro para checar desde el celular (migración 20261217000001_qr_centro.sql). */
+  qr: boolean;
 }
 
 /** Configuración del kiosco si el usuario actual es una cuenta de kiosco; si no, null. */
 export async function miKiosco(supabase: Cliente, userId: string): Promise<KioscoConfig | null> {
   const { data, error } = await supabase
     .from("miembros")
-    .select("empresa_id, empresas(razon_social, zona_horaria, aviso_privacidad_url), centros_trabajo(nombre, zona_horaria, ubicacion_kiosco)")
+    .select("empresa_id, empresas(razon_social, zona_horaria, aviso_privacidad_url), centros_trabajo(nombre, zona_horaria, ubicacion_kiosco, qr_kiosco)")
     .eq("user_id", userId)
     .eq("rol", "kiosco")
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
   const empresa = uno(data.empresas) as { razon_social: string; zona_horaria: string; aviso_privacidad_url: string | null } | null;
-  const centro = uno(data.centros_trabajo) as { nombre: string; zona_horaria: string; ubicacion_kiosco: boolean } | null;
+  const centro = uno(data.centros_trabajo) as { nombre: string; zona_horaria: string; ubicacion_kiosco: boolean; qr_kiosco: boolean } | null;
   // Un kiosco sin centro fijo atiende a toda la empresa: pide la ubicación si algún centro la activó
   // (la base solo la guarda si el centro de la persona la tiene activada).
   let ubicacion = centro?.ubicacion_kiosco ?? false;
@@ -35,8 +37,16 @@ export async function miKiosco(supabase: Cliente, userId: string): Promise<Kiosc
       .eq("empresa_id", data.empresa_id).eq("ubicacion_kiosco", true);
     ubicacion = (count ?? 0) > 0;
   }
+  // El QR es de un centro: un kiosco sin centro fijo solo lo muestra si la empresa tiene un único centro
+  // (la misma regla que _qr_centro_de_kiosco en la base).
+  let qr = centro?.qr_kiosco ?? false;
+  if (!centro) {
+    const { data: centros } = await supabase.from("centros_trabajo").select("qr_kiosco").eq("empresa_id", data.empresa_id).limit(2);
+    qr = centros?.length === 1 && centros[0]!.qr_kiosco;
+  }
   return {
     ubicacion,
+    qr,
     empresa: empresa?.razon_social ?? "",
     avisoPrivacidad: empresa?.aviso_privacidad_url ?? null,
     centro: centro?.nombre ?? null,

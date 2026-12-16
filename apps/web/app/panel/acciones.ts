@@ -127,6 +127,8 @@ export async function guardarCentro(_: Estado, fd: FormData): Promise<Estado> {
     // Ubicación al checar (migración 20261129000001_ubicacion.sql): opcional, por centro.
     ubicacion_celular: fd.get("ubicacion_celular") === "on",
     ubicacion_kiosco: fd.get("ubicacion_kiosco") === "on",
+    // QR en el kiosco para verificar las checadas del celular (migración 20261217000001_qr_centro.sql).
+    qr_kiosco: fd.get("qr_kiosco") === "on",
     latitud,
     longitud,
     radio_m: Math.round(radio),
@@ -140,11 +142,13 @@ export async function guardarCentro(_: Estado, fd: FormData): Promise<Estado> {
     return fallo("Para registrar la ubicación al checar, captura las coordenadas del centro (o usa «Usar mi ubicación actual» estando en el lugar).");
   }
 
-  let cambioUbicacion = datos.ubicacion_celular || datos.ubicacion_kiosco;
+  let cambioUbicacion = false;
+  let cambioQr = false;
   if (id) {
-    const { data: antes } = await ctx.supabase.from("centros_trabajo").select("ubicacion_celular, ubicacion_kiosco")
+    const { data: antes } = await ctx.supabase.from("centros_trabajo").select("ubicacion_celular, ubicacion_kiosco, qr_kiosco")
       .eq("id", id).eq("empresa_id", ctx.empresa.id).maybeSingle();
     cambioUbicacion = Boolean(antes) && (antes!.ubicacion_celular !== datos.ubicacion_celular || antes!.ubicacion_kiosco !== datos.ubicacion_kiosco);
+    cambioQr = Boolean(antes) && antes!.qr_kiosco !== datos.qr_kiosco;
   }
   const { error } = id
     ? await ctx.supabase.from("centros_trabajo").update(datos).eq("id", id).eq("empresa_id", ctx.empresa.id)
@@ -152,8 +156,9 @@ export async function guardarCentro(_: Estado, fd: FormData): Promise<Estado> {
   if (error) return fallo(traducir(error));
   refrescar();
   const base = id ? "Centro actualizado." : "Centro creado.";
-  return ok(cambioUbicacion && id
-    ? `${base} Cambió el registro de ubicación: las personas de este centro deben firmar una versión nueva del acuerdo.`
+  const cambios = [cambioUbicacion && "el registro de ubicación", cambioQr && "el QR del kiosco"].filter(Boolean).join(" y ");
+  return ok(cambios
+    ? `${base} Cambió ${cambios}: las personas de este centro deben firmar una versión nueva del acuerdo.`
     : base);
 }
 

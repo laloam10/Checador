@@ -30,9 +30,10 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           // HTTPS obligatorio por dos años (solo tiene efecto cuando se sirve por HTTPS).
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
-          // Sin cámara ni micrófono (no hay biometría). La ubicación solo la usa la propia app, al checar,
-          // en los centros que la activaron (migración 20261129000001_ubicacion.sql).
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self), payment=(), usb=()" },
+          // Sin micrófono ni biometría. La cámara solo la usa la propia app para leer el QR del kiosco
+          // (migración 20261217000001_qr_centro.sql) y la ubicación, al checar, en los centros que la
+          // activaron (migración 20261129000001_ubicacion.sql).
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(self), payment=(), usb=()" },
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
         ],
       },

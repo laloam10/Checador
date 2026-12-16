@@ -105,7 +105,7 @@ select 'ALTO', 'Función privilegiada ejecutable por authenticated sin estar en 
      'whatsapp_semana', 'whatsapp_esperar_objecion', 'whatsapp_conformidad', 'whatsapp_permitir_reenvio',
      'avisos_por_enviar', 'avisos_registrar_envio', 'registrar_suscripcion_push', 'quitar_suscripcion_push',
      'elegir_acceso_al_salir', 'bloquear_mi_sesion', 'desbloquear_con_pin', 'olvidar_bloqueo_de_mi_sesion', 'mi_acceso',
-     'crear_reto_acceso', 'registrar_passkey', 'borrar_passkey', 'registrar_ubicacion',
+     'crear_reto_acceso', 'registrar_passkey', 'borrar_passkey', 'registrar_ubicacion', 'qr_kiosco', 'registrar_qr_checada',
      'cobro_vincular_cliente', 'cobro_actualizar',
      'situacion_cobro', 'hay_cobro', 'mis_semanas_por_revisar',
      'aceptar_documentos_legales',

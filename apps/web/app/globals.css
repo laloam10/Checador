@@ -1520,3 +1520,39 @@ details.ubicacion-centro[open] > summary { margin-bottom: 0.5rem; }
 .semanas-pendientes a small { color: var(--gris); margin-left: auto; text-align: right; }
 .semanas-pendientes a::after { content: "›"; color: var(--gris); font-size: 1.3rem; line-height: 1; }
 .semanas-pendientes > p strong { display: block; margin-bottom: 0.15rem; }
+
+/* =============================================================================
+   QR del centro (migración 20261217000001_qr_centro.sql): el kiosco lo muestra,
+   el celular lo lee desde la app.
+   ============================================================================= */
+.qr-kiosco { display: grid; justify-items: center; gap: 0.6rem; margin: 2rem 0 0; }
+.qr-kiosco-imagen { width: clamp(9rem, 24vh, 14rem); aspect-ratio: 1; padding: 0.5rem; border-radius: 0.8rem; background: #fff; }
+.qr-kiosco-imagen svg { display: block; width: 100%; height: 100%; }
+.qr-kiosco figcaption { display: grid; gap: 0.2rem; }
+.qr-kiosco-instruccion { font-size: 0.95rem; color: var(--noche-sub); }
+.qr-kiosco-codigo { font-family: var(--mono); font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 700; letter-spacing: 0.12em; color: var(--noche-tinta); font-variant-numeric: tabular-nums; }
+.qr-kiosco-compacto { margin: 0.5rem 0 0; grid-template-columns: auto 1fr; align-items: center; text-align: left; gap: 1rem; justify-self: center; }
+.qr-kiosco-compacto .qr-kiosco-imagen { width: 7.5rem; padding: 0.35rem; }
+.qr-kiosco-compacto .qr-kiosco-codigo { font-size: 1.5rem; }
+
+.boton-qr { justify-self: center; margin-top: 0.8rem; }
+.qr-leido { margin: 0.8rem 0 0; padding: 0.55rem 0.9rem; border-radius: 0.6rem; background: var(--marca-claro); color: var(--marca-oscuro); font-size: 0.9rem; text-align: center; }
+.qr-leido .enlace { padding: 0 0.2rem; }
+
+.lector-qr { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 1rem; background: rgb(10 33 3 / 0.72); }
+.lector-qr-caja { display: grid; gap: 0.8rem; width: min(100%, 24rem); max-height: 100%; overflow: auto; padding: 1.2rem; border-radius: 1rem; background: var(--superficie, #fff); box-shadow: var(--sombra); text-align: center; }
+.lector-qr-caja h2 { margin: 0; font-size: 1.2rem; }
+.lector-qr-video { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 0.8rem; background: #000; }
+.lector-qr-video video { width: 100%; height: 100%; object-fit: cover; }
+.lector-qr-video::after { content: ""; position: absolute; inset: 18%; border: 3px solid var(--lima); border-radius: 0.8rem; box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.25); pointer-events: none; }
+.lector-qr-manual { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; align-items: end; }
+.lector-qr-manual label { min-width: 0; text-align: left; }
+.lector-qr-manual input { width: 100%; font-family: var(--mono); letter-spacing: 0.15em; }
+.lector-qr-manual button { width: auto; white-space: nowrap; }
+/* Tableta horizontal: el QR va a la derecha del reloj para que quepa sin tapar nada. */
+@media (orientation: landscape) {
+  .reposo-contenido.con-qr { grid-template-columns: auto auto; column-gap: clamp(2rem, 6vw, 5rem); align-items: center; }
+  .reposo-contenido.con-qr > :not(.qr-kiosco) { grid-column: 1; }
+  .reposo-contenido.con-qr > .qr-kiosco { grid-column: 2; grid-row: 1 / span 5; margin: 0; max-width: 16rem; }
+  .reposo-contenido.con-qr .qr-kiosco-imagen { width: clamp(10rem, 30vh, 15rem); }
+}

@@ -10,6 +10,8 @@ import { horariosDeEmpresa } from "@/lib/horariosDatos";
 import { requierePanel } from "@/lib/panel";
 import { UbicacionChecada } from "@/components/UbicacionChecada";
 import { llaveMapa, ubicacionesDe } from "@/lib/ubicacionesDatos";
+import { ETIQUETA_QR } from "@/lib/qr";
+import { qrDe } from "@/lib/qrDatos";
 import { agregarChecada } from "../../../acciones";
 import { fechaHora } from "@/lib/formato";
 
@@ -100,7 +102,10 @@ export default async function SemanaPanel({
     return f >= lunes && f <= domingo;
   });
   // Ubicaciones de las checadas (solo existen si el centro las activó; se borran a los 90 días).
-  const ubicaciones = await ubicacionesDe(ctx.supabase, capturas.map((c) => c.id));
+  const [ubicaciones, verificacionesQr] = await Promise.all([
+    ubicacionesDe(ctx.supabase, capturas.map((c) => c.id)),
+    qrDe(ctx.supabase, capturas.map((c) => c.id)),
+  ]);
   const mapa = llaveMapa();
   const ultima = conformidades?.[0];
   const local = (iso: string) => fechaHora(iso, zona);
@@ -207,6 +212,12 @@ export default async function SemanaPanel({
                       <span className="etiqueta etiqueta-origen">{ORIGEN[c.origen]}</span>
                       {c.diferido && <span className="etiqueta">sin conexión</span>}
                       {ubicaciones.get(c.id) && <UbicacionChecada u={ubicaciones.get(c.id)!} llaveMapa={mapa} />}
+                      {verificacionesQr.get(c.id) && (
+                        <span className={`etiqueta ${verificacionesQr.get(c.id) === "valido" ? "etiqueta-ok" : ""}`}
+                          title="Verificación con el QR del kiosco del centro (indicio, no prueba)">
+                          {verificacionesQr.get(c.id) === "valido" ? "✓ " : ""}{ETIQUETA_QR[verificacionesQr.get(c.id)!]}
+                        </span>
+                      )}
                     </div>
                     {c.origen === "panel" && c.motivo && <span className="ajuste">Capturada por el empleador: {c.motivo}</span>}
                     {c.correcciones.map((k) => (
