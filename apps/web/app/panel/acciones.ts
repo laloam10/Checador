@@ -218,6 +218,23 @@ export async function guardarReporteCorreo(_: Estado, fd: FormData): Promise<Est
   );
 }
 
+/**
+ * Activa el reporte desde la tarjeta del tablero. A diferencia de guardarReporteCorreo no refresca la
+ * página: la tarjeta se queda con la confirmación y deja de mostrarse en la siguiente visita.
+ */
+export async function activarReporteCorreo(_: Estado, fd: FormData): Promise<Estado> {
+  const ctx = await requierePanel();
+  const periodo = texto(fd, "reporte_correo");
+  if (periodo !== "semanal" && periodo !== "mensual") return fallo("Elige cada cuándo recibir el reporte.");
+  const { data, error } = await ctx.supabase.from("empresas").update({ reporte_correo: periodo }).eq("id", ctx.empresa.id).select("id");
+  if (error) return fallo(traducir(error));
+  if (!data?.length) return fallo("Solo el propietario o un administrador pueden activarlo.");
+  return ok(
+    `Listo: recibirás el reporte ${periodo === "semanal" ? "cada lunes con la semana anterior" : "el día 1 de cada mes con el mes anterior"}. `
+      + "Puedes cambiarlo o pedir uno de prueba en Configuración → Avisos.",
+  );
+}
+
 export async function enviarReportePrueba(_: Estado, _fd: FormData): Promise<Estado> {
   const ctx = await requierePanel();
   const { data, error } = await ctx.supabase.rpc("enviar_reporte_correo_prueba", { p_empresa: ctx.empresa.id });

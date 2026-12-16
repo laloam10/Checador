@@ -9,6 +9,7 @@ import { horarioDeHoy, objecionesPendientes, presentesAhora, requierePanel, type
 import { verificarIntegridad } from "./acciones";
 import { fechaConDia, rangoFechas } from "@/lib/formato";
 import { GraficaHoras } from "@/components/panel/GraficaHoras";
+import { TarjetaReporte } from "@/components/panel/TarjetaReporte";
 import { horasDeLaSemana } from "@/lib/horasSemana";
 
 interface SemanaPasada {
@@ -50,13 +51,14 @@ export default async function Tablero({ searchParams }: { searchParams: Promise<
   const hoy = ahora.slice(0, 10);
   const lunesPasado = sumarDias(lunesDe(hoy), -7);
   const lunesHoras = verHoras === "pasada" ? lunesPasado : lunesDe(hoy);
-  const [presentes, objeciones, estados, semana, hoyHorario, horas] = await Promise.all([
+  const [presentes, objeciones, estados, semana, hoyHorario, horas, { data: ajustes }] = await Promise.all([
     presentesAhora(ctx),
     objecionesPendientes(ctx),
     estadosAcuerdosEmpresa(ctx.supabase, ctx.empresa.id),
     semanaPasada(ctx, lunesPasado),
     horarioDeHoy(ctx),
     horasDeLaSemana(ctx, lunesHoras),
+    ctx.supabase.from("empresas").select("reporte_correo").eq("id", ctx.empresa.id).maybeSingle(),
   ]);
   const alta = await calcularAlta(ctx, estados);
 
@@ -156,6 +158,8 @@ export default async function Tablero({ searchParams }: { searchParams: Promise<
         </ul>
       )}
       <PrimerosPasos alta={alta} />
+      {/* El reporte viene apagado: se sugiere a quien puede activarlo, ya terminada el alta. */}
+      {alta.completa && ctx.rol !== "supervisor" && ajustes?.reporte_correo === "ninguno" && <TarjetaReporte empresaId={ctx.empresa.id} />}
 
       <section className="tarjeta-grafica" aria-labelledby="titulo-horas">
         <div className="grafica-cabecera">

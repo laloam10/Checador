@@ -1574,3 +1574,11 @@ details.ubicacion-centro[open] > summary { margin-bottom: 0.5rem; }
 .texto-confirmacion { font-size: 1.05rem; line-height: 1.5; margin: 0 0 0.75rem; }
 .kiosco .texto-confirmacion { font-size: 1.25rem; margin: 1.25rem 0; }
 .enlace-vacaciones { margin-top: 1.5rem; }
+
+/* ---- Tarjeta de sugerencia del tablero (reporte por correo) ---- */
+.tarjeta-sugerencia { display: grid; gap: 0.6rem; background: var(--superficie); border: 1px solid var(--borde); border-left: 4px solid var(--marca); border-radius: var(--radio); padding: 0.85rem 1rem; margin: 1rem 0; box-shadow: var(--sombra); }
+.tarjeta-sugerencia h2 { margin: 0; font-size: 1rem; }
+.tarjeta-sugerencia .ayuda, .tarjeta-sugerencia .mensaje { margin: 0.2rem 0 0; }
+.tarjeta-sugerencia-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.tarjeta-sugerencia-acciones .boton, .tarjeta-sugerencia-acciones .boton-secundario { font-size: 0.9rem; }
+.tarjeta-sugerencia-pie { font-size: 0.8rem; }
