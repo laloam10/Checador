@@ -12,8 +12,10 @@ import { UbicacionChecada } from "@/components/UbicacionChecada";
 import { llaveMapa, ubicacionesDe } from "@/lib/ubicacionesDatos";
 import { ETIQUETA_QR } from "@/lib/qr";
 import { qrDe } from "@/lib/qrDatos";
+import { ETIQUETA_AUSENCIA } from "@/lib/ausencias";
+import { ausenciasEnRango } from "@/lib/ausenciasDatos";
 import { agregarChecada } from "../../../acciones";
-import { fechaHora } from "@/lib/formato";
+import { fecha, fechaHora } from "@/lib/formato";
 
 const ETIQUETA: Record<string, string> = {
   entrada: "Entrada",
@@ -102,9 +104,10 @@ export default async function SemanaPanel({
     return f >= lunes && f <= domingo;
   });
   // Ubicaciones de las checadas (solo existen si el centro las activó; se borran a los 90 días).
-  const [ubicaciones, verificacionesQr] = await Promise.all([
+  const [ubicaciones, verificacionesQr, ausencias] = await Promise.all([
     ubicacionesDe(ctx.supabase, capturas.map((c) => c.id)),
     qrDe(ctx.supabase, capturas.map((c) => c.id)),
+    ausenciasEnRango(ctx.supabase, ctx.empresa.id, lunes, domingo, trabajador.id),
   ]);
   const mapa = llaveMapa();
   const ultima = conformidades?.[0];
@@ -178,6 +181,17 @@ export default async function SemanaPanel({
         </div>
       </div>
 
+      {ausencias.length > 0 && (
+        <p className="mensaje mensaje-info ausencias-semana">
+          {ausencias.map((a, i) => (
+            <span key={i}>
+              {i > 0 && " · "}
+              <strong>{ETIQUETA_AUSENCIA[a.tipo]}</strong> {a.desde === a.hasta ? `el ${fecha(a.desde)}` : `del ${fecha(a.desde)} al ${fecha(a.hasta)}`}
+            </span>
+          ))}{" "}
+          <Link href={`/panel/trabajadores/${trabajador.id}#vacaciones`}>Ver ausencias</Link>
+        </p>
+      )}
       <TablaSemana lunes={lunes} semana={semana} reconstruccion={reconstruccion} vista="empleador" />
 
       <h2>Bitácora de la semana</h2>

@@ -387,6 +387,31 @@ select resultado, count(*) from public.qr_evento group by resultado;
 ```
 
 
+### 1.13 ter Vacaciones y ausencias
+
+En la ficha de cada persona (*Trabajadores → nombre → Vacaciones y ausencias*, migración `20261219000001_ausencias.sql`)
+el propietario o un administrador registra vacaciones, incapacidades, permisos y licencias. No configura nada externo.
+
+- Son de **solo inserción**, como la bitácora: un error se corrige anulando (con motivo) y registrando de nuevo.
+- El saldo de vacaciones sigue el art. 76 y el plazo del art. 81 (ver la interpretación 15 en
+  `packages/jornada/README.md`). Para quien ya trabajaba antes de usar Checador, la empresa declara los días ya
+  disfrutados por año de servicio.
+- Al terminar unas vacaciones, la persona ve «Confirma tus vacaciones» en la app y en el kiosco. El texto confirmado lo
+  arma la base de datos; su respuesta (confirma u objeta, una sola vez) es la prueba del disfrute (art. 784 fr. X).
+- Una ausencia quita a la persona del aviso «no ha checado», del tablero de hoy y de «sin checadas» en el reporte por
+  correo. **No cambia el cálculo de horas** ni la exportación: los días ausentes siguen sin checadas.
+- Checador no calcula el pago de vacaciones ni la prima vacacional (art. 80), ni registra faltas injustificadas.
+
+Para revisar vacaciones terminadas sin respuesta:
+
+```sql
+select a.empresa_id, count(*) from public.ausencias a
+ where a.tipo = 'vacaciones' and a.hasta < current_date
+   and not exists (select 1 from public.ausencias_anuladas x where x.ausencia_id = a.id)
+   and not exists (select 1 from public.confirmaciones_vacaciones v where v.ausencia_id = a.id)
+ group by 1;
+```
+
 ### 1.14 Cobro con Stripe (suscripción)
 
 Precio escalonado por persona activa y fases en `docs/cobro.md`. La app crea la sesión de pago de Stripe, el portal del

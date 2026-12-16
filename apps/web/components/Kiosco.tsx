@@ -34,7 +34,9 @@ type Paso =
       desde: string | null;
       acuerdo: AcuerdoPendiente | null;
       semanas: SemanaPorRevisar[];
+      vacaciones: VacacionesPorConfirmar[];
     }
+  | { tipo: "vacaciones"; nombre: string; vacaciones: VacacionesPorConfirmar[]; objetando: boolean; aviso?: string }
   | {
       tipo: "semana";
       nombre: string;
@@ -64,6 +66,12 @@ const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "o
 const fechaCorta = (f: string) => `${Number(f.slice(8, 10))} ${MESES[Number(f.slice(5, 7)) - 1]}`;
 const nombreSemana = (lunes: string) => `del ${fechaCorta(lunes)} al ${fechaCorta(sumarDias(lunes, 6))}`;
 
+/** Vacaciones terminadas que la persona no ha confirmado (art. 784 fr. X LFT); el texto lo arma la base de datos. */
+interface VacacionesPorConfirmar {
+  id: string;
+  texto: string;
+}
+
 interface AcuerdoPendiente {
   id: string;
   version: number;
@@ -72,7 +80,7 @@ interface AcuerdoPendiente {
 }
 
 const INACTIVIDAD_MS = 20_000;
-const LECTURA_MS = 4 * 60_000; // acuerdo o semana: tiempo para leer con calma
+const LECTURA_MS = 4 * 60_000; // acuerdo, semana o vacaciones: tiempo para leer con calma
 const CONFIRMACION_MS = 4_000;
 // Ayuda «¿Cómo checo?»: tiempo para leerla; luego vuelve sola al teclado.
 const AYUDA_MS = 60_000;
@@ -256,7 +264,7 @@ export function Kiosco({
   useEffect(() => {
     if (temporizador.current) clearTimeout(temporizador.current);
     if (paso.tipo === "numero" && !numero) return;
-    const espera = paso.tipo === "listo" ? CONFIRMACION_MS : paso.tipo === "acuerdo" || paso.tipo === "semana" ? LECTURA_MS : paso.tipo === "ayuda" ? AYUDA_MS : INACTIVIDAD_MS;
+    const espera = paso.tipo === "listo" ? CONFIRMACION_MS : paso.tipo === "acuerdo" || paso.tipo === "semana" || paso.tipo === "vacaciones" ? LECTURA_MS : paso.tipo === "ayuda" ? AYUDA_MS : INACTIVIDAD_MS;
     temporizador.current = setTimeout(reiniciar, espera);
     return () => {
       if (temporizador.current) clearTimeout(temporizador.current);
@@ -285,6 +293,7 @@ export function Kiosco({
       desde?: string | null;
       acuerdoPendiente?: AcuerdoPendiente | null;
       semanasPorRevisar?: SemanaPorRevisar[];
+      vacacionesPorConfirmar?: VacacionesPorConfirmar[];
       error?: string;
       horaServidor?: string;
     };
@@ -307,7 +316,43 @@ export function Kiosco({
       desde: c.desde ?? null,
       acuerdo: c.acuerdoPendiente ?? null,
       semanas: c.semanasPorRevisar ?? [],
+      vacaciones: c.vacacionesPorConfirmar ?? [],
     });
+  }
+
+  /** Confirma u objeta el primer periodo de la lista; si quedan más, muestra el siguiente. */
+  async function responderVacaciones(nombre: string, vacaciones: VacacionesPorConfirmar[], respuesta: "confirma" | "objeta") {
+    if (enviando) return;
+    setEnviando(true);
+    const v = vacaciones[0]!;
+    try {
+      const r = await fetch("/api/kiosco/vacaciones", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ numero, pin, ausenciaId: v.id, respuesta, comentario }),
+      });
+      const c = (await r.json().catch(() => ({}))) as { error?: string };
+      if (!r.ok) {
+        setError(c.error ?? "No se pudo registrar tu respuesta.");
+        reiniciar();
+        return;
+      }
+      const hecho = respuesta === "confirma" ? "Vacaciones confirmadas." : "Tu respuesta se envió a tu empresa.";
+      const restantes = vacaciones.slice(1);
+      setComentario("");
+      if (restantes.length) {
+        setPaso({ tipo: "vacaciones", nombre, vacaciones: restantes, objetando: false, aviso: hecho });
+        return;
+      }
+      setPaso({ tipo: "listo", titulo: respuesta === "confirma" ? "Vacaciones confirmadas" : "Respuesta enviada", detalle: nombre });
+      setNumero("");
+      setPin("");
+    } catch {
+      setError("Sin conexión: tu respuesta no se envió. Intenta de nuevo con internet.");
+      reiniciar();
+    } finally {
+      setEnviando(false);
+    }
   }
 
   /** Muestra la primera semana pendiente de la lista, calculada en el servidor. */
@@ -504,6 +549,7 @@ export function Kiosco({
           <ul className="kiosco-ayuda-dudas">
             <li><strong>¿Aparece «Firmar mi acuerdo»?</strong> Tócalo, léelo con calma (tienes {LECTURA_MS / 60_000} minutos) y, si estás de acuerdo, fírmalo con tu PIN. Si tienes dudas, pregunta antes de firmar.</li>
             <li><strong>¿Aparece «Revisar mis horas»?</strong> Revisa la tabla y elige «Mis horas son correctas» o «Algo no es correcto». Es voluntario.</li>
+            <li><strong>¿Aparece «Confirmar mis vacaciones»?</strong> Si las disfrutaste en las fechas que dice, elige «Sí, las disfruté». Si no, «No es correcto» y explica qué.</li>
             {/* 5 intentos y 15 minutos: supabase/migrations/20261106000001_kiosco_pin.sql */}
             <li><strong>¿PIN incorrecto?</strong> Después de 5 intentos tu PIN se bloquea 15 minutos. Si lo olvidaste, pide uno nuevo a tu supervisor.</li>
             <li><strong>¿Sin internet?</strong> Checa normal: tu registro se guarda con la hora y se envía cuando vuelva la conexión.</li>
@@ -549,7 +595,7 @@ export function Kiosco({
             {paso.estado === "en_pausa" && (
               <button className="principal" disabled={enviando} onClick={() => checar("fin_pausa")}>Terminar pausa</button>
             )}
-            {(paso.acuerdo || paso.semanas.length > 0) && (
+            {(paso.acuerdo || paso.semanas.length > 0 || paso.vacaciones.length > 0) && (
               <ul className="kiosco-pendientes" aria-label="Tus pendientes">
                 {paso.acuerdo && (
                   <li>
@@ -571,6 +617,18 @@ export function Kiosco({
                       <span className="kiosco-pendiente-texto">
                         <strong>Revisar mis horas</strong>
                         <small>{paso.semanas.length === 1 ? "1 semana por revisar" : `${paso.semanas.length} semanas por revisar`}</small>
+                      </span>
+                    </button>
+                  </li>
+                )}
+                {paso.vacaciones.length > 0 && (
+                  <li>
+                    <button aria-label="Confirmar mis vacaciones"
+                      onClick={() => { setComentario(""); setPaso({ tipo: "vacaciones", nombre: paso.nombre, vacaciones: paso.vacaciones, objetando: false }); }}>
+                      <span className="kiosco-pendiente-icono" aria-hidden>🏖️</span>
+                      <span className="kiosco-pendiente-texto">
+                        <strong>Confirmar mis vacaciones</strong>
+                        <small>{paso.vacaciones.length === 1 ? "Dinos si las disfrutaste" : `${paso.vacaciones.length} periodos por confirmar`}</small>
                       </span>
                     </button>
                   </li>
@@ -644,6 +702,43 @@ export function Kiosco({
                 </div>
               )}
             </>
+          )}
+        </section>
+      )}
+
+      {paso.tipo === "vacaciones" && (
+        <section className="kiosco-paso">
+          {paso.aviso && <p className="mensaje mensaje-ok">{paso.aviso}</p>}
+          <h1>Mis vacaciones</h1>
+          <p className="ayuda">
+            {paso.nombre}
+            {paso.vacaciones.length > 1 && ` · te quedan ${paso.vacaciones.length} periodos por confirmar`}
+          </p>
+          <p className="texto-confirmacion">«{paso.vacaciones[0]!.texto}»</p>
+          {paso.objetando ? (
+            <div className="acciones">
+              <label>
+                ¿Qué no es correcto?
+                <textarea rows={3} maxLength={2000} value={comentario} onChange={(e) => setComentario(e.target.value)}
+                  placeholder="Por ejemplo: el lunes sí trabajé; regresé antes." />
+              </label>
+              <button className="principal" disabled={enviando || !comentario.trim()}
+                onClick={() => responderVacaciones(paso.nombre, paso.vacaciones, "objeta")}>
+                Enviar
+              </button>
+              <button className="enlace" onClick={() => setPaso({ ...paso, objetando: false })}>Volver</button>
+            </div>
+          ) : (
+            <div className="acciones">
+              <button className="principal" disabled={enviando} onClick={() => responderVacaciones(paso.nombre, paso.vacaciones, "confirma")}>
+                Sí, las disfruté
+              </button>
+              <button className="secundario" disabled={enviando} onClick={() => setPaso({ ...paso, objetando: true })}>
+                No es correcto
+              </button>
+              <p className="ayuda">Tu respuesta queda firmada con tu PIN y no se puede cambiar.</p>
+              <button className="enlace" onClick={reiniciar}>Ahora no</button>
+            </div>
           )}
         </section>
       )}

@@ -73,9 +73,12 @@ export interface RespuestaKiosco {
     | "SIN_ACUERDO"
     | "SEMANA"
     | "COMENTARIO"
-    | "RESUMEN";
+    | "RESUMEN"
+    | "VACACIONES";
   semanas_por_revisar?: SemanaPorRevisar[];
   acuerdo_pendiente?: { id: string; version: number; contenido: string; folio: string } | null;
+  /** Vacaciones terminadas sin confirmar (migración 20261219000001_ausencias.sql). */
+  vacaciones_por_confirmar?: { id: string; desde: string; hasta: string; dias: number; texto: string }[];
   error?: string;
   nombre?: string;
   duplicado?: boolean;

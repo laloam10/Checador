@@ -4,6 +4,7 @@ import { FormAccion } from "@/components/panel/FormAccion";
 import { calcularAlta, PrimerosPasos } from "@/components/panel/PrimerosPasos";
 import { estadosAcuerdosEmpresa } from "@/lib/acuerdosDatos";
 import { lunesDe, sumarDias } from "@/lib/datos";
+import { ETIQUETA_CORTA_AUSENCIA } from "@/lib/ausencias";
 import { horarioDeHoy, objecionesPendientes, presentesAhora, requierePanel, type ContextoPanel } from "@/lib/panel";
 import { verificarIntegridad } from "./acciones";
 import { fechaConDia, rangoFechas } from "@/lib/formato";
@@ -213,7 +214,7 @@ export default async function Tablero({ searchParams }: { searchParams: Promise<
         </ul>
       )}
 
-      {hoyHorario.conHorario > 0 && (
+      {(hoyHorario.conHorario > 0 || hoyHorario.ausentes.length > 0) && (
         <>
           <div className="seccion-cabecera">
             <h2>Frente al horario de hoy</h2>
@@ -225,8 +226,19 @@ export default async function Tablero({ searchParams }: { searchParams: Promise<
               alguien trabaja, le corresponde salario doble además del de ese día (art. 75).
             </p>
           )}
+          {hoyHorario.ausentes.length > 0 && (
+            <p className="ayuda ausentes-hoy">
+              <strong>Ausentes hoy:</strong>{" "}
+              {hoyHorario.ausentes.map((p, i) => (
+                <span key={p.trabajadorId}>
+                  {i > 0 && ", "}
+                  <Link href={`/panel/trabajadores/${p.trabajadorId}#vacaciones`}>{p.nombre}</Link> ({ETIQUETA_CORTA_AUSENCIA[p.tipo]})
+                </span>
+              ))}
+            </p>
+          )}
           {hoyHorario.tarde.length === 0 && hoyHorario.sinEntrada.length === 0 ? (
-            !hoyHorario.festivo && (
+            !hoyHorario.festivo && hoyHorario.conHorario > 0 && (
               <p className="vacio">Nadie ha llegado tarde y todos los turnos que ya empezaron tienen entrada.</p>
             )
           ) : (

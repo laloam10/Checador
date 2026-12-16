@@ -5,6 +5,7 @@ import { FormAccion } from "@/components/panel/FormAccion";
 import { CamposTrabajador } from "@/components/panel/CamposTrabajador";
 import { CabeceraTrabajador, type ResumenAcuerdo } from "@/components/panel/CabeceraTrabajador";
 import { SeccionAcuerdo } from "@/components/panel/SeccionAcuerdo";
+import { SeccionAusencias } from "@/components/panel/SeccionAusencias";
 import { estadoAcuerdo } from "@/lib/acuerdosDatos";
 import { fecha, fechaHora } from "@/lib/formato";
 import { horariosDeEmpresa } from "@/lib/horariosDatos";
@@ -99,6 +100,8 @@ export default async function FichaTrabajador({ params }: { params: Promise<{ id
       )}
 
       {acuerdo && <SeccionAcuerdo ctx={ctx} trabajadorId={t.id} gestor={gestor} e={acuerdo} />}
+
+      <SeccionAusencias ctx={ctx} trabajadorId={t.id} fechaIngreso={t.fecha_ingreso} activo={!t.fecha_baja} gestor={gestor} />
 
       {gestor && !t.fecha_baja && (
         <>

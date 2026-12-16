@@ -47,6 +47,7 @@ export async function POST(request: NextRequest) {
     desde: enCurso?.inicio.slice(11) ?? null,
     acuerdoPendiente: r.acuerdo_pendiente ?? null,
     semanasPorRevisar: r.semanas_por_revisar ?? [],
+    vacacionesPorConfirmar: (r.vacaciones_por_confirmar ?? []).map((v) => ({ id: v.id, texto: v.texto })),
     horaServidor: new Date().toISOString(),
   });
 }

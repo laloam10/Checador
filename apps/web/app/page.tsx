@@ -27,12 +27,13 @@ export default async function Inicio() {
     return <SinVinculo />;
   }
 
-  const [esEmpleador, { data: pendiente }, { horarios, predeterminado }, { data: asignado }, { data: acceso }] = await Promise.all([
+  const [esEmpleador, { data: pendiente }, { horarios, predeterminado }, { data: asignado }, { data: acceso }, { data: vacaciones }] = await Promise.all([
     membresiaPanel(supabase, userId).then(Boolean),
     supabase.rpc("acuerdo_pendiente", { p_trabajador: trabajador.id }).maybeSingle<{ version: number }>(),
     horariosDeEmpresa(supabase, trabajador.empresaId),
     supabase.from("trabajadores").select("horario_id, sin_horario_fijo").eq("id", trabajador.id).single(),
     supabase.rpc("mi_acceso"),
+    supabase.rpc("vacaciones_por_confirmar", { p_trabajador: trabajador.id }),
   ]);
   // Su horario de hoy, para que sepa qué espera su empresa (transparencia; no impide checar).
   const horario = asignado ? horarioEfectivo(asignado, horarios, predeterminado) : null;
@@ -71,6 +72,7 @@ export default async function Inicio() {
         pendientes={
           <Pendientes
             acuerdo={pendiente?.version ?? null}
+            vacaciones={((vacaciones ?? []) as { desde: string; hasta: string }[]).map((v) => ({ desde: v.desde, hasta: v.hasta }))}
             sugerirAcceso={(acceso as { al_salir?: string } | null)?.al_salir === "codigo"}
           />
         }

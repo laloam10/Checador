@@ -2,7 +2,10 @@ import "server-only";
 
 import { redirect } from "next/navigation";
 import { aHoraLocal, descansoObligatorioDe, programadoDe, reconstruirTurnos, retardoDe, type EstadoTrabajador } from "@checador/jornada";
+import type { TipoAusencia } from "./ausencias";
+import { ausenciasEnRango } from "./ausenciasDatos";
 import { filaAEvento, type FilaEvento } from "./datos";
+import { sumarDias as sumarDiasFecha } from "./fechas";
 import { aHorario, horarioEfectivo } from "./horarios";
 import { horariosDeEmpresa } from "./horariosDatos";
 import { crearClienteServidor, usuarioActual } from "./supabase/server";
@@ -108,6 +111,8 @@ export interface HorarioDeHoy {
   sinEntrada: { trabajadorId: string; nombre: string; programada: string }[];
   /** Hoy es día de descanso obligatorio (art. 74 LFT) donde trabaja alguien con horario: su motivo. */
   festivo: string | null;
+  /** Con una ausencia registrada hoy (vacaciones, incapacidad...): no se marcan sin entrada. */
+  ausentes: { trabajadorId: string; nombre: string; tipo: TipoAusencia }[];
 }
 
 /**
@@ -117,7 +122,8 @@ export interface HorarioDeHoy {
  */
 export async function horarioDeHoy(ctx: ContextoPanel): Promise<HorarioDeHoy> {
   const desde = new Date(Date.now() - 36 * 3600_000).toISOString();
-  const [{ horarios, predeterminado }, { data: trabajadores }, { data: eventos, error }] = await Promise.all([
+  const hoyEmpresa = aHoraLocal(new Date(), ctx.empresa.zonaHoraria).slice(0, 10);
+  const [{ horarios, predeterminado }, { data: trabajadores }, { data: eventos, error }, ausencias] = await Promise.all([
     horariosDeEmpresa(ctx.supabase, ctx.empresa.id),
     ctx.supabase
       .from("trabajadores")
@@ -130,22 +136,29 @@ export async function horarioDeHoy(ctx: ContextoPanel): Promise<HorarioDeHoy> {
       .eq("empresa_id", ctx.empresa.id)
       .or(`hora_efectiva.gte.${desde},hora_servidor.gte.${desde}`)
       .order("id"),
+    // ±1 día: cada centro puede tener su propia zona horaria; abajo se compara con la fecha de cada persona.
+    ausenciasEnRango(ctx.supabase, ctx.empresa.id, sumarDiasFecha(hoyEmpresa, -1), sumarDiasFecha(hoyEmpresa, 1)),
   ]);
   if (error) throw error;
-  const resultado: HorarioDeHoy = { conHorario: 0, tarde: [], sinEntrada: [], festivo: null };
-  if (!horarios.length) return resultado;
+  const resultado: HorarioDeHoy = { conHorario: 0, tarde: [], sinEntrada: [], festivo: null, ausentes: [] };
 
   const porTrabajador = new Map<string, FilaEvento[]>();
   for (const e of (eventos ?? []) as (FilaEvento & { trabajador_id: string })[]) {
     porTrabajador.set(e.trabajador_id, [...(porTrabajador.get(e.trabajador_id) ?? []), e]);
   }
   for (const t of trabajadores ?? []) {
-    const fila = horarioEfectivo(t, horarios, predeterminado);
-    if (!fila) continue;
-    resultado.conHorario++;
     const centro = (Array.isArray(t.centros_trabajo) ? t.centros_trabajo[0] : t.centros_trabajo) as { zona_horaria: string } | null;
     const zona = centro?.zona_horaria ?? ctx.empresa.zonaHoraria;
     const ahora = aHoraLocal(new Date(), zona);
+    const ausencia = ausencias.find((a) => a.trabajadorId === t.id && a.desde <= ahora.slice(0, 10) && a.hasta >= ahora.slice(0, 10));
+    if (ausencia) {
+      resultado.ausentes.push({ trabajadorId: t.id, nombre: t.nombre, tipo: ausencia.tipo });
+      continue;
+    }
+    if (!horarios.length) continue;
+    const fila = horarioEfectivo(t, horarios, predeterminado);
+    if (!fila) continue;
+    resultado.conHorario++;
     const horario = aHorario(fila);
     const festivo = descansoObligatorioDe(ahora.slice(0, 10));
     if (festivo) {
@@ -170,6 +183,7 @@ export async function horarioDeHoy(ctx: ContextoPanel): Promise<HorarioDeHoy> {
   const porNombre = (a: { nombre: string }, b: { nombre: string }) => a.nombre.localeCompare(b.nombre, "es");
   resultado.tarde.sort(porNombre);
   resultado.sinEntrada.sort(porNombre);
+  resultado.ausentes.sort(porNombre);
   return resultado;
 }
 
