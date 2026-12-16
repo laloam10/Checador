@@ -60,6 +60,12 @@ select tests.afirmar(
       and position('certifica' in lower(c->>'text')) = 0
    from (select :'correo'::jsonb as c) x),
   'cita el fundamento del acuerdo y no promete cumplimiento garantizado ni certificación');
+select tests.afirmar(
+  (select position('https://checador.jemba.mx/panel/configuracion#avisos' in c->>'html') > 0
+      and position('https://checador.jemba.mx/panel/configuracion#avisos' in c->>'text') > 0
+      and position('Viene apagado.' in c->>'text') > 0
+   from (select :'correo'::jsonb as c) x),
+  'menciona el reporte por correo (apagado) con enlace a Configuración → Avisos');
 
 begin;
 -- Simulación de Vault y pg_net.
