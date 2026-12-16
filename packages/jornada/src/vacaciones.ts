@@ -14,6 +14,7 @@
  * un anticipo del periodo siguiente. Checador no calcula el pago ni la prima vacacional (art. 80).
  */
 import { descansoObligatorioDe } from "./festivos";
+import { pasoRotacion } from "./rotacion";
 import type { Horario } from "./horario";
 import { diaSemana, fechaAMinutos, sumarDias } from "./tiempo";
 import type { FechaLocal } from "./tipos";
@@ -49,6 +50,8 @@ export interface DatosLaborables {
   /** 0 = domingo. */
   diaDescanso: number;
   diasDescansoAdicionales?: readonly number[];
+  /** Rotación semanal: el horario de cada fecha es el de su semana (sustituye a `horario`). */
+  rotacion?: { inicio: FechaLocal; horarios: readonly (Pick<Horario, "dias"> | null)[] } | null;
 }
 
 /** Si la persona trabaja normalmente ese día: no es su descanso, ni un descanso obligatorio, y su horario lo incluye. */
@@ -56,7 +59,8 @@ export function esDiaLaborable(fecha: FechaLocal, d: DatosLaborables): boolean {
   const dow = diaSemana(fecha);
   if (dow === d.diaDescanso || d.diasDescansoAdicionales?.includes(dow)) return false;
   if (esFestivo(fecha)) return false;
-  return d.horario ? d.horario.dias[String(dow)] !== undefined : true;
+  const horario = d.rotacion ? d.rotacion.horarios[pasoRotacion(d.rotacion, fecha)] ?? null : d.horario;
+  return horario ? horario.dias[String(dow)] !== undefined : true;
 }
 
 /** Días laborables de la persona entre dos fechas, ambas incluidas. */

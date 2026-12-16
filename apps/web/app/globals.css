@@ -824,6 +824,9 @@ a.pendiente:hover, .pendiente a:hover { background: rgb(47 110 16 / 0.04); }
 .indice-secciones a:hover { border-color: var(--marca); background: var(--marca-claro); }
 h2[id] { scroll-margin-top: 1rem; }
 .panel-grupos .form-horario { border: none; box-shadow: none; padding: 0; margin: 0.6rem 0 0; background: none; }
+.panel-grupos .form-rotacion { border: none; box-shadow: none; padding: 0; margin: 0.6rem 0 0; background: none; }
+.pasos-rotacion { list-style: none; padding: 0; margin: 0.5rem 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.5rem 0.75rem; }
+.pasos-rotacion label { display: flex; flex-direction: column; gap: 0.2rem; }
 .panel-grupos .horarios { margin: 0; }
 .horarios li > details { padding: 0; overflow: hidden; }
 .horarios summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.15rem 1rem; padding: 0.75rem 0.9rem; cursor: pointer; list-style: none; }

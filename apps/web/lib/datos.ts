@@ -2,6 +2,7 @@ import "server-only";
 
 import {
   calcularSemana,
+  pasoRotacion,
   reconstruirTurnos,
   type ConfigTrabajador,
   type DiaSemana,
@@ -31,6 +32,29 @@ export interface Trabajador {
   /** El kiosco de su centro muestra un QR para verificar la checada. */
   qrCentro: boolean;
   config: ConfigTrabajador;
+  /** Rotación semanal (20261221000001_rotaciones.sql): la jornada pactada cambia por semana. */
+  rotacion: RotacionPactada | null;
+}
+
+/** Copia de la rotación guardada en la persona por la base: horarios y jornada de cada paso. */
+export interface RotacionPactada {
+  rotacionId: string;
+  inicio: string;
+  horarios: string[];
+  jornadas: (Record<string, number> | null)[];
+}
+
+export function rotacionDe(x: unknown): RotacionPactada | null {
+  const r = x as { rotacion_id?: string; inicio?: string; horarios?: string[]; jornadas?: (Record<string, number> | null)[] } | null;
+  if (!r?.inicio || !Array.isArray(r.horarios) || !r.horarios.length || !r.rotacion_id) return null;
+  return { rotacionId: r.rotacion_id, inicio: r.inicio, horarios: r.horarios, jornadas: r.jornadas ?? [] };
+}
+
+/** Configuración del motor para la semana que empieza en `lunes`: con rotación, la jornada de ese paso. */
+export function configDeSemana(t: Pick<Trabajador, "config" | "rotacion">, lunes: string): ConfigTrabajador {
+  if (!t.rotacion) return t.config;
+  const jornada = t.rotacion.jornadas[pasoRotacion(t.rotacion, lunes)] ?? null;
+  return configDe(t.config.diaDescanso, jornada, t.config.diasDescansoAdicionales ?? []);
 }
 
 /** Fila completa de la bitácora (lo que necesita el panel). */
@@ -48,7 +72,7 @@ export interface FilaEvento {
 
 const COLUMNAS_EVENTO = "id, tipo, origen, hora_efectiva, hora_servidor, puede_salir, corrige_evento_id, diferido, motivo";
 const SELECT_TRABAJADOR =
-  "id, empresa_id, nombre, dia_descanso, dias_descanso_adicionales, jornada_pactada_min, empresas(razon_social, aviso_privacidad_url), centros_trabajo(nombre, zona_horaria, ubicacion_celular, qr_kiosco)";
+  "id, empresa_id, nombre, dia_descanso, dias_descanso_adicionales, jornada_pactada_min, rotacion_pactada, empresas(razon_social, aviso_privacidad_url), centros_trabajo(nombre, zona_horaria, ubicacion_celular, qr_kiosco)";
 
 interface FilaTrabajador {
   id: string;
@@ -57,6 +81,7 @@ interface FilaTrabajador {
   dia_descanso: number;
   dias_descanso_adicionales: number[] | null;
   jornada_pactada_min: unknown;
+  rotacion_pactada: unknown;
   empresas: unknown;
   centros_trabajo: unknown;
 }
@@ -89,6 +114,7 @@ function filaATrabajador(t: FilaTrabajador): Trabajador {
     ubicacionCelular: centro?.ubicacion_celular ?? false,
     qrCentro: centro?.qr_kiosco ?? false,
     config,
+    rotacion: rotacionDe(t.rotacion_pactada),
   };
 }
 
@@ -214,7 +240,7 @@ export async function semanaDeTrabajador(
  */
 export function calcularSemanaDesdeFilas(
   filas: FilaEvento[],
-  trabajador: Pick<Trabajador, "zonaHoraria" | "config">,
+  trabajador: Pick<Trabajador, "zonaHoraria" | "config"> & { rotacion?: RotacionPactada | null },
   lunes: string,
 ): SemanaTrabajador {
   const reconstruccion = reconstruirTurnos(filas.map(filaAEvento), trabajador.zonaHoraria);
@@ -223,7 +249,7 @@ export function calcularSemanaDesdeFilas(
     const f = t.inicio.slice(0, 10);
     return f >= lunes && f < domingoSiguiente;
   });
-  const semana = calcularSemana(lunes, turnos, trabajador.config);
+  const semana = calcularSemana(lunes, turnos, configDeSemana({ config: trabajador.config, rotacion: trabajador.rotacion ?? null }, lunes));
   const incidencias = incidenciasDeLaSemana(reconstruccion.incidencias, filas, trabajador.zonaHoraria, lunes);
   return {
     filas,

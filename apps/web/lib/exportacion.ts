@@ -14,7 +14,7 @@ import { folio } from "./acuerdo";
 import { CODIGO_AUSENCIA, diasConAusencia, diasPorTipo, estadoVacaciones, TIPOS_AUSENCIA, type Ausencia } from "./ausencias";
 import { ausenciasDe, datosLaborablesDe } from "./ausenciasDatos";
 import { acuerdosDe, firmaDe, MODALIDAD } from "./acuerdosDatos";
-import { cargarFilasEventos, filaAEvento, trabajadorPorId, type FilaEvento, type Trabajador } from "./datos";
+import { cargarFilasEventos, configDeSemana, filaAEvento, trabajadorPorId, type FilaEvento, type Trabajador } from "./datos";
 import { sumarDias } from "./fechas";
 import type { crearClienteServidor } from "./supabase/server";
 import { fechaHoraNumerica } from "./formato";
@@ -118,7 +118,7 @@ export async function datosTrabajador(
     const turnos = r.turnos.filter((t) => t.inicio.slice(0, 10) >= lunes && t.inicio.slice(0, 10) <= domingo);
     const c = (conformidades ?? []).find((x) => x.periodo_inicio === lunes) ?? null;
     const acuerdo = [...versiones].reverse().find((v) => v.vigenteDesde && v.vigenteDesde <= domingo) ?? null;
-    const resultado = calcularSemana(lunes, turnos, trabajador.config);
+    const resultado = calcularSemana(lunes, turnos, configDeSemana(trabajador, lunes));
     semanas.push({
       lunes,
       resultado,

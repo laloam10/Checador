@@ -3,7 +3,8 @@ import { FormAccion } from "@/components/panel/FormAccion";
 import { Plegable } from "@/components/panel/Plegable";
 import { CamposTrabajador } from "@/components/panel/CamposTrabajador";
 import { estadoAcuerdo, estadosAcuerdosEmpresa, type ClaveEstado } from "@/lib/acuerdosDatos";
-import { horariosDeEmpresa } from "@/lib/horariosDatos";
+import { horariosDeEmpresa, rotacionesDeEmpresa } from "@/lib/horariosDatos";
+import type { RotacionFila } from "@/lib/rotaciones";
 import { esGestor, requierePanel } from "@/lib/panel";
 import { generarAcuerdosPendientes, guardarTrabajador, importarTrabajadores } from "../acciones";
 import { TextoAcuerdo } from "@/components/TextoAcuerdo";
@@ -54,12 +55,13 @@ export default async function Trabajadores({
     .eq("empresa_id", ctx.empresa.id)
     .order("nombre");
   if (!bajas) consulta = consulta.is("fecha_baja", null);
-  const [{ data: trabajadores }, { data: centros }, { data: conPin }, estados, { horarios, predeterminado }] = await Promise.all([
+  const [{ data: trabajadores }, { data: centros }, { data: conPin }, estados, { horarios, predeterminado }, rotaciones] = await Promise.all([
     consulta,
     ctx.supabase.from("centros_trabajo").select("id, nombre").eq("empresa_id", ctx.empresa.id).order("nombre"),
     ctx.supabase.rpc("trabajadores_con_pin", { p_empresa: ctx.empresa.id }),
     estadosAcuerdosEmpresa(ctx.supabase, ctx.empresa.id),
     horariosDeEmpresa(ctx.supabase, ctx.empresa.id),
+    rotacionesDeEmpresa(ctx.supabase, ctx.empresa.id),
   ]);
   const pines = new Set((conPin ?? []) as string[]);
   const acuerdoDe = new Map(estados.map((e) => [e.trabajadorId, e.clave]));
@@ -85,7 +87,7 @@ export default async function Trabajadores({
         <h1>Trabajadores</h1>
         {todos.length > 0 && <p className="ayuda">{todos.filter((t) => !t.fecha_baja).length} activas</p>}
       </div>
-      {esGestor(ctx.rol) && <SeccionAlta abierta={todos.length === 0} centros={centros ?? []} horarios={horarios} predeterminado={predeterminado} />}
+      {esGestor(ctx.rol) && <SeccionAlta abierta={todos.length === 0} centros={centros ?? []} horarios={horarios} rotaciones={rotaciones} predeterminado={predeterminado} />}
       {todos.length > 0 && (
         <form className="filtros filtros-trabajadores" role="search" method="get">
           <label className="filtro-busqueda">
@@ -206,10 +208,11 @@ export default async function Trabajadores({
 }
 
 /** Alta de personas: plegada detrás de «Agregar persona» (abierta mientras no haya nadie). */
-function SeccionAlta({ abierta, centros, horarios, predeterminado }: {
+function SeccionAlta({ abierta, centros, horarios, rotaciones, predeterminado }: {
   abierta: boolean;
   centros: { id: string; nombre: string }[];
   horarios: Awaited<ReturnType<typeof horariosDeEmpresa>>["horarios"];
+  rotaciones: RotacionFila[];
   predeterminado: string | null;
 }) {
   if (centros.length === 0) {
@@ -220,7 +223,7 @@ function SeccionAlta({ abierta, centros, horarios, predeterminado }: {
       <div className="alta-cuerpo">
         <h2>Dar de alta</h2>
         <FormAccion accion={guardarTrabajador} boton="Dar de alta">
-          <CamposTrabajador centros={centros} horarios={horarios} predeterminado={predeterminado} />
+          <CamposTrabajador centros={centros} horarios={horarios} rotaciones={rotaciones} predeterminado={predeterminado} />
         </FormAccion>
         <details className="alta-masiva" id="alta-masiva">
           <summary>¿Son muchas? Dar de alta a varias personas desde Excel</summary>

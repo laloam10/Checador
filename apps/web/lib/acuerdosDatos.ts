@@ -32,7 +32,7 @@ export const MODALIDAD: Record<Firma["modalidad"], string> = {
 };
 
 const SELECT_DATOS =
-  "id, empresa_id, nombre, numero_empleado, curp, email, telefono, dia_descanso, dias_descanso_adicionales, jornada_pactada_min, empresas(razon_social, rfc), centros_trabajo(nombre, direccion, pausa_puede_salir, zona_horaria, ubicacion_celular, ubicacion_kiosco, qr_kiosco)";
+  "id, empresa_id, nombre, numero_empleado, curp, email, telefono, dia_descanso, dias_descanso_adicionales, jornada_pactada_min, sin_horario_fijo, rotacion_pactada, empresas(razon_social, rfc), centros_trabajo(nombre, direccion, pausa_puede_salir, zona_horaria, ubicacion_celular, ubicacion_kiosco, qr_kiosco)";
 
 type FilaDatos = {
   id: string;
@@ -45,9 +45,18 @@ type FilaDatos = {
   dia_descanso: number;
   dias_descanso_adicionales: number[] | null;
   jornada_pactada_min: unknown;
+  sin_horario_fijo: boolean;
+  rotacion_pactada: unknown;
   empresas: unknown;
   centros_trabajo: unknown;
 };
+
+/** Rotación semanal guardada por la base (20261221000001_rotaciones.sql), sin los identificadores. */
+function rotacionDelAcuerdo(data: FilaDatos): NonNullable<DatosAcuerdo["trabajador"]["rotacion"]> | null {
+  const r = data.rotacion_pactada as { inicio?: string; jornadas?: (Record<string, number> | null)[] } | null;
+  if (data.sin_horario_fijo || !r?.inicio || !r.jornadas?.length) return null;
+  return { inicio: r.inicio, jornadas: r.jornadas };
+}
 
 /** Convierte una fila de trabajador en los datos con que se genera el texto del acuerdo. */
 function construirDatos(data: FilaDatos) {
@@ -91,6 +100,7 @@ function construirDatos(data: FilaDatos) {
         diaDescanso: data.dia_descanso,
         diasDescansoAdicionales: data.dias_descanso_adicionales ?? [],
         jornadaPactadaMin: data.jornada_pactada_min as Record<string, number> | null,
+        rotacion: rotacionDelAcuerdo(data),
       },
     }),
   };

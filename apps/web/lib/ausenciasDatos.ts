@@ -70,12 +70,19 @@ export function saldoDe(fechaIngreso: string, hoy: string, ausencias: Ausencia[]
 export async function datosLaborablesDe(supabase: Cliente, trabajadorId: string): Promise<(DatosLaborables & { fechaIngreso: string; fechaBaja: string | null }) | null> {
   const { data: t } = await supabase
     .from("trabajadores")
-    .select("empresa_id, horario_id, sin_horario_fijo, dia_descanso, dias_descanso_adicionales, fecha_ingreso, fecha_baja")
+    .select("empresa_id, horario_id, sin_horario_fijo, rotacion_pactada, dia_descanso, dias_descanso_adicionales, fecha_ingreso, fecha_baja")
     .eq("id", trabajadorId)
     .maybeSingle();
   if (!t) return null;
   let horario: DatosLaborables["horario"] = null;
-  if (!t.sin_horario_fijo) {
+  let rotacion: DatosLaborables["rotacion"] = null;
+  const r = t.rotacion_pactada as { inicio?: string; horarios?: string[] } | null;
+  if (!t.sin_horario_fijo && r?.inicio && r.horarios?.length) {
+    // Rotación semanal: cada semana aplica un horario distinto (ver 20261221000001_rotaciones.sql).
+    const { data: hs } = await supabase.from("horarios").select("id, dias").in("id", r.horarios);
+    const porId = new Map((hs ?? []).map((h) => [h.id as string, { dias: h.dias as Horario["dias"] }]));
+    rotacion = { inicio: r.inicio, horarios: r.horarios.map((id) => porId.get(id) ?? null) };
+  } else if (!t.sin_horario_fijo) {
     let horarioId = t.horario_id as string | null;
     if (!horarioId) {
       const { data: e } = await supabase.from("empresas").select("horario_predeterminado").eq("id", t.empresa_id).maybeSingle();
@@ -88,6 +95,7 @@ export async function datosLaborablesDe(supabase: Cliente, trabajadorId: string)
   }
   return {
     horario,
+    rotacion,
     diaDescanso: t.dia_descanso,
     diasDescansoAdicionales: (t.dias_descanso_adicionales as number[] | null) ?? [],
     fechaIngreso: t.fecha_ingreso,

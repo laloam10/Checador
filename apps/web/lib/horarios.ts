@@ -6,7 +6,7 @@
  * tiempo extra (por duración, arts. 66 a 68) ni bloquea checadas. Ver la migración
  * 20261126000001_horarios.sql.
  */
-import { duracionTramo, type Horario, type TramoHorario } from "@checador/jornada";
+import { duracionTramo, pasoRotacion, type Horario, type TramoHorario } from "@checador/jornada";
 
 export interface HorarioFila {
   id: string;
@@ -22,14 +22,21 @@ export const DIAS_LARGOS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves"
 
 export const aHorario = (f: Pick<HorarioFila, "dias" | "tolerancia_min">): Horario => ({ dias: f.dias, toleranciaMin: f.tolerancia_min });
 
-/** Horario que aplica a una persona: el suyo, si no el de la empresa; ninguno si es "sin horario fijo". */
+/**
+ * Horario que aplica a una persona en `fecha`: el de la semana de su rotación, el suyo o el de la
+ * empresa; ninguno si es "sin horario fijo". Misma regla que `_horario_en` en SQL.
+ */
 export function horarioEfectivo(
-  t: { horario_id: string | null; sin_horario_fijo: boolean },
+  t: { horario_id: string | null; sin_horario_fijo: boolean; rotacion_pactada?: unknown },
   horarios: HorarioFila[],
   predeterminado: string | null,
+  fecha: string,
 ): HorarioFila | null {
   if (t.sin_horario_fijo) return null;
-  const id = t.horario_id ?? predeterminado;
+  const r = t.rotacion_pactada as { inicio?: string; horarios?: string[] } | null | undefined;
+  const id = r?.inicio && r.horarios?.length
+    ? r.horarios[pasoRotacion({ inicio: r.inicio, horarios: r.horarios }, fecha)]
+    : t.horario_id ?? predeterminado;
   return horarios.find((h) => h.id === id) ?? null;
 }
 

@@ -42,6 +42,12 @@ export interface DatosAcuerdo {
     /** Descansos adicionales pactados; si no hay, el texto es idéntico al de antes (no desactualiza acuerdos). */
     diasDescansoAdicionales?: number[];
     jornadaPactadaMin: Record<string, number> | null;
+    /**
+     * Rotación semanal de horarios (migración 20261221000001_rotaciones.sql): la jornada de cada
+     * semana del ciclo, en orden, y el lunes en que empieza la primera. Sin ella, el texto es
+     * idéntico al de antes (no desactualiza acuerdos).
+     */
+    rotacion?: { inicio: string; jornadas: (Record<string, number> | null)[] } | null;
   };
 }
 
@@ -83,6 +89,26 @@ function horas(min: number) {
   return m ? `${h} h ${m} min` : `${h} h`;
 }
 
+/** "lunes: 8 h; martes: 8 h" (en orden lunes→domingo); null si no hay jornada pactada. */
+function distribucion(j: Record<string, number> | null | undefined): string | null {
+  if (!j || !Object.keys(j).length) return null;
+  return [1, 2, 3, 4, 5, 6, 0]
+    .filter((dia) => j[String(dia)] != null)
+    .map((dia) => `${DIAS[dia]}: ${horas(j[String(dia)]!)}`)
+    .join("; ");
+}
+
+/**
+ * Rotación semanal (art. 58: las partes fijan la duración de la jornada; aquí, una distribución
+ * por cada semana del ciclo). Interpretación 16 de packages/jornada/README.md.
+ */
+function textoRotacion(r: { inicio: string; jornadas: (Record<string, number> | null)[] }): string {
+  const semanas = r.jornadas
+    .map((j, i) => `semana ${i + 1}, ${distribucion(j) ?? "sin jornada pactada"}`)
+    .join("; ");
+  return `La persona trabajadora rota de horario cada semana. Las partes acuerdan la siguiente distribución de la jornada ordinaria de cada semana del ciclo (artículo 58 de la Ley Federal del Trabajo), a partir de la semana que inicia el lunes ${fechaLarga(r.inicio)} y repitiéndose en el mismo orden al terminar el ciclo: ${semanas}.`;
+}
+
 function fechaLarga(fecha: string) {
   const [a, m, d] = fecha.split("-").map(Number) as [number, number, number];
   const meses = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
@@ -117,12 +143,7 @@ export function generarTextoAcuerdo(d: DatosAcuerdo): string {
   }
   if (!metodos.length) metodos.push("a) Captura en el sistema por parte de la persona empleadora, con el motivo de cada registro.");
 
-  const pactada = t.jornadaPactadaMin && Object.keys(t.jornadaPactadaMin).length
-    ? [1, 2, 3, 4, 5, 6, 0]
-        .filter((dia) => t.jornadaPactadaMin![String(dia)] != null)
-        .map((dia) => `${DIAS[dia]}: ${horas(t.jornadaPactadaMin![String(dia)]!)}`)
-        .join("; ")
-    : null;
+  const pactada = distribucion(t.jornadaPactadaMin);
 
   return `ACUERDO PARA EL REGISTRO ELECTRÓNICO DE LA JORNADA DE TRABAJO
 Versión ${d.version} · Plantilla ${PLANTILLA_VERSION} · ${fechaLarga(d.fecha)}
@@ -137,7 +158,9 @@ SEGUNDA. Método de registro. La jornada se registrará en el sistema electróni
 ${metodos.join("\n")}
 Se registran el inicio y el fin de la jornada y de las pausas. La hora de cada registro la fija el servidor del sistema. Cuando un registro se haga sin conexión a internet, se conservarán tanto la hora del dispositivo como la hora en que llegó al servidor, y el registro quedará identificado como hecho sin conexión.
 
-TERCERA. Jornada. ${pactada
+TERCERA. Jornada. ${t.rotacion?.jornadas.length
+    ? textoRotacion(t.rotacion)
+    : pactada
     ? `Las partes acuerdan la siguiente distribución de la jornada ordinaria (artículo 58 de la Ley Federal del Trabajo): ${pactada}.`
     : "La jornada ordinaria diaria será la prevista en el artículo 61 de la Ley Federal del Trabajo según su tipo (diurna, nocturna o mixta)."} En ningún caso la jornada ordinaria excederá el máximo semanal vigente conforme a la ley y a sus disposiciones transitorias. El día de descanso semanal será el ${DIAS[t.diaDescanso]}${adicionales(t.diasDescansoAdicionales)}.
 

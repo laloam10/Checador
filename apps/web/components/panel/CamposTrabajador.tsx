@@ -1,4 +1,5 @@
 import type { HorarioFila } from "@/lib/horarios";
+import type { RotacionFila } from "@/lib/rotaciones";
 import { whatsappDisponible } from "@/lib/disponibilidad";
 
 const DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
@@ -16,6 +17,7 @@ export interface DatosTrabajador {
   dias_descanso_adicionales?: number[] | null;
   jornada_pactada_min?: Record<string, number> | null;
   horario_id?: string | null;
+  rotacion_id?: string | null;
   sin_horario_fijo?: boolean;
 }
 
@@ -23,11 +25,13 @@ export function CamposTrabajador({
   t,
   centros,
   horarios = [],
+  rotaciones = [],
   predeterminado = null,
 }: {
   t?: DatosTrabajador;
   centros: { id: string; nombre: string }[];
   horarios?: HorarioFila[];
+  rotaciones?: RotacionFila[];
   predeterminado?: string | null;
 }) {
   const whatsapp = whatsappDisponible();
@@ -39,14 +43,25 @@ export function CamposTrabajador({
   const selectorHorario = horarios.length > 0 ? (
     <label>
       Horario
-      <select name="horario" defaultValue={t?.sin_horario_fijo ? "sin" : (t?.horario_id ?? "")}>
+      <select name="horario" defaultValue={t?.sin_horario_fijo ? "sin" : t?.rotacion_id ? `rot:${t.rotacion_id}` : (t?.horario_id ?? "")}>
         {deEmpresa ? (
           <option value="">De la empresa ({deEmpresa.nombre})</option>
         ) : (
           <option value="" data-manual="">Sin horario</option>
         )}
-        {horarios.map((h) => <option key={h.id} value={h.id}>{h.nombre}</option>)}
-        <option value="sin" data-manual="">Sin horario fijo (rota turnos)</option>
+        {rotaciones.length > 0 ? (
+          <>
+            <optgroup label="Horarios">
+              {horarios.map((h) => <option key={h.id} value={h.id}>{h.nombre}</option>)}
+            </optgroup>
+            <optgroup label="Rotación semanal">
+              {rotaciones.map((r) => <option key={r.id} value={`rot:${r.id}`}>{r.nombre}</option>)}
+            </optgroup>
+          </>
+        ) : (
+          horarios.map((h) => <option key={h.id} value={h.id}>{h.nombre}</option>)
+        )}
+        <option value="sin" data-manual="">Sin horario fijo (turnos variables)</option>
       </select>
     </label>
   ) : (

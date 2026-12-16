@@ -415,6 +415,20 @@ select a.empresa_id, count(*) from public.ausencias a
  group by 1;
 ```
 
+### 1.13 quater Rotación semanal de horarios
+
+En *Configuración → Horarios → Rotación semanal* (migración `20261221000001_rotaciones.sql`; aparece cuando la empresa
+tiene al menos dos horarios) el propietario o un administrador arma una rotación: el horario de cada semana, en orden
+(2 a 6), y la semana en que empieza. Se asigna en la ficha de cada persona, en el mismo selector de horario. No configura
+nada externo.
+
+- La base guarda en la persona la jornada pactada de cada semana del ciclo (`trabajadores.rotacion_pactada`), así el
+  panel, la exportación, el kiosco y WhatsApp usan la misma cifra. El descanso semanal no rota.
+- Un horario que es parte de una rotación no se puede borrar, ni una rotación que alguien tiene asignada (también
+  personas dadas de baja).
+- Cambiar una rotación recalcula la jornada de quien la tiene y deja desactualizados sus acuerdos si cambia el texto
+  (interpretación 16 en `packages/jornada/README.md`).
+
 ### 1.14 Cobro con Stripe (suscripción)
 
 Precio escalonado por persona activa y fases en `docs/cobro.md`. La app crea la sesión de pago de Stripe, el portal del

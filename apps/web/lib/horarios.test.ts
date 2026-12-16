@@ -34,9 +34,20 @@ describe("horarios", () => {
   });
   it("horario efectivo: el propio, el de la empresa o ninguno", () => {
     const hs = [{ id: "a" }, { id: "b" }] as HorarioFila[];
-    expect(horarioEfectivo({ horario_id: "b", sin_horario_fijo: false }, hs, "a")?.id).toBe("b");
-    expect(horarioEfectivo({ horario_id: null, sin_horario_fijo: false }, hs, "a")?.id).toBe("a");
-    expect(horarioEfectivo({ horario_id: null, sin_horario_fijo: true }, hs, "a")).toBeNull();
-    expect(horarioEfectivo({ horario_id: null, sin_horario_fijo: false }, hs, null)).toBeNull();
+    const f = "2026-12-16";
+    expect(horarioEfectivo({ horario_id: "b", sin_horario_fijo: false }, hs, "a", f)?.id).toBe("b");
+    expect(horarioEfectivo({ horario_id: null, sin_horario_fijo: false }, hs, "a", f)?.id).toBe("a");
+    expect(horarioEfectivo({ horario_id: null, sin_horario_fijo: true }, hs, "a", f)).toBeNull();
+    expect(horarioEfectivo({ horario_id: null, sin_horario_fijo: false }, hs, null, f)).toBeNull();
+  });
+  it("horario efectivo con rotación semanal: el de la semana de la fecha", () => {
+    const hs = [{ id: "a" }, { id: "b" }, { id: "c" }] as HorarioFila[];
+    const t = { horario_id: null, sin_horario_fijo: false, rotacion_pactada: { inicio: "2026-12-07", horarios: ["b", "c"] } };
+    expect(horarioEfectivo(t, hs, "a", "2026-12-07")?.id).toBe("b");
+    expect(horarioEfectivo(t, hs, "a", "2026-12-13")?.id).toBe("b"); // domingo: misma semana
+    expect(horarioEfectivo(t, hs, "a", "2026-12-16")?.id).toBe("c");
+    expect(horarioEfectivo(t, hs, "a", "2026-12-21")?.id).toBe("b");
+    expect(horarioEfectivo(t, hs, "a", "2026-11-30")?.id).toBe("c"); // antes del inicio también alterna
+    expect(horarioEfectivo({ ...t, sin_horario_fijo: true }, hs, "a", "2026-12-07")).toBeNull();
   });
 });

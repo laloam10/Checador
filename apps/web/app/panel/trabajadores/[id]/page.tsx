@@ -8,7 +8,8 @@ import { SeccionAcuerdo } from "@/components/panel/SeccionAcuerdo";
 import { SeccionAusencias } from "@/components/panel/SeccionAusencias";
 import { estadoAcuerdo } from "@/lib/acuerdosDatos";
 import { fecha, fechaHora } from "@/lib/formato";
-import { horariosDeEmpresa } from "@/lib/horariosDatos";
+import { horariosDeEmpresa, rotacionesDeEmpresa } from "@/lib/horariosDatos";
+import { semanaDeRotacion } from "@/lib/rotaciones";
 import { esGestor, requierePanel } from "@/lib/panel";
 import { asignarPin, darDeBaja, generarCodigoWhatsApp, guardarTrabajador, revertirBaja } from "../../acciones";
 import { ABRIR_PDF, MANUAL } from "@/lib/manual";
@@ -17,10 +18,10 @@ import { whatsappDisponible } from "@/lib/disponibilidad";
 export default async function FichaTrabajador({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const ctx = await requierePanel();
-  const [{ data: t }, { data: centros }, { data: conPin }, { data: historial }, { horarios, predeterminado }] = await Promise.all([
+  const [{ data: t }, { data: centros }, { data: conPin }, { data: historial }, { horarios, predeterminado }, rotaciones] = await Promise.all([
     ctx.supabase
       .from("trabajadores")
-      .select("id, nombre, numero_empleado, email, telefono, telefono_verificado_en, curp, user_id, horario_id, sin_horario_fijo, centro_trabajo_id, fecha_ingreso, fecha_baja, dia_descanso, dias_descanso_adicionales, jornada_pactada_min")
+      .select("id, nombre, numero_empleado, email, telefono, telefono_verificado_en, curp, user_id, horario_id, rotacion_id, sin_horario_fijo, centro_trabajo_id, fecha_ingreso, fecha_baja, dia_descanso, dias_descanso_adicionales, jornada_pactada_min")
       .eq("id", id)
       .eq("empresa_id", ctx.empresa.id)
       .maybeSingle(),
@@ -32,6 +33,7 @@ export default async function FichaTrabajador({ params }: { params: Promise<{ id
       .eq("trabajador_id", id)
       .order("id"),
     horariosDeEmpresa(ctx.supabase, ctx.empresa.id),
+    rotacionesDeEmpresa(ctx.supabase, ctx.empresa.id),
   ]);
   if (!t) notFound();
   const gestor = esGestor(ctx.rol);
@@ -45,9 +47,13 @@ export default async function FichaTrabajador({ params }: { params: Promise<{ id
     version: (acuerdo.pendiente ?? acuerdo.vigente)?.version ?? null,
   };
   const horarioId = t.horario_id ?? predeterminado;
+  const rotacion = rotaciones.find((r) => r.id === t.rotacion_id);
+  const semana = rotacion && semanaDeRotacion(rotacion, aHoraLocal(new Date(), ctx.empresa.zonaHoraria).slice(0, 10));
   const horario = t.sin_horario_fijo
     ? "Sin horario fijo"
-    : horarios.find((h) => h.id === horarioId)?.nombre ? `Horario ${horarios.find((h) => h.id === horarioId)!.nombre}` : "Sin horario";
+    : rotacion && semana
+      ? `Rotación ${rotacion.nombre} · esta semana: ${horarios.find((h) => h.id === semana.horarioId)?.nombre ?? "—"}`
+      : horarios.find((h) => h.id === horarioId)?.nombre ? `Horario ${horarios.find((h) => h.id === horarioId)!.nombre}` : "Sin horario";
 
   return (
     <>
@@ -107,7 +113,7 @@ export default async function FichaTrabajador({ params }: { params: Promise<{ id
         <>
           <h2 id="datos">Datos</h2>
           <FormAccion accion={guardarTrabajador} boton="Guardar cambios">
-            <CamposTrabajador centros={centros ?? []} horarios={horarios} predeterminado={predeterminado} t={{ ...t, jornada_pactada_min: t.jornada_pactada_min as Record<string, number> | null }} />
+            <CamposTrabajador centros={centros ?? []} horarios={horarios} rotaciones={rotaciones} predeterminado={predeterminado} t={{ ...t, jornada_pactada_min: t.jornada_pactada_min as Record<string, number> | null }} />
           </FormAccion>
 
           <h2 id="kiosco">{whatsapp ? "Kiosco y WhatsApp" : "Kiosco"}</h2>

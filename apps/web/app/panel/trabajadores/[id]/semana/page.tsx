@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { aHoraLocal, senalesHorario, type SenalHorario } from "@checador/jornada";
+import { aHoraLocal, pasoRotacion, senalesHorario, type SenalHorario } from "@checador/jornada";
 import { AccionesChecada } from "@/components/panel/AccionesChecada";
 import { FormAccion } from "@/components/panel/FormAccion";
 import { hm, TablaSemana } from "@/components/TablaSemana";
@@ -91,10 +91,11 @@ export default async function SemanaPanel({
       .eq("periodo_inicio", lunes)
       .order("respondido_en", { ascending: false }),
     horariosDeEmpresa(ctx.supabase, ctx.empresa.id),
-    ctx.supabase.from("trabajadores").select("horario_id, sin_horario_fijo").eq("id", trabajador.id).single(),
+    ctx.supabase.from("trabajadores").select("horario_id, sin_horario_fijo, rotacion_pactada").eq("id", trabajador.id).single(),
   ]);
   // Señales de horario: informativas (no cambian cálculos ni van en exportaciones).
-  const horario = asignado ? horarioEfectivo(asignado, horarios, predeterminado) : null;
+  const horario = asignado ? horarioEfectivo(asignado, horarios, predeterminado, lunes) : null;
+  const rotacion = asignado?.sin_horario_fijo ? null : (asignado?.rotacion_pactada as { inicio: string; horarios: string[] } | null | undefined) ?? null;
   const senalesPorDia = new Map<string, SenalHorario[]>();
   if (horario) {
     for (const x of senalesHorario(reconstruccion.turnos, aHorario(horario))) senalesPorDia.set(x.fecha, [...(senalesPorDia.get(x.fecha) ?? []), x]);
@@ -142,7 +143,7 @@ export default async function SemanaPanel({
             <span className={`insignia-estado ${estado.clase}`}>{estado.texto}</span>
           </p>
           <p className="ayuda">
-            {horario ? <>Horario <strong>{horario.nombre}</strong>: {resumenHorario(horario.dias)} · tolerancia {horario.tolerancia_min} min</> : "Sin horario asignado."}
+            {horario ? <>{rotacion && <>Rotación semanal, semana {pasoRotacion(rotacion, lunes) + 1} de {rotacion.horarios.length} · </>}Horario <strong>{horario.nombre}</strong>: {resumenHorario(horario.dias)} · tolerancia {horario.tolerancia_min} min</> : "Sin horario asignado."}
           </p>
         </div>
         <nav className="semana-botones" aria-label="Cambiar de semana">

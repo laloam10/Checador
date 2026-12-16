@@ -11,6 +11,7 @@ import { legalPublicado, versionesLegales } from "@/lib/legal";
 import { datosActuales, estadosAcuerdosEmpresa } from "@/lib/acuerdosDatos";
 import { trabajadorPorId } from "@/lib/datos";
 import { horarioDesdeFormulario } from "@/lib/horarios";
+import { rotacionDesdeFormulario } from "@/lib/rotaciones";
 import { decodificar, MAX_BYTES, validarImportacion } from "@/lib/importacion";
 import { esGestor, requierePanel, ZONAS_MX } from "@/lib/panel";
 import { whatsappDisponible } from "@/lib/disponibilidad";
@@ -256,7 +257,7 @@ export async function enviarReportePrueba(_: Estado, _fd: FormData): Promise<Est
 async function personasConHorario(ctx: Awaited<ReturnType<typeof requierePanel>>, horarioId: string): Promise<number> {
   const { data: empresa } = await ctx.supabase.from("empresas").select("horario_predeterminado").eq("id", ctx.empresa.id).maybeSingle();
   let q = ctx.supabase.from("trabajadores").select("id", { count: "exact", head: true }).eq("empresa_id", ctx.empresa.id)
-    .is("fecha_baja", null).eq("sin_horario_fijo", false);
+    .is("fecha_baja", null).eq("sin_horario_fijo", false).is("rotacion_id", null);
   q = empresa?.horario_predeterminado === horarioId ? q.or(`horario_id.eq.${horarioId},horario_id.is.null`) : q.eq("horario_id", horarioId);
   const { count } = await q;
   return count ?? 0;
@@ -292,6 +293,47 @@ export async function eliminarHorario(_: Estado, fd: FormData): Promise<Estado> 
   if (!data?.length) return fallo("Ese horario ya no existe.");
   refrescar();
   return ok(`Horario «${data[0]!.nombre}» borrado. Quien lo tenía pasa al horario de la empresa.`);
+}
+
+// --- Rotaciones semanales ----------------------------------------------------------
+
+/** Guarda (crea o edita) una rotación semanal de horarios. Ver 20261221000001_rotaciones.sql. */
+export async function guardarRotacion(_: Estado, fd: FormData): Promise<Estado> {
+  const ctx = await requierePanel();
+  if (!esGestor(ctx.rol)) return fallo("Solo el propietario o un administrador pueden cambiar los horarios.");
+  const { data: hs } = await ctx.supabase.from("horarios").select("id").eq("empresa_id", ctx.empresa.id);
+  const r = rotacionDesdeFormulario((k) => texto(fd, k), (hs ?? []).map((h) => h.id as string));
+  if (!r.ok) return fallo(r.error);
+  const id = texto(fd, "id");
+  const fila = { nombre: r.nombre, horarios: r.horarios, inicio: r.inicio };
+  const { error } = id
+    ? await ctx.supabase.from("rotaciones").update(fila).eq("id", id).eq("empresa_id", ctx.empresa.id)
+    : await ctx.supabase.from("rotaciones").insert({ ...fila, empresa_id: ctx.empresa.id });
+  if (error) return fallo(error.code === "23505" ? "Ya existe una rotación con ese nombre." : traducir(error));
+  refrescar();
+  if (!id) return ok(`Rotación «${r.nombre}» creada. Asígnala a cada persona en Trabajadores.`);
+  const { count } = await ctx.supabase.from("trabajadores").select("id", { count: "exact", head: true })
+    .eq("empresa_id", ctx.empresa.id).eq("rotacion_id", id).is("fecha_baja", null);
+  return ok(
+    count
+      ? `Rotación actualizada. La jornada pactada de ${count === 1 ? "1 persona" : `${count} personas`} se recalculó: revisa sus acuerdos en Trabajadores (si cambió, quedan desactualizados).`
+      : "Rotación actualizada.",
+  );
+}
+
+export async function eliminarRotacion(_: Estado, fd: FormData): Promise<Estado> {
+  const ctx = await requierePanel();
+  if (!esGestor(ctx.rol)) return fallo("Solo el propietario o un administrador pueden cambiar los horarios.");
+  if (texto(fd, "confirmar") !== "BORRAR") return fallo("Escribe BORRAR para confirmar.");
+  const { data, error } = await ctx.supabase.from("rotaciones").delete().eq("id", texto(fd, "id")).eq("empresa_id", ctx.empresa.id).select("nombre");
+  if (error) {
+    return fallo(error.code === "23503"
+      ? "Hay personas (activas o dadas de baja) con esta rotación: asígnales otro horario antes de borrarla."
+      : traducir(error));
+  }
+  if (!data?.length) return fallo("Esa rotación ya no existe.");
+  refrescar();
+  return ok(`Rotación «${data[0]!.nombre}» borrada.`);
 }
 
 export async function cambiarHorarioPredeterminado(_: Estado, fd: FormData): Promise<Estado> {
@@ -341,10 +383,13 @@ export async function guardarTrabajador(_: Estado, fd: FormData): Promise<Estado
     pactada[String(d)] = min;
   }
   // Horario: "" = el de la empresa; "sin" = sin horario fijo; otro valor = un horario de la empresa.
+  // "rot:<id>" = una rotación semanal (ver 20261221000001_rotaciones.sql).
   const horario = texto(fd, "horario");
+  const rotacion = horario.startsWith("rot:") ? horario.slice(4) : null;
   const conHorario = horario !== "sin" && (horario !== "" || texto(fd, "empresa_tiene_horario") === "si");
   const datos = {
-    horario_id: horario && horario !== "sin" ? horario : null,
+    horario_id: horario && horario !== "sin" && !rotacion ? horario : null,
+    rotacion_id: rotacion,
     sin_horario_fijo: horario === "sin",
     nombre: texto(fd, "nombre"),
     numero_empleado: texto(fd, "numero_empleado") || null,

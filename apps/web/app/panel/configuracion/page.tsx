@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { cambiarHorarioPredeterminado, eliminarHorario, enviarReportePrueba, guardarEmpresa, guardarReporteCorreo } from "@/app/panel/acciones";
+import { cambiarHorarioPredeterminado, eliminarHorario, eliminarRotacion, enviarReportePrueba, guardarEmpresa, guardarReporteCorreo } from "@/app/panel/acciones";
 import { FormHorario } from "@/components/panel/FormHorario";
+import { FormRotacion } from "@/components/panel/FormRotacion";
 import { resumenHorario } from "@/lib/horarios";
-import { horariosDeEmpresa } from "@/lib/horariosDatos";
+import { horariosDeEmpresa, rotacionesDeEmpresa } from "@/lib/horariosDatos";
+import { resumenRotacion, semanaDeRotacion } from "@/lib/rotaciones";
 import { FormAccion } from "@/components/panel/FormAccion";
 import { InterruptorAjuste } from "@/components/panel/InterruptorAjuste";
 import { SeccionSuscripcion, type DatosSuscripcion } from "@/components/panel/SeccionSuscripcion";
@@ -10,7 +12,7 @@ import { configCobro } from "@/lib/cobro";
 import { NuevoHorario } from "@/components/panel/NuevoHorario";
 import { Plegable } from "@/components/panel/Plegable";
 import { ResumenAjuste, type Etiqueta } from "@/components/panel/ResumenAjuste";
-import { aHoraLocal } from "@checador/jornada";
+import { aHoraLocal, lunesDeFecha } from "@checador/jornada";
 import { fecha } from "@/lib/formato";
 import { esGestor, requierePanel, ZONAS_MX } from "@/lib/panel";
 
@@ -27,16 +29,24 @@ export default async function Configuracion({ searchParams }: { searchParams: Pr
   const avisoSinEntrada = empresa?.aviso_sin_entrada ?? false;
   const reporteCorreo = (empresa?.reporte_correo ?? "ninguno") as "ninguno" | "semanal" | "mensual";
   const activosAvisos = [avisoSinEntrada && "entradas sin checar", reporteCorreo !== "ninguno" && `reporte ${reporteCorreo}`].filter(Boolean);
-  const [{ horarios, predeterminado }, { data: personal }, { data: suscripcion }, { data: situacion }] = await Promise.all([
+  const [{ horarios, predeterminado }, rotaciones, { data: personal }, { data: suscripcion }, { data: situacion }] = await Promise.all([
     horariosDeEmpresa(ctx.supabase, ctx.empresa.id),
-    ctx.supabase.from("trabajadores").select("horario_id, sin_horario_fijo").eq("empresa_id", ctx.empresa.id).is("fecha_baja", null),
+    rotacionesDeEmpresa(ctx.supabase, ctx.empresa.id),
+    ctx.supabase.from("trabajadores").select("horario_id, rotacion_id, sin_horario_fijo").eq("empresa_id", ctx.empresa.id).is("fecha_baja", null),
     // Solo propietarios y administradores la ven (RLS).
     ctx.supabase.from("suscripciones").select("estado, prueba_hasta, periodo_fin, pago_vencido_desde, ciclo, suscripcion_externa, licencia").eq("empresa_id", ctx.empresa.id).maybeSingle<DatosSuscripcion>(),
     ctx.supabase.rpc("situacion_cobro", { p_empresa: ctx.empresa.id }),
   ]);
-  // Cuántas personas activas usa cada horario (las que no tienen uno propio usan el de la empresa).
+  // Cuántas personas activas usa cada horario (las que no tienen uno propio usan el de la empresa;
+  // las de una rotación cuentan en la rotación).
   const usan = (id: string) =>
-    (personal ?? []).filter((t) => !t.sin_horario_fijo && (t.horario_id ?? predeterminado) === id).length;
+    (personal ?? []).filter((t) => !t.sin_horario_fijo && !t.rotacion_id && (t.horario_id ?? predeterminado) === id).length;
+  const usanRotacion = (id: string) => (personal ?? []).filter((t) => t.rotacion_id === id).length;
+  const personas = (n: number) => (n === 1 ? "1 persona" : `${n} personas`);
+  const hoyEmpresa = aHoraLocal(new Date(), ctx.empresa.zonaHoraria).slice(0, 10);
+  const lunesActual = lunesDeFecha(hoyEmpresa);
+  const nombreHorario = (id: string) => horarios.find((h) => h.id === id)?.nombre ?? "(horario borrado)";
+  const enRotacion = (id: string) => rotaciones.find((r) => r.horarios.includes(id));
   const zona = ZONAS_MX.find((z) => z.zona === empresa?.zona_horaria)?.etiqueta ?? empresa?.zona_horaria;
 
   const cobroActivo = (situacion as { cobro_activo?: boolean } | null)?.cobro_activo !== false;
@@ -147,7 +157,7 @@ export default async function Configuracion({ searchParams }: { searchParams: Pr
             <ResumenAjuste icono="🕘" titulo="Horarios"
               detalle={horarios.length === 0
                 ? "Sin horarios. Son opcionales: sirven para ver retardos y salidas anticipadas"
-                : `${horarios.length === 1 ? "1 horario" : `${horarios.length} horarios`} · ${deEmpresa ? `de la empresa: ${deEmpresa.nombre}` : "sin horario de la empresa"}`}
+                : `${horarios.length === 1 ? "1 horario" : `${horarios.length} horarios`} · ${deEmpresa ? `de la empresa: ${deEmpresa.nombre}` : "sin horario de la empresa"}${rotaciones.length ? ` · ${rotaciones.length === 1 ? "1 rotación" : `${rotaciones.length} rotaciones`}` : ""}`}
               etiqueta={null} />
           }>
             <div className="ajuste-cuerpo">
@@ -186,10 +196,14 @@ export default async function Configuracion({ searchParams }: { searchParams: Pr
                                       si cambia, sus acuerdos de registro quedan <strong>desactualizados</strong> y habrá que firmar una versión nueva.
                                     </p>
                                   )}
-                                  <FormAccion accion={eliminarHorario} boton="Borrar horario" peligro className="form-linea">
-                                    <input type="hidden" name="id" value={h.id} />
-                                    <label>Escribe BORRAR para confirmar<input name="confirmar" autoComplete="off" /></label>
-                                  </FormAccion>
+                                  {enRotacion(h.id) ? (
+                                    <p className="ayuda">Es parte de la rotación «{enRotacion(h.id)!.nombre}»: quítalo de ella para poder borrarlo.</p>
+                                  ) : (
+                                    <FormAccion accion={eliminarHorario} boton="Borrar horario" peligro className="form-linea">
+                                      <input type="hidden" name="id" value={h.id} />
+                                      <label>Escribe BORRAR para confirmar<input name="confirmar" autoComplete="off" /></label>
+                                    </FormAccion>
+                                  )}
                                 </div>
                               )}
                             </details>
@@ -217,6 +231,61 @@ export default async function Configuracion({ searchParams }: { searchParams: Pr
                     )}
                   </div>
                 </section>
+                {(horarios.length >= 2 || rotaciones.length > 0) && (
+                  <section className="grupo-campos" id="rotaciones">
+                    <div className="grupo-titulo">
+                      <h3>Rotación semanal</h3>
+                      <p>
+                        Para quien cambia de turno cada semana (por ejemplo, matutino, vespertino y nocturno). Cada semana su jornada
+                        pactada y sus señales salen del horario que le toca. Su día de descanso no rota. Asígnala en la ficha de cada persona.
+                      </p>
+                    </div>
+                    <div className="grupo-cuerpo">
+                      {rotaciones.length > 0 ? (
+                        <ul className="horarios">
+                          {rotaciones.map((r) => {
+                            const actual = semanaDeRotacion(r, hoyEmpresa);
+                            return (
+                              <li key={r.id}>
+                                <details>
+                                  <summary>
+                                    <span className="horario-nombre"><strong>{r.nombre}</strong></span>
+                                    <span className="horario-resumen">{resumenRotacion(r, nombreHorario)}</span>
+                                    <span className="horario-meta">
+                                      Esta semana: {nombreHorario(actual.horarioId)} (semana {actual.paso} de {r.horarios.length}) · {personas(usanRotacion(r.id))}
+                                    </span>
+                                  </summary>
+                                  {gestor && (
+                                    <div className="horario-edicion">
+                                      <FormRotacion r={r} horarios={horarios} lunesActual={lunesActual} />
+                                      {usanRotacion(r.id) > 0 && (
+                                        <p className="mensaje mensaje-aviso">
+                                          Al cambiar los horarios o la semana de inicio se recalcula la jornada pactada de {personas(usanRotacion(r.id))};
+                                          si cambia, sus acuerdos de registro quedan <strong>desactualizados</strong> y habrá que firmar una versión nueva.
+                                        </p>
+                                      )}
+                                      <FormAccion accion={eliminarRotacion} boton="Borrar rotación" peligro className="form-linea">
+                                        <input type="hidden" name="id" value={r.id} />
+                                        <label>Escribe BORRAR para confirmar<input name="confirmar" autoComplete="off" /></label>
+                                      </FormAccion>
+                                    </div>
+                                  )}
+                                </details>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      ) : (
+                        <p className="vacio">Sin rotaciones.</p>
+                      )}
+                      {gestor && horarios.length >= 2 && (
+                        <NuevoHorario abiertoAlInicio={false} titulo="Nueva rotación" boton="+ Nueva rotación">
+                          <FormRotacion horarios={horarios} lunesActual={lunesActual} />
+                        </NuevoHorario>
+                      )}
+                    </div>
+                  </section>
+                )}
               </div>
             </div>
           </Plegable>

@@ -68,3 +68,24 @@ describe("QR del centro (SEGUNDA y NOVENA)", () => {
     expect(generarTextoAcuerdo(conQr(true, sinCorreo))).toBe(generarTextoAcuerdo(base(undefined, sinCorreo)));
   });
 });
+
+describe("rotación semanal (TERCERA)", () => {
+  const ocho = { "1": 480, "2": 480, "3": 480, "4": 480, "5": 480 };
+  it("sin rotación, el texto es idéntico al de antes", () => {
+    const antes = generarTextoAcuerdo(base(undefined, { jornadaPactadaMin: ocho }));
+    expect(generarTextoAcuerdo(base(undefined, { jornadaPactadaMin: ocho, rotacion: null }))).toBe(antes);
+    expect(antes).toContain("distribución de la jornada ordinaria (artículo 58 de la Ley Federal del Trabajo): lunes: 8 h;");
+  });
+  it("con rotación, describe cada semana del ciclo y su inicio; el descanso no rota", () => {
+    const texto = generarTextoAcuerdo(base(undefined, {
+      diaDescanso: 0,
+      rotacion: { inicio: "2026-12-14", jornadas: [ocho, { "1": 450, "2": 450, "3": 450, "4": 450, "5": 450, "6": 420 }] },
+    }));
+    expect(texto).toContain("rota de horario cada semana");
+    expect(texto).toContain("a partir de la semana que inicia el lunes 14 de diciembre de 2026");
+    expect(texto).toContain("semana 1, lunes: 8 h; martes: 8 h;");
+    expect(texto).toContain("semana 2, lunes: 7 h 30 min;");
+    expect(texto).toContain("sábado: 7 h.");
+    expect(texto).toContain("El día de descanso semanal será el domingo");
+  });
+});

@@ -127,7 +127,7 @@ export async function horarioDeHoy(ctx: ContextoPanel): Promise<HorarioDeHoy> {
     horariosDeEmpresa(ctx.supabase, ctx.empresa.id),
     ctx.supabase
       .from("trabajadores")
-      .select("id, nombre, horario_id, sin_horario_fijo, centros_trabajo(zona_horaria)")
+      .select("id, nombre, horario_id, sin_horario_fijo, rotacion_pactada, centros_trabajo(zona_horaria)")
       .eq("empresa_id", ctx.empresa.id)
       .is("fecha_baja", null),
     ctx.supabase
@@ -156,7 +156,7 @@ export async function horarioDeHoy(ctx: ContextoPanel): Promise<HorarioDeHoy> {
       continue;
     }
     if (!horarios.length) continue;
-    const fila = horarioEfectivo(t, horarios, predeterminado);
+    const fila = horarioEfectivo(t, horarios, predeterminado, ahora.slice(0, 10));
     if (!fila) continue;
     resultado.conHorario++;
     const horario = aHorario(fila);

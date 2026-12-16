@@ -31,13 +31,14 @@ export default async function Inicio() {
     membresiaPanel(supabase, userId).then(Boolean),
     supabase.rpc("acuerdo_pendiente", { p_trabajador: trabajador.id }).maybeSingle<{ version: number }>(),
     horariosDeEmpresa(supabase, trabajador.empresaId),
-    supabase.from("trabajadores").select("horario_id, sin_horario_fijo").eq("id", trabajador.id).single(),
+    supabase.from("trabajadores").select("horario_id, sin_horario_fijo, rotacion_pactada").eq("id", trabajador.id).single(),
     supabase.rpc("mi_acceso"),
     supabase.rpc("vacaciones_por_confirmar", { p_trabajador: trabajador.id }),
   ]);
   // Su horario de hoy, para que sepa qué espera su empresa (transparencia; no impide checar).
-  const horario = asignado ? horarioEfectivo(asignado, horarios, predeterminado) : null;
-  const tramoHoy = horario?.dias[String(new Date(`${aHoraLocal(new Date(), trabajador.zonaHoraria).slice(0, 10)}T12:00:00Z`).getUTCDay())];
+  const hoy = aHoraLocal(new Date(), trabajador.zonaHoraria).slice(0, 10);
+  const horario = asignado ? horarioEfectivo(asignado, horarios, predeterminado, hoy) : null;
+  const tramoHoy = horario?.dias[String(new Date(`${hoy}T12:00:00Z`).getUTCDay())];
 
   // Últimas 36 h: suficiente para saber si hay un turno abierto (incluido uno nocturno).
   const ahora = new Date();
