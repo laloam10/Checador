@@ -426,8 +426,10 @@ nada externo.
   panel, la exportación, el kiosco y WhatsApp usan la misma cifra. El descanso semanal no rota.
 - Un horario que es parte de una rotación no se puede borrar, ni una rotación que alguien tiene asignada (también
   personas dadas de baja).
-- Cambiar una rotación recalcula la jornada de quien la tiene y deja desactualizados sus acuerdos si cambia el texto
-  (interpretación 16 en `packages/jornada/README.md`).
+- Cambiar una rotación recalcula la jornada de quien la tiene, también en semanas pasadas, y deja desactualizados sus
+  acuerdos si cambia el texto (interpretación 16 en `packages/jornada/README.md`). El panel lo advierte al editarla y
+  sugiere exportar antes los periodos cerrados. Crear una rotación nueva y reasignarla **no** evita el recálculo: la
+  jornada se guarda por persona, sin historial por fecha.
 
 ### 1.14 Cobro con Stripe (suscripción)
 

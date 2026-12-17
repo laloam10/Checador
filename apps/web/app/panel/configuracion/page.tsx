@@ -260,8 +260,11 @@ export default async function Configuracion({ searchParams }: { searchParams: Pr
                                       <FormRotacion r={r} horarios={horarios} lunesActual={lunesActual} />
                                       {usanRotacion(r.id) > 0 && (
                                         <p className="mensaje mensaje-aviso">
-                                          Al cambiar los horarios o la semana de inicio se recalcula la jornada pactada de {personas(usanRotacion(r.id))};
-                                          si cambia, sus acuerdos de registro quedan <strong>desactualizados</strong> y habrá que firmar una versión nueva.
+                                          Al cambiar los horarios, su orden o la semana de inicio se recalcula la jornada pactada de {personas(usanRotacion(r.id))}{" "}
+                                          <strong>también en las semanas pasadas</strong>: sus reportes y exportaciones de esas semanas pueden cambiar (las
+                                          semanas que ya confirmaron conservan su resumen). Si necesitas los periodos cerrados tal como están hoy,{" "}
+                                          <Link href="/panel/exportar">expórtalos</Link> antes de guardar. Si cambia el texto de sus acuerdos de registro,
+                                          quedan <strong>desactualizados</strong> y habrá que firmar una versión nueva.
                                         </p>
                                       )}
                                       <FormAccion accion={eliminarRotacion} boton="Borrar rotación" peligro className="form-linea">
