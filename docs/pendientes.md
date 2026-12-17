@@ -1,6 +1,6 @@
 # Pendientes
 
-Actualizado el 2026-12-02. El código de producción (`main`) está al día con `pruebas`; WhatsApp sigue sin conectar a Meta en ningún ambiente. Detalle técnico: `docs/estado-supabase.md`, `docs/plan-app-movil.md` y
+Actualizado el 2026-12-17. El código de producción (`main`) está al día con `pruebas`; WhatsApp sigue sin conectar a Meta en ningún ambiente. Detalle técnico: `docs/estado-supabase.md`, `docs/plan-app-movil.md` y
 `docs/publicacion.md`.
 
 ## Bloquea producción
@@ -108,6 +108,8 @@ Actualizado el 2026-12-02. El código de producción (`main`) está al día con 
 - [ ] Interpretación 11 (volver a entrar con PIN sin cambiar el acuerdo).
 - [ ] **Interpretación 12 (ubicación al checar)** antes de activarla para un cliente: texto de la cláusula NOVENA,
       si basta el aviso de privacidad o hace falta un consentimiento separado, y el plazo de 90 días.
+- [ ] **Interpretación 16 (rotación semanal):** texto de la cláusula TERCERA con rotación y si el recálculo de semanas
+      pasadas al cambiar un horario o una rotación es aceptable (decide si urge el historial por fecha).
 - [ ] Interpretaciones 8 y 9 de `packages/jornada/README.md` (checada y conformidad por WhatsApp). Si cambian, ajustar
       el manual (3.17 y capítulo 6) y la hoja de WhatsApp.
 - [ ] Redacción del método "aplicación" en el acuerdo antes de publicar una app en tiendas (hoy dice "Aplicación
@@ -129,6 +131,14 @@ Actualizado el 2026-12-02. El código de producción (`main`) está al día con 
 - [ ] **"Novedades" para el empleador** (pospuesto el 2026-11-21): qué cambió en cada versión, visible en el panel.
       El aviso de versión nueva y Skew Protection ya están (`docs/publicacion.md` §2.5).
 
+- [ ] **Historial de horarios por fecha** (anotado el 2026-12-17): hoy el horario, la rotación y la jornada pactada se
+      guardan por persona sin fecha, así que cambiar un horario o una rotación, o reasignarlos a una persona,
+      recalcula también sus semanas pasadas (reportes y exportaciones). Las conformidades sí guardan su resumen. El
+      panel solo lo advierte y sugiere exportar antes (commit `2726318`). Solución: guardar cada asignación con fecha
+      de inicio para que el cambio aplique de esa fecha en adelante. Toca la base (`trabajadores`, `_semana_de`,
+      `sin_entrada_por_avisar`, triggers de jornada), el motor y la app (`configDeSemana`, `horarioEfectivo`,
+      `datosLaborablesDe`), el acuerdo y la exportación. Hacerlo si un cliente cambia horarios seguido o si el abogado
+      considera riesgoso recalcular semanas ya pagadas (interpretación 16, inciso e).
 - [ ] Cuentas de Apple y Google Play: a nombre de una organización (Jemba) o personal (`docs/plan-app-movil.md`).
 - [ ] Aviso de "turno abierto": requiere antes una forma de que la persona pida una corrección.
 - [ ] Compartir las pantallas del trabajador entre la PWA y la app nativa, o duplicarlas.
