@@ -120,7 +120,7 @@ SUPABASE_ACCESS_TOKEN=sbp_... python3 scripts/configurar-auth.py TU_PROJECT_REF 
 ### 1.5 Base de datos (Project Settings → Database)
 
 - **Enforce SSL on incoming connections:** encendido.
-- **Network restrictions:** permite conexiones directas a la base solo desde tus IPs de administración. La app y el CI no las necesitan: usan la API. El respaldo propio (`scripts/respaldo.sh`, sección «Respaldos») **sí** se conecta directo: córrelo desde una IP permitida o agrégala antes de respaldar.
+- **Network restrictions:** permite conexiones directas a la base solo desde tus IPs de administración. La app y el CI no las necesitan: usan la API. El respaldo semanal (`docs/respaldos.md`) **sí** se conecta directo desde GitHub Actions, cuyas IP cambian: por eso esta restricción se deja abierta y la base se protege con una contraseña larga y SSL obligatorio.
 - **Llaves heredadas (Project Settings → API Keys):** desactiva las llaves *legacy* `anon` y `service_role` en formato JWT. Checador usa las llaves nuevas (*publishable*); la `service_role` heredada da acceso total y no caduca.
 
 ### 1.6 Token de administración (para automatizar la configuración)
@@ -624,15 +624,13 @@ Los datos de producción no se pueden borrar de la bitácora, así que **todo se
 Las migraciones van **antes** que el código que depende de ellas. Nunca modifiques una migración ya aplicada en producción: crea una nueva.
 
 ### Respaldos
-- Supabase Pro guarda respaldos diarios por 7 días.
-- La ley obliga a conservar durante la relación laboral **y un año después** (art. 804). Haz además un respaldo propio **cada semana**:
-
-  ```bash
-  DB_URL='(cadena de conexión de Supabase)' ./scripts/respaldo.sh
-  ```
-
-  Cifra la carpeta resultante y guárdala fuera de Supabase (otro proveedor de almacenamiento).
-- **Cada trimestre, restaura un respaldo en el proyecto de pruebas** y ejecuta en el panel "Verificar ahora": un respaldo que nunca se ha restaurado no es un respaldo.
+- Supabase Pro guarda respaldos diarios por 7 días, **dentro del mismo proyecto**: no sirven si se pierde el proyecto
+  o la cuenta.
+- La ley obliga a conservar durante la relación laboral **y un año después** (art. 804). Por eso hay un respaldo propio
+  **automático cada domingo**, cifrado y fuera de Supabase (Cloudflare R2), que además prueba su propia restauración y
+  la cadena de la bitácora. Configuración, avisos de falla y cómo restaurar: **`docs/respaldos.md`**.
+- A mano (por ejemplo, antes de un cambio delicado): `DB_URL='(Session pooler)' ./scripts/respaldo.sh`, luego
+  `./scripts/respaldo-probar.sh <carpeta>` y `./scripts/respaldo-subir.sh <carpeta>`.
 
 ### Monitoreo
 - **Vercel → Logs:** errores de la app.

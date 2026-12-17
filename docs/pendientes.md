@@ -9,6 +9,11 @@ Actualizado el 2026-12-17. El código de producción (`main`) está al día con 
       enero; términos 5.5 y 6.6): `avisar_cambio_a_clientes('precio', '2027-01-01', …)` a 1 empresa; queda en el panel
       hasta el 1 de enero. Entrega confirmada (estado `enviado`, 2026-12-09).
 - [ ] **1 de enero de 2027: encender el cobro en producción** con `select public.activar_cobro(14);`.
+- [x] **Llaves heredadas de Supabase** (`anon`/`service_role` JWT) desactivadas en pruebas y producción (2026-12-17).
+- [ ] **Respaldo semanal fuera de Supabase** (art. 804): scripts y flujo listos y probados en local
+      (`docs/respaldos.md`). Falta: llaves `age`, bucket R2 con ciclo de vida y bloqueo, repo privado
+      `checador-respaldos` con sus secretos y la primera corrida. Antes del 1 de enero.
+- [ ] **Renovar el token de administración** `checador-migraciones-2` (vence ~2026-12-27).
 
 - [x] **Supabase Pro y reactivar el proyecto de producción** (2026-11-27): la organización pasó a Pro y producción
       se restauró; `Verificar producción` pasó 40 de 40.
@@ -31,6 +36,8 @@ Actualizado el 2026-12-17. El código de producción (`main`) está al día con 
 
 - [ ] **Revisión del abogado** del borrador (con sus notas al final) y llenar los datos entre corchetes: razón social,
       RFC, domicilio, correos de contacto y soporte, ciudad para tribunales y plazos.
+      Nuevo desde el 2026-12-17: Cloudflare (R2) en la tabla de proveedores (términos 10.3, aviso de privacidad §4)
+      por el respaldo semanal cifrado.
 - [x] **Aceptación de los términos** (2026-11-28, migración `20261207000001`): casilla al crear la empresa y aviso
       en el panel para el propietario que no ha aceptado la versión vigente; se guardan fecha, cuenta, versiones, IP y
       navegador. Se activa al publicar (`LEGAL_PUBLICADO=1`).

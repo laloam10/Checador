@@ -56,7 +56,8 @@ Bitácora de lo aplicado en los proyectos en la nube. No contiene secretos.
 | Prueba real de envío | ✅ entregado (Resend: `delivered`) | — |
 | Site URL y URLs permitidas | ✅ `https://checador-pruebas.jemba.mx` (2026-11-29; se conserva `checador-pruebas.vercel.app` en las permitidas) | ✅ `https://checador.jemba.mx` |
 | Llaves heredadas (legacy) desactivadas | ✅ 2026-12-17 (por la API; la `anon` vieja responde 401, la publishable sigue funcionando y la app se probó a mano) | ✅ 2026-12-17 (el JS publicado solo trae `sb_publishable_xdc3…`; `verificar-despliegue.sh` sin fallas) |
-| Network restrictions | ⏳ abierto (`0.0.0.0/0`, `::/0`) | ⏳ abierto. Ojo: `scripts/respaldo.sh` se conecta directo a la base; si se limita a tu IP y tu proveedor la cambia, el respaldo deja de funcionar hasta que la actualices |
+| Network restrictions | abierto (`0.0.0.0/0`, `::/0`) | abierto **a propósito**: el respaldo semanal corre en GitHub Actions, con IP variables (`docs/respaldos.md`). Protección: contraseña larga + SSL obligatorio |
+| Respaldo semanal fuera de Supabase | — | ⏳ scripts listos y probados en local; falta el repo privado, R2 y la primera corrida (`docs/respaldos.md`) |
 | Token de administración | `checador-migraciones-2` (desde el 2026-11-27, en el entorno de Claude); los anteriores están borrados | |
 
 ## Resuelto: producción sin base de datos (del 2026-11-16 al 2026-11-27)

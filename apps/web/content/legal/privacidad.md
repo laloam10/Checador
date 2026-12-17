@@ -51,6 +51,7 @@ Para prestar el servicio usamos proveedores que tratan los datos **por cuenta de
 | Supabase | Base de datos y entrada con código | Estados Unidos (Virginia) |
 | Vercel | Ejecución de la aplicación | Estados Unidos |
 | Resend | Envío de correos | Estados Unidos |
+| Cloudflare (R2) | Respaldo semanal cifrado de la base; Cloudflare no puede leerlo | Estados Unidos |
 | Stripe | Cobro con tarjeta | Estados Unidos |
 | [Proveedor de facturación (PAC)] | Emisión de CFDI ante el SAT | [México] |
 

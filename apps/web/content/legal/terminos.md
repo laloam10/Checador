@@ -186,6 +186,7 @@ nombre. Algunos guardan los datos **fuera de México**:
 | Supabase | Base de datos y acceso con código | Estados Unidos (Virginia) |
 | Vercel | Ejecución de la aplicación | Estados Unidos |
 | Resend | Envío de códigos y recordatorios por correo | Estados Unidos |
+| Cloudflare (R2) | Respaldo semanal cifrado de la base (Cloudflare no tiene la llave para leerlo) | Estados Unidos |
 | Stripe | Cobro de la suscripción (solo datos de pago del Cliente) | Estados Unidos |
 | Meta (WhatsApp) | Checada por WhatsApp, si el Cliente la activa | [Por confirmar] |
 | Google | Mapa de una checada, solo cuando alguien toca "ver en mapa" | [Por confirmar] |

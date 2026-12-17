@@ -1,0 +1,60 @@
+# =============================================================================
+# Respaldo semanal de la base de producción de Checador (copia de largo plazo fuera de Supabase; LFT art. 804).
+#
+# Este archivo NO corre en este repositorio (es público). Se copia a `.github/workflows/respaldo-semanal.yml` del
+# repositorio PRIVADO de respaldos, que guarda los secretos. Los scripts se toman de la rama main de este repo.
+# Instrucciones completas: docs/respaldos.md
+#
+# Secretos del repo privado: DB_URL, R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY
+# Variables del repo privado: AGE_RECIPIENT (llave pública age1…), R2_BUCKET
+# =============================================================================
+name: Respaldo semanal
+
+on:
+  schedule:
+    - cron: "17 9 * * 0"   # domingos 03:17 hora del centro de México (09:17 UTC)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: respaldo
+  cancel-in-progress: false
+
+jobs:
+  respaldo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Scripts de Checador (rama main)
+        uses: actions/checkout@v4
+        with:
+          repository: laloam10/Checador
+          ref: main
+          path: checador
+          persist-credentials: false
+
+      - name: Instalar age
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+
+      - name: Respaldar producción
+        env:
+          DB_URL: ${{ secrets.DB_URL }}
+        run: ./checador/scripts/respaldo.sh "$RUNNER_TEMP/respaldo"
+
+      - name: Probar la restauración en un Supabase local
+        run: ./checador/scripts/respaldo-probar.sh "$RUNNER_TEMP/respaldo"
+
+      - name: Cifrar y subir a R2
+        env:
+          AGE_RECIPIENT: ${{ vars.AGE_RECIPIENT }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: ./checador/scripts/respaldo-subir.sh "$RUNNER_TEMP/respaldo" produccion
+
+      - name: Borrar la copia sin cifrar
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/respaldo"
