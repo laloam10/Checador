@@ -120,7 +120,7 @@ SUPABASE_ACCESS_TOKEN=sbp_... python3 scripts/configurar-auth.py TU_PROJECT_REF 
 ### 1.5 Base de datos (Project Settings → Database)
 
 - **Enforce SSL on incoming connections:** encendido.
-- **Network restrictions:** permite conexiones directas a la base solo desde tus IPs de administración. La app y el CI no las necesitan: usan la API.
+- **Network restrictions:** permite conexiones directas a la base solo desde tus IPs de administración. La app y el CI no las necesitan: usan la API. El respaldo propio (`scripts/respaldo.sh`, sección «Respaldos») **sí** se conecta directo: córrelo desde una IP permitida o agrégala antes de respaldar.
 - **Llaves heredadas (Project Settings → API Keys):** desactiva las llaves *legacy* `anon` y `service_role` en formato JWT. Checador usa las llaves nuevas (*publishable*); la `service_role` heredada da acceso total y no caduca.
 
 ### 1.6 Token de administración (para automatizar la configuración)
