@@ -33,11 +33,15 @@ URLs). Se vuelven a capturar al restaurar, siguiendo `docs/publicacion.md`.
 
 ### 1. Llaves de cifrado (en tu computadora)
 
-1. Instala `age`: en macOS `brew install age`; en Windows `winget install --id FiloSottile.age`.
+1. Instala `age` 1.4 o posterior: en macOS `brew install age`; en Windows `winget install --id FiloSottile.age`.
+   Desde la 1.4, `age-keygen` genera por omisión una llave **post-cuántica** (la pública empieza con `age1pq1` y mide
+   unos 2,000 caracteres): está bien y es la recomendada para datos que se guardan más de un año. Para descifrar
+   hace falta age 1.4 o posterior.
 2. Genera el par: `age-keygen -o checador-respaldos-llave.txt`
 3. Guarda **el contenido completo del archivo** en tu gestor de contraseñas y una segunda copia fuera de línea (USB en
    un lugar seguro). **Si pierdes esta llave, los respaldos no sirven.** Después borra el archivo de tu escritorio.
-4. La línea `# public key: age1…` es la llave pública: esa es la que va en GitHub (no es secreta).
+4. La línea `# public key: age1…` es la llave pública: esa es la que va en GitHub (no es secreta). Cópiala completa,
+   sin espacios ni caracteres de más.
 
 ### 2. Bucket en Cloudflare R2
 

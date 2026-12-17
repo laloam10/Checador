@@ -35,8 +35,16 @@ jobs:
           path: checador
           persist-credentials: false
 
-      - name: Instalar age
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+      # age 1.4 o posterior: las llaves de age-keygen 1.4 son post-cuánticas (age1pq1…) y el age de Ubuntu no las
+      # reconoce. Go comprueba la descarga contra su base pública de sumas de verificación.
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - name: Instalar age 1.4.0
+        run: |
+          go install filippo.io/age/cmd/...@v1.4.0
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
       - name: Respaldar producción
         env:
