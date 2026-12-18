@@ -6,7 +6,7 @@
 # Instrucciones completas: docs/respaldos.md
 #
 # Secretos del repo privado: DB_URL, R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY
-# Variables del repo privado: AGE_RECIPIENT (llave pública age1…), R2_BUCKET
+# Variables del repo privado: AGE_RECIPIENT (llave pública age1…), R2_BUCKET (también se aceptan como secretos)
 # =============================================================================
 name: Respaldo semanal
 
@@ -56,8 +56,8 @@ jobs:
 
       - name: Cifrar y subir a R2
         env:
-          AGE_RECIPIENT: ${{ vars.AGE_RECIPIENT }}
-          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          AGE_RECIPIENT: ${{ vars.AGE_RECIPIENT || secrets.AGE_RECIPIENT }}
+          R2_BUCKET: ${{ vars.R2_BUCKET || secrets.R2_BUCKET }}
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
