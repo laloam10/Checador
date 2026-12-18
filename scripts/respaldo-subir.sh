@@ -33,6 +33,12 @@ if [ -z "${R2_BUCKET:-}" ]; then
   exit 0
 fi
 : "${R2_ACCOUNT_ID:?Falta R2_ACCOUNT_ID}"
+# Acepta también el endpoint completo (https://<id>.r2.cloudflarestorage.com) por si se pegó así.
+R2_ACCOUNT_ID="$(printf '%s' "$R2_ACCOUNT_ID" | tr -d '[:space:]' | sed -e 's#^https\?://##' -e 's#/.*$##' -e 's#\.r2\.cloudflarestorage\.com$##')"
+if ! printf '%s' "$R2_ACCOUNT_ID" | grep -Eq '^[0-9a-f]{32}$'; then
+  echo "R2_ACCOUNT_ID no parece un Account ID de Cloudflare (32 caracteres hexadecimales; tiene ${#R2_ACCOUNT_ID})." >&2
+  exit 1
+fi
 export AWS_DEFAULT_REGION=auto
 # R2 no acepta todas las sumas de verificación que la AWS CLI reciente agrega por omisión.
 export AWS_REQUEST_CHECKSUM_CALCULATION=WHEN_REQUIRED AWS_RESPONSE_CHECKSUM_VALIDATION=WHEN_REQUIRED
