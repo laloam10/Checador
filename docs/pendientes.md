@@ -10,9 +10,9 @@ Actualizado el 2026-12-17. El código de producción (`main`) está al día con 
       hasta el 1 de enero. Entrega confirmada (estado `enviado`, 2026-12-09).
 - [ ] **1 de enero de 2027: encender el cobro en producción** con `select public.activar_cobro(14);`.
 - [x] **Llaves heredadas de Supabase** (`anon`/`service_role` JWT) desactivadas en pruebas y producción (2026-12-17).
-- [ ] **Respaldo semanal fuera de Supabase** (art. 804): scripts y flujo listos y probados en local
-      (`docs/respaldos.md`). Falta: llaves `age`, bucket R2 con ciclo de vida y bloqueo, repo privado
-      `checador-respaldos` con sus secretos y la primera corrida. Antes del 1 de enero.
+- [x] **Respaldo semanal fuera de Supabase** (art. 804): primera corrida completa el 2026-12-28
+      (restauración probada y archivo cifrado en R2). Corre cada domingo desde el repo privado
+      `checador-respaldos` (`docs/respaldos.md`).
 - [ ] **Renovar el token de administración** `checador-migraciones-2` (vence ~2026-12-27).
 
 - [x] **Supabase Pro y reactivar el proyecto de producción** (2026-11-27): la organización pasó a Pro y producción
