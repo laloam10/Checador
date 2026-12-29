@@ -34,6 +34,11 @@ Actualizado el 2026-12-17. El código de producción (`main`) está al día con 
 
 ## Términos del servicio (borradores en `apps/web/content/legal/`; ver `docs/legal/README.md`)
 
+- [ ] **Plan C (decidido el 2026-12-29):** el cobro se enciende el 1 de enero como estaba previsto; el primer cargo
+      cae ~15 de enero (14 días de prueba de `activar_cobro(14)`). Plazo al abogado: 8 de enero. Del 8 al 12 de enero
+      se publican el aviso de privacidad y los términos como versión 1.0 (con o sin comentarios) y `LEGAL_PUBLICADO=1`,
+      para que el propietario los acepte antes de su primer cargo. Freno: si el 12 de enero no están publicados,
+      `desactivar_cobro()`. Lo que pida el abogado después va en la 1.1 con `avisar_cambio_a_clientes('terminos', …)`.
 - [ ] **Revisión del abogado** del borrador (con sus notas al final) y llenar los datos entre corchetes: razón social,
       RFC, domicilio, correos de contacto y soporte, ciudad para tribunales y plazos.
       Nuevo desde el 2026-12-17: Cloudflare (R2) en la tabla de proveedores (términos 10.3, aviso de privacidad §4)
