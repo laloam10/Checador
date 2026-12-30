@@ -8,7 +8,9 @@ Actualizado el 2026-12-17. El código de producción (`main`) está al día con 
 - [x] **Aviso del inicio del cobro a los clientes** (enviado el 2 de diciembre de 2026, 30 días antes del 1 de
       enero; términos 5.5 y 6.6): `avisar_cambio_a_clientes('precio', '2027-01-01', …)` a 1 empresa; queda en el panel
       hasta el 1 de enero. Entrega confirmada (estado `enviado`, 2026-12-09).
-- [ ] **1 de enero de 2027: encender el cobro en producción** con `select public.activar_cobro(14);`.
+- [x] **Cobro encendido en producción** el 2026-12-30 con `select public.activar_cobro(16);`: 16 días desde ese día
+      para que la prueba termine el 15 de enero, como prometen el aviso del 2 de diciembre y la cláusula 5.5 (14 días
+      desde el 1 de enero). Con el primer cobro real, revisar en Stripe → Webhooks que la entrega salga con 200.
 - [x] **Llaves heredadas de Supabase** (`anon`/`service_role` JWT) desactivadas en pruebas y producción (2026-12-17).
 - [x] **Respaldo semanal fuera de Supabase** (art. 804): primera corrida completa el 2026-12-28
       (restauración probada y archivo cifrado en R2). Corre cada domingo desde el repo privado
@@ -34,8 +36,8 @@ Actualizado el 2026-12-17. El código de producción (`main`) está al día con 
 
 ## Términos del servicio (borradores en `apps/web/content/legal/`; ver `docs/legal/README.md`)
 
-- [ ] **Plan C (decidido el 2026-12-29):** el cobro se enciende el 1 de enero como estaba previsto; el primer cargo
-      cae ~15 de enero (14 días de prueba de `activar_cobro(14)`). Plazo al abogado: 8 de enero. Del 8 al 12 de enero
+- [ ] **Plan C (decidido el 2026-12-29):** cobro encendido el 2026-12-30; el primer cargo cae el 15 de enero.
+      Plazo al abogado: 8 de enero. Del 8 al 12 de enero
       se publican el aviso de privacidad y los términos como versión 1.0 (con o sin comentarios) y `LEGAL_PUBLICADO=1`,
       para que el propietario los acepte antes de su primer cargo. Freno: si el 12 de enero no están publicados,
       `desactivar_cobro()`. Lo que pida el abogado después va en la 1.1 con `avisar_cambio_a_clientes('terminos', …)`.
