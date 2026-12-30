@@ -37,7 +37,7 @@ Actualizado el 2026-12-17. El código de producción (`main`) está al día con 
 
 ## Términos del servicio (borradores en `apps/web/content/legal/`; ver `docs/legal/README.md`)
 
-- [ ] **Plan C (decidido el 2026-12-29):** cobro encendido el 2026-12-29; el primer cargo cae el 15 de enero por la tarde.
+- [ ] **Plan C (decidido el 2026-12-29):** cobro encendido el 2026-12-29; el primer cargo cae el 15 de enero por la tarde (hay un cliente en prueba).
       Plazo al abogado: 8 de enero. Del 8 al 12 de enero
       se publican el aviso de privacidad y los términos como versión 1.0 (con o sin comentarios) y `LEGAL_PUBLICADO=1`,
       para que el propietario los acepte antes de su primer cargo. Freno: si el 12 de enero no están publicados,
@@ -113,6 +113,9 @@ Actualizado el 2026-12-17. El código de producción (`main`) está al día con 
 - [ ] **Avisos en iPhone**: probar con Checador agregado a la pantalla de inicio (Android ya probado el 2026-11-20).
       El resultado decide si la fase 3 (app en tiendas) es urgente.
 - [ ] **Número real de WhatsApp**: cuando exista, ponerlo en `docs/manual/fuente/hojas/whatsapp.html` y en el manual.
+
+- [ ] **El aviso de cambio de precio se muestra también a empresas con licencia interna** (visto el 2026-12-29 en el
+      panel de Jemba). No afecta a clientes; filtrar `licencia = 'interna'` al mostrar avisos de precio en el panel.
 
 ## Revisión legal (antes del primer cliente)
 
