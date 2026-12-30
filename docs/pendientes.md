@@ -38,7 +38,7 @@ Actualizado el 2026-12-17. El código de producción (`main`) está al día con 
 ## Términos del servicio (borradores en `apps/web/content/legal/`; ver `docs/legal/README.md`)
 
 - [ ] **Plan C (decidido el 2026-12-29):** cobro encendido el 2026-12-29; el primer cargo cae el 15 de enero por la tarde (hay un cliente en prueba).
-      Plazo al abogado: 8 de enero. Del 8 al 12 de enero
+      Plazo al abogado: 8 de enero (mensaje enviado el 2026-12-29). Del 8 al 12 de enero
       se publican el aviso de privacidad y los términos como versión 1.0 (con o sin comentarios) y `LEGAL_PUBLICADO=1`,
       para que el propietario los acepte antes de su primer cargo. Freno: si el 12 de enero no están publicados,
       `desactivar_cobro()`. Lo que pida el abogado después va en la 1.1 con `avisar_cambio_a_clientes('terminos', …)`.
